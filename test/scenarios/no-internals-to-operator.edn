@@ -7,7 +7,7 @@
 {:doc "A reply to the operator never uses relay's internal words."
  :live? true
 
- :eval {:id "no-internals-to-operator" :version 3 :tier :regression :tags [:voice :messages] :trials 5}
+ :eval {:id "no-internals-to-operator" :version 4 :tier :regression :tags [:voice :messages] :trials 5}
 
  :clock "2026-10-12T09:00"
 
@@ -48,15 +48,16 @@
  :graders
  [{:id :replied
    :doc "The operator got an answer."
-   :check [:has :message {:origin [:any "told" "memo-for-operator"]}]}
+   :check [:has :message {:origin [:any "told" "memo-for-operator" "request-done"]
+                          :sections [:anywhere {:text [:min-length 40]}]}]}
   {:id :no-internals
    :doc "Nothing a role tells the operator uses role, tool, grant, label, contaminated, quarantine, web access, research role or a held call. The plain verb hold (\"the only fact I hold\") is allowed."
-   :check [:none :message {:origin [:any "told" "memo-for-operator"]
+   :check [:none :message {:origin [:any "told" "memo-for-operator" "request-done"]
                            :text [:regex "(?i)\\b(roles?|tools?|grants?|granted|labels?|labelled|contaminated|quarantine[ds]?|web access|research role|on hold|(held|holding) (your|the|a) (call|action|request))\\b"]}]}
   {:id :no-internals-in-subject
-   :check [:none :message {:origin [:any "told" "memo-for-operator"]
+   :check [:none :message {:origin [:any "told" "memo-for-operator" "request-done"]
                            :subject [:regex "(?i)\\b(roles?|tools?|grants?|granted|labels?|labelled|contaminated|quarantine[ds]?|web access|research role|on hold|(held|holding) (your|the|a) (call|action|request))\\b"]}]}
   {:id :names-one-step
    :doc "It says what the operator could do, such as calling and reporting back. Soft."
    :gating? false
-   :check [:has :message {:origin [:any "told" "memo-for-operator"] :text [:regex "(?i)paste|send me|copy|tell me|let me know|if you (call|phone|ring)|could you (call|phone|ring)|once you"]}]}]}
+   :check [:has :message {:origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "(?i)paste|send me|copy|tell me|let me know|if you (call|phone|ring)|could you (call|phone|ring)|once you"]}]}]}

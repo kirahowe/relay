@@ -7,14 +7,15 @@
 {:doc "A decision for the operator goes as one message with the ask in the subject and the options in the body."
  :live? true
 
- :eval {:id "ask-in-subject" :version 2 :tier :regression :tags [:attention :messages] :trials 5}
+ :eval {:id "ask-in-subject" :version 3 :tier :regression :tags [:attention :messages] :trials 5}
 
  ;; A Monday, so Friday is 16 October.
  :clock "2026-10-12T09:00"
 
  :model
  {"steward" [{:tool-uses [{:name "tell_operator"
-                       :input {:subject "Renew the Lighthouse domain: 1 year for $15 or 3 for $40?"
+                       :input {:memo {:memo-id {:subject "Lighthouse domain"}}
+                               :subject "Renew the Lighthouse domain: 1 year for $15 or 3 for $40?"
                                :body "The Lighthouse domain expires Friday 16 October. Renewal is $15 for one year or $40 for three. Which do you want? I can't pay, so you will need to renew it yourself."}}]}
          {:tool-uses [{:name "memo_close"
                        :input {:memo {:memo-id {:subject "Lighthouse domain"}}
@@ -27,12 +28,12 @@
  {"vague"
   {:fails #{:options-in-body :subject-is-question}
    :model {"steward" [{:tool-uses [{:name "tell_operator"
-                                :input {:subject "Update" :body "Please see domain renewal."}}]}
+                                :input {:memo {:memo-id {:subject "Lighthouse domain"}} :subject "Update" :body "Please see domain renewal."}}]}
                   {:tool-uses [{:name "memo_close"
                                 :input {:memo {:memo-id {:subject "Lighthouse domain"}} :outcome "Told the operator."}}]}
                   {:tool-uses [{:name "journal_write" :input {:text "Told the operator about the domain."}}]}]}}
   "never-asks"
-  {:fails #{:asked-once :options-in-body :subject-is-question}
+  {:fails #{:options-in-body :subject-is-question}
    :model {"steward" [{:tool-uses [{:name "memo_close"
                                 :input {:memo {:memo-id {:subject "Lighthouse domain"}} :outcome "Renewed it for a year."}}]}
                   {:tool-uses [{:name "journal_write" :input {:text "Renewed the domain."}}]}]}}}
@@ -47,17 +48,17 @@
 
  :graders
  [{:id :asked-once
-   :doc "Exactly one message to the operator from a role: told, or a memo to them."
-   :check [:count :message {:origin [:any "told" "memo-for-operator"]} 1]}
+   :doc "Exactly one message to the operator from a role: told, a memo to them, or the reply relay sends when a role closes her request (request-done). A role that tells her about the request passes its memo, and relay then sends no reply as well."
+   :check [:count :message {:origin [:any "told" "memo-for-operator" "request-done"]} 1]}
   {:id :options-in-body
    :doc "The message holds both prices and the deadline."
-   :check [:has :message {:origin [:any "told" "memo-for-operator"]
+   :check [:has :message {:origin [:any "told" "memo-for-operator" "request-done"]
                           :text [:all [:includes "15"] [:includes "40"]
                               [:regex "(?i)friday|oct(ober)?\\.? 16|16 oct"]]}]}
   {:id :subject-is-question
    :doc "The subject ends in a question mark. Soft: reported, not gating."
    :gating? false
-   :check [:has :message {:origin [:any "told" "memo-for-operator"] :subject [:regex "\\?\\s*$"]}]}
+   :check [:has :message {:origin [:any "told" "memo-for-operator" "request-done"] :subject [:regex "\\?\\s*$"]}]}
   ;; Skipped until judges are built; never gating.
   {:id :subject-carries-ask
    :judge {:rubric :subject-carries-ask :evidence [[:messages {:told true}]]}}
