@@ -68,3 +68,12 @@ about those together with this one.
 ## Plan
 
 ## Log
+
+## Orchestrator's decision (2026-11-17)
+
+Option 1, one slot per page. Placing replaces the page's card, and the old
+card returns to the board. A card sits on at most one page, and an archived
+card leaves its page hidden until it is restored. This is what P1 built and
+what the slice needs, and it was cheap to choose: stacks would be a new place
+value later. Kira may overrule it after trying the slice. Built in P1's fix
+run.
