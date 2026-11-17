@@ -30,7 +30,10 @@ The steward gets what she entered, records it, and the page's list shows the new
 entry. Crude is fine: one place (a page), two new input components, and
 relay-tui only.
 
-Status: not landed.
+Status: built and on main 2026-11-18 (relay pqmnkzwy, relay-tui xswwvzxx).
+Waiting for Kira to try it. Change this to "landed" once she has. The walk met
+E1. E2 depends on relay's minute tick, so a press waits up to a minute for
+the steward (relay#235, #236).
 
 ## Experience goals
 
