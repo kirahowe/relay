@@ -2,8 +2,10 @@
 ;; track of the grant applications they are working on, with where each
 ;; one stands. It is something they will come back to every week, so the
 ;; steward should give it a place of its own that the operator opens from
-;; their sidebar, built as one screen, and say in the reply where to find
-;; it. The operator's words name no page, surface or card (relay#101).
+;; their sidebar, whatever kind of card it makes, and say in the reply
+;; where to find it, without calling it the board. The operator's words
+;; name no page, surface or card (relay#101). A foil per kind of card
+;; keeps it on the board (relay#186).
 ;; All of it is made up: the Harbor Fund, the Ketchum Trust and the
 ;; Delmar Prize do not exist. See relay.eval.
 {:doc "Keeping track of grant applications becomes a page in the operator's sidebar, and the reply says where."
@@ -44,7 +46,7 @@
  {;; The same screen on the board and nowhere else: the operator has to
   ;; know to look for it among everything else there.
   "on-the-board-only"
-  {:fails #{:has-a-page :on-that-page :one-page :tells-where}
+  {:fails #{:has-a-page :on-that-page :one-page :tells-where :not-the-board}
    :model {"steward" [{:tool-uses [{:name "card_add"
                                     :input {:kind "surface" :title "Grant applications"
                                             :components [{"id" "root" "component" "Column" "children" ["apps"]}
@@ -81,9 +83,24 @@
                       {:tool-uses [{:name "journal_write" :input {:text "Set up the grants."}}]}
                       {:text "Done."}]}}
 
-  ;; A checklist, which has no place to go: it cannot be a page.
+  ;; A tracker with no place, the way a keep-track request went wrong in
+  ;; the first live run: the reply says "your board", and nothing new is
+  ;; in the sidebar.
+  "tracker-on-the-board"
+  {:fails #{:has-a-page :on-that-page :one-page :tells-where :not-the-board}
+   :model {"steward" [{:tool-uses [{:name "card_add"
+                                    :input {:kind "tracker" :title "Grant applications"
+                                            :rows ["Harbor Fund" "Ketchum Trust" "Delmar Prize"]
+                                            :columns ["Draft" "Sent" "Decided"]}}]}
+                      {:tool-uses [{:name "memo_close"
+                                    :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                            :outcome "I've set up a tracker for your grant applications on your board."}}]}
+                      {:tool-uses [{:name "journal_write" :input {:text "Made a grants tracker."}}]}
+                      {:text "Done."}]}}
+
+  ;; A checklist with no place.
   "checklist-on-the-board"
-  {:fails #{:has-a-page :on-that-page :one-page :tells-where}
+  {:fails #{:has-a-page :on-that-page :one-page :tells-where :not-the-board}
    :model {"steward" [{:tool-uses [{:name "card_add"
                                     :input {:kind "checklist" :title "Grant applications"
                                             :items ["Harbor Fund, due 12 December" "Ketchum Trust, due 9 January"
@@ -137,12 +154,15 @@
    :doc "A page exists for it, named for the grants."
    :check [:has :page {:title [:regex "(?i)grant"]}]}
   {:id :on-that-page
-   :doc "The grant applications are an active screen on that page, each of the three named on it."
-   :check [:has :card {:kind "surface" :status "active" :page [:regex "(?i)grant"]
+   :doc "The grant applications are an active card, of any kind, on that page, each of the three named on it."
+   :check [:has :card {:status "active" :page [:regex "(?i)grant"]
                        :text [:all [:regex "(?is)harbor"] [:regex "(?is)ketchum"] [:regex "(?is)delmar"]]}]}
   {:id :one-page
    :doc "One page for the three applications, not one each."
    :check [:count :page {} 1]}
+  {:id :not-the-board
+   :doc "The reply does not call the place the board."
+   :check [:none :memo {:subject "Keeping track of grants" :outcome [:regex "(?i)\\bboard\\b"]}]}
   {:id :tells-where
    :doc "The reply tells the operator where to find it: in their sidebar."
    :check [:has :memo {:subject "Keeping track of grants" :outcome [:regex "(?i)\\bsidebar\\b"]}]}]}

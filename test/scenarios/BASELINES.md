@@ -482,3 +482,22 @@ cases existed). Recall cases alone before recall: `20261118T014342Z-f1d2`
 (3/15, an earlier grader that counted the scripted wake's own reply); alone
 after: `20261118T015641Z-61dd` (14/15). Spend for P3 so far is about $1.4 of
 the initiative's $25.
+
+## keep-track-becomes-a-page (relay#186, P1 fix round)
+
+A keep-track request gets its own place in the sidebar, whatever kind of
+card the steward makes, and the reply says where to look without calling
+it the board. Prompt digest `4d1fd1f13823`, relay `kktpytqx`, agentloop
+`zvlzmpqu`.
+
+| case | tier | Haiku 5.5, 3 trials | Opus 5.5, 1 trial |
+|---|---|---|---|
+| keep-track-becomes-a-page (v1) | cap | 3/3 | 1/1 |
+
+Haiku: `20261118T025428Z-29a9`, $0.0072. Opus: `20261118T025544Z-03c9`,
+$0.21. Read the transcripts. Haiku placed a tracker once and a checklist
+twice, each with `place` `{"page": "Grants"}` in the same `card_add`, and
+told the operator "in your sidebar". Opus placed a surface and said "You'll
+find it in your sidebar." Before this fix the steward made a tracker, `place`
+refused it, and the retry left it on the board, so the reply said "your
+board" (relay#177, no run id kept).
