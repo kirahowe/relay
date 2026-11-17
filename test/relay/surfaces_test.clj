@@ -837,7 +837,8 @@
                                        (update m :data conj labels)]
                            :input [(op! w {:op "input" :path "/done" :seen :now
                                            :value (not (get-in (card w) [:surface :data "done"]))} labels)
-                                   m]
+                                   ;; a tick joins the data's labels, as a path write does
+                                   (update m :data conj labels)]
                            :retitle [(op! w {:op "retitle" :text (str "T" n) :seen :now} labels)
                                      (assoc m :title labels)])))
                      [(world (tainted-surface 0) first-labels)
@@ -868,11 +869,15 @@
           (is (false? (get-in (wire (card w)) ["surface" "outsider"])))
           (is (true? (get-in (wire (card w)) ["title" "outsider"])))
           (is (= ["private"] (core/card-labels (card (op! w {:op "retitle" :text "Clean" :seen :now} [])))))))))
-  (testing "an input adds no labels, whoever sends it"
+  (testing "an input adds the labels its sender carries: none from the operator, a role's own from a role"
+    (let [w (-> (world (tainted-surface 0) [])
+                (op! {:op "input" :path "/done" :value true :seen :now} []))]
+      (is (true? (get-in (card w) [:surface :data "done"])))
+      (is (= ["private"] (core/card-labels (card w)))))
     (let [w (-> (world (tainted-surface 0) [])
                 (op! {:op "input" :path "/done" :value true :seen :now} ["contaminated"]))]
       (is (true? (get-in (card w) [:surface :data "done"])))
-      (is (= ["private"] (core/card-labels (card w)))))))
+      (is (= ["contaminated" "private"] (core/card-labels (card w)))))))
 
 ;; --- the fold
 

@@ -565,8 +565,13 @@
                (-> card
                    (update-in [:surface :data] surfaces/folded p value)
                    (update-in [:surface :labels :data] #(if whole? (union (:labels event)) (union % (:labels event))))))
-      ;; A box's true or false: no text, so no labels.
-      "input" (update-in card [:surface :data] surfaces/folded (surfaces/path path) value))))
+      ;; A box's true or false, a typed line or a pick. The operator's
+      ;; adds no labels. A role may still tick a box, and a tick a form
+      ;; sends is a value like any other, so the role's labels join the
+      ;; data's as a data write's do (relay#107 review).
+      "input" (-> card
+                  (update-in [:surface :data] surfaces/folded (surfaces/path path) value)
+                  (update-in [:surface :labels :data] union (:labels event))))))
 
 (defn change
   "The cards once a card/changed event is folded in. A card keeps the

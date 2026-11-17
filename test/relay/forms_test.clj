@@ -288,3 +288,26 @@
                                 {:labels ["contaminated"]})]
         (is (= ["card/changed"] (map :type events)))
         (is (some #{"contaminated"} (core/card-labels (core/card state id))))))))
+
+(deftest a-box-a-role-ticks-carries-what-the-role-read
+  ;; A role may tick a box through input, but a tick is a value too: a form
+  ;; whose button sends the box would otherwise tell the owner the operator
+  ;; ticked it, with none of the outside text that led the role there.
+  (let [{:strs [title components data]} (strict/parse (slurp "testdata/surfaces/form.json"))
+        cs (-> (mapv #(cond
+                        (= "add" (get % "id")) (assoc-in % ["action" "event" "context" "approve"] {"@path" "/form/approve"})
+                        (= "root" (get % "id")) (update % "children" conj "approve")
+                        :else %)
+                     components)
+               (conj {"id" "approve" "component" "CheckBox" "label" "Send it to the funder"
+                      "value" {"@path" "/form/approve"}}))
+        [state events] (run (seeded) "steward" :card/add
+                            {:kind "surface" :title title :components cs :data (assoc-in data ["form" "approve"] false)})
+        id (:seq (first events))
+        [state] (run state "steward" :card/op {:card id :op "input" :path "/form/approve" :value true
+                                               :seen (:rev (core/card state id))}
+                     {:labels ["contaminated"]})
+        [state events] (run state "operator" :card/op {:card id :op "press" :component "add"
+                                                        :seen (:rev (core/card state id))})]
+    (is (some #{"contaminated"} (core/card-labels (core/card state id))))
+    (is (some #{"contaminated"} (:labels (first events))) "the press memo carries the role's labels")))
