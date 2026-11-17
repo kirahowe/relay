@@ -1,0 +1,11 @@
+{:id 155
+ :title "Build a message's wire form once, whichever method sends it"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#142" "relay#143" "relay#144" "relay#145"}
+ :details "155-build-a-message-s-wire-form-once-whichever-method-sends-it.md"}

@@ -1,11 +1,11 @@
 {:id 82
  :title "Read the log's decimals exactly"
- :status :inbox
+ :status :blocked
  :type :bug
  :priority :p2
  :created "2026-10-24"
- :updated "2026-10-24"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{153}
+ :related #{"relay#153"}
  :details "82-read-the-log-s-decimals-exactly.md"}

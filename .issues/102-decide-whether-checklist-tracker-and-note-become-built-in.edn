@@ -1,10 +1,10 @@
 {:id 102
  :title "Decide whether checklist, tracker and note become built-in surfaces"
- :status :inbox
+ :status :ready
  :type :feature
  :priority :p3
  :created "2026-11-14"
- :updated "2026-11-14"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
  :related #{}

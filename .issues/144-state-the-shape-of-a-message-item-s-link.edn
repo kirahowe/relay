@@ -1,11 +1,11 @@
 {:id 144
  :title "State the shape of a message item's link"
- :status :ready
+ :status :blocked
  :type :chore
  :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{155}
+ :related #{"relay#155"}
  :details "144-state-the-shape-of-a-message-item-s-link.md"}

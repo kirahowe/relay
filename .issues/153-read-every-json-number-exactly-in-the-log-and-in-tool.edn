@@ -1,0 +1,11 @@
+{:id 153
+ :title "Read every JSON number exactly, in the log and in tool results"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#52" "relay#58" "relay#59" "relay#61" "relay#82"}
+ :details "153-read-every-json-number-exactly-in-the-log-and-in-tool.md"}

@@ -1,11 +1,11 @@
 {:id 39
  :title "Block a memo a role could not do instead of closing it"
- :status :ready
+ :status :blocked
  :type :bug
  :priority :p3
  :created "2026-10-18"
- :updated "2026-10-18"
+ :updated "2026-11-17"
  :tags #{"evals" "prompt"}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{154}
+ :related #{"relay#154"}
  :details "39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md"}

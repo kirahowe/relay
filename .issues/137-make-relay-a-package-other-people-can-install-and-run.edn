@@ -1,10 +1,10 @@
 {:id 137
  :title "Make relay a package other people can install and run"
- :status :inbox
+ :status :ready
  :type :feature
  :priority :p3
  :created "2026-11-15"
- :updated "2026-11-15"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
  :related #{}

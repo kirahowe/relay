@@ -1,11 +1,11 @@
 {:id 142
  :title "Say in a message's numbered item whether it is an offer"
- :status :ready
+ :status :blocked
  :type :feature
  :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{155}
+ :related #{"relay#155"}
  :details "142-say-in-a-message-s-numbered-item-whether-it-is-an-offer.md"}

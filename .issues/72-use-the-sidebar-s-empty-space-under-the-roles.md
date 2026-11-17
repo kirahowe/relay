@@ -19,3 +19,5 @@ Mock any option on a fixed character grid before building it.
 ## Plan
 
 ## Log
+
+- 2026-11-17, triage P0 (product): dropped. Decision 2 answers it: the sidebar gets a PAGES section in P1, and P6 may compose more there. The empty space is what P1 fills.

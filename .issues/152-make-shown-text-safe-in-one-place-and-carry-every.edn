@@ -1,0 +1,11 @@
+{:id 152
+ :title "Make shown text safe in one place, and carry every followable address as data"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#117" "relay#118" "relay#119" "relay#121" "relay#126" "relay#134" "relay#135" "relay#138" "relay#139" "relay#140" "relay#150" "relay#57"}
+ :details "152-make-shown-text-safe-in-one-place-and-carry-every.md"}

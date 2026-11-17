@@ -1,11 +1,11 @@
 {:id 139
  :title "Make relay's docs and relay-tui agree on Markdown backslash escapes"
- :status :ready
+ :status :blocked
  :type :bug
  :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{152}
+ :related #{"relay#152"}
  :details "139-make-relay-s-docs-and-relay-tui-agree-on-markdown-backslash.md"}

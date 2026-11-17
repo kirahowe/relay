@@ -1,11 +1,11 @@
 {:id 131
  :title "Keys held while connecting are replayed onto a restored card and act on it"
- :status :ready
+ :status :blocked
  :type :bug
  :priority :p3
  :created "2026-11-15"
- :updated "2026-11-15"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{"relay#100"}
+ :blocked-by #{151}
+ :related #{"relay#100" "relay#151"}
  :details "131-keys-held-while-connecting-are-replayed-onto-a-restored.md"}

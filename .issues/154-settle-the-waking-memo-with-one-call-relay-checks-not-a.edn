@@ -1,0 +1,11 @@
+{:id 154
+ :title "Settle the waking memo with one call relay checks, not a sequence the model remembers"
+ :status :ready
+ :type :chore
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#30" "relay#38" "relay#39" "relay#49" "relay#90"}
+ :details "154-settle-the-waking-memo-with-one-call-relay-checks-not-a.md"}

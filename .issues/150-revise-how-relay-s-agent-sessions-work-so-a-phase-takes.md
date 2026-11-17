@@ -39,3 +39,5 @@ factory's triage workflows is waiting off trunk (nyymowkn).
 ## Plan
 
 ## Log
+
+- 2026-11-17, triage P0 (product): dropped as answered. Kira's decisions 7 and 8 (what blocks a phase, one fix round, autonomy to land on main) and factory's phase-loop, now in relay's AGENTS.md, are the revision. If P1's run still drags, file what it showed as a new issue.

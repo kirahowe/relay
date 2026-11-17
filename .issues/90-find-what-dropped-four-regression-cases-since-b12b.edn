@@ -4,8 +4,8 @@
  :type :bug
  :priority :p1
  :created "2026-10-28"
- :updated "2026-10-28"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
- :related #{}
+ :related #{"relay#154"}
  :details "90-find-what-dropped-four-regression-cases-since-b12b.md"}

@@ -1,10 +1,10 @@
 {:id 81
  :title "Tell every connection a request was settled after a detach and a race"
- :status :inbox
+ :status :ready
  :type :bug
  :priority :p2
  :created "2026-10-24"
- :updated "2026-10-24"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
  :related #{}

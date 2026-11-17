@@ -1,11 +1,11 @@
 {:id 141
  :title "Let a key act only on a target the frame drew (hit-testing in relay-tui)"
- :status :inbox
+ :status :ready
  :type :feature
- :priority :p2
+ :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
- :related #{"relay#110"}
+ :related #{"relay#110" "relay#151"}
  :details "141-let-a-key-act-only-on-a-target-the-frame-drew-hit-testing.md"}

@@ -1,11 +1,11 @@
 {:id 109
  :title "Tell the operator a card's line has gone even while a refusal is showing"
- :status :ready
+ :status :blocked
  :type :bug
  :priority :p2
  :created "2026-11-14"
- :updated "2026-11-14"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{"relay#100"}
+ :blocked-by #{151}
+ :related #{"relay#100" "relay#151"}
  :details "109-tell-the-operator-a-card-s-line-has-gone-even-while-a.md"}

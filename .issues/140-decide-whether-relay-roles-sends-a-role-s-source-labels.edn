@@ -1,11 +1,11 @@
 {:id 140
  :title "Decide whether _relay/roles sends a role's source labels whole"
- :status :ready
+ :status :blocked
  :type :bug
  :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{152}
+ :related #{"relay#152"}
  :details "140-decide-whether-relay-roles-sends-a-role-s-source-labels.md"}

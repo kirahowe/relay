@@ -1,10 +1,10 @@
 {:id 80
  :title "Fix the labels-test property that fails on seed 1792892445485"
- :status :inbox
+ :status :ready
  :type :bug
- :priority :p3
+ :priority :p2
  :created "2026-10-24"
- :updated "2026-10-24"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
  :related #{}

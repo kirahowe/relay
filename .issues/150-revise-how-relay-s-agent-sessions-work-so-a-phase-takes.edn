@@ -1,6 +1,6 @@
 {:id 150
  :title "Revise how relay's agent sessions run a phase"
- :status :inbox
+ :status :dropped
  :type :chore
  :priority :p2
  :created "2026-11-17"

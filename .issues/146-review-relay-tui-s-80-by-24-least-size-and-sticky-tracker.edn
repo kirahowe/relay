@@ -1,11 +1,11 @@
 {:id 146
  :title "Review relay-tui's 80 by 24 least size and sticky tracker header"
- :status :inbox
+ :status :blocked
  :type :chore
  :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{151}
+ :related #{"relay#151"}
  :details "146-review-relay-tui-s-80-by-24-least-size-and-sticky-tracker.md"}

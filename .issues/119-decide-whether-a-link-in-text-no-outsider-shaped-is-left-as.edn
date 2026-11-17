@@ -4,8 +4,8 @@
  :type :feature
  :priority :p2
  :created "2026-11-14"
- :updated "2026-11-14"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
- :related #{"relay#100" "relay#104" "relay#118" "relay#94"}
+ :related #{"relay#100" "relay#104" "relay#118" "relay#152" "relay#94"}
  :details "119-decide-whether-a-link-in-text-no-outsider-shaped-is-left-as.md"}

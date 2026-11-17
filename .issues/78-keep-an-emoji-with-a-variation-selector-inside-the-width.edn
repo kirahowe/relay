@@ -1,10 +1,10 @@
 {:id 78
  :title "Keep an emoji with a variation selector inside the width relay-tui draws"
- :status :inbox
+ :status :ready
  :type :bug
  :priority :p3
  :created "2026-10-23"
- :updated "2026-10-23"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
  :related #{}

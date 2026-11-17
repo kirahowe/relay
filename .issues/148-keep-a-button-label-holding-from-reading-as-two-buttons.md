@@ -15,3 +15,5 @@ relay-tui draws a Button as `[ label ]`. A label with `] [` inside it, such as `
 Draw the brackets so a label's own cannot continue them, or mark the button's extent another way.
 
 ## Log
+
+- 2026-11-17, triage P0 (product): placed now (P1). Lookalike text from outside can shape what Kira believes she is pressing, and P2 puts Buttons on pages from list data. A small fix.

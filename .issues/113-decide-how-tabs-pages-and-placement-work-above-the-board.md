@@ -32,3 +32,5 @@ has to stay apart from the client's own frame, which no role draws.
 ## Plan
 
 ## Log
+
+- 2026-11-17, triage P0 (product): dropped as answered. Decision 2 in docs/plans/app.md settles the units (a page first, placement as a value), who places (the agent; Kira reorders or removes) and what relay-tui shows (PAGES in the sidebar, the page in the main area). P1 builds it and P6 adds places.

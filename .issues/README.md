@@ -7,60 +7,69 @@
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
-| [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P2 |
-| [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
-| [72](72-use-the-sidebar-s-empty-space-under-the-roles.md) | Use the sidebar's empty space under the roles | feature | P2 |
-| [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
-| [82](82-read-the-log-s-decimals-exactly.md) | Read the log's decimals exactly | bug | P2 |
 | [91](91-decide-what-consent-means-for-acp-clients-that-do-not.md) | Decide what consent means for ACP clients that do not declare relay/review | feature | P2 |
-| [111](111-keep-a-new-surface-in-the-conversation-until-kira-pins-it.md) | Keep a new surface in the conversation until Kira pins it | feature | P2 |
-| [113](113-decide-how-tabs-pages-and-placement-work-above-the-board.md) | Decide how tabs, pages and placement work above the board | feature | P2 |
 | [119](119-decide-whether-a-link-in-text-no-outsider-shaped-is-left-as.md) | Decide whether a link in text no outsider shaped is left as written | feature | P2 |
 | [121](121-decide-how-far-outside-text-is-broken-file-names-that-are.md) | Decide how far outside text is broken: file names that are also hosts, and schemes that are not web addresses | feature | P2 |
-| [141](141-let-a-key-act-only-on-a-target-the-frame-drew-hit-testing.md) | Let a key act only on a target the frame drew (hit-testing in relay-tui) | feature | P2 |
-| [150](150-revise-how-relay-s-agent-sessions-work-so-a-phase-takes.md) | Revise how relay's agent sessions run a phase | chore | P2 |
-| [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.edn) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |
-| [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
-| [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
-| [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
-| [78](78-keep-an-emoji-with-a-variation-selector-inside-the-width.md) | Keep an emoji with a variation selector inside the width relay-tui draws | bug | P3 |
-| [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P3 |
-| [87](87-list-the-pane-s-keys-in-the-help-overlay.md) | List the pane's keys in the help overlay | feature | P3 |
-| [102](102-decide-whether-checklist-tracker-and-note-become-built-in.md) | Decide whether checklist, tracker and note become built-in surfaces | feature | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
-| [115](115-replace-relay-s-long-lived-secrets-with-short-lived-grants.md) | Replace relay's long-lived secrets with short-lived grants | feature | P3 |
-| [116](116-write-the-threat-model-for-relay-as-something-other-people.md) | Write the threat model for relay as something other people install | feature | P3 |
-| [137](137-make-relay-a-package-other-people-can-install-and-run.md) | Make relay a package other people can install and run | feature | P3 |
-| [146](146-review-relay-tui-s-80-by-24-least-size-and-sticky-tracker.md) | Review relay-tui's 80 by 24 least size and sticky tracker header | chore | P3 |
 
 ### Ready
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [90](90-find-what-dropped-four-regression-cases-since-b12b.md) | Find what dropped four regression cases since B12b | bug | P1 |
-| [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
-| [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P2 |
+| [148](148-keep-a-button-label-holding-from-reading-as-two-buttons.md) | Keep a button label holding ] [ from reading as two buttons | bug | P1 |
+| [152](152-make-shown-text-safe-in-one-place-and-carry-every.md) | Make shown text safe in one place, and carry every followable address as data | chore | P1 |
+| [153](153-read-every-json-number-exactly-in-the-log-and-in-tool.md) | Read every JSON number exactly, in the log and in tool results | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
+| [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
+| [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
 | [84](84-try-relay-from-the-phone-with-agmente.md) | Try relay from the phone with Agmente | chore | P2 |
 | [103](103-keep-the-seed-when-core-test-s-any-sequence-property-fails.md) | Keep the seed when core-test's any-sequence property fails in bb verify | bug | P2 |
 | [107](107-let-kira-fill-in-a-form-a-role-built.md) | Let Kira fill in a form a role built | feature | P2 |
-| [109](109-tell-the-operator-a-card-s-line-has-gone-even-while-a.md) | Tell the operator a card's line has gone even while a refusal is showing | bug | P2 |
 | [112](112-let-kira-put-a-surface-back-as-it-was.md) | Let Kira put a surface back as it was | feature | P2 |
-| [117](117-carry-a-live-link-in-a-push-as-an-action-and-check-the.md) | Check what Proton Mail on the phone follows in relay's mail | feature | P2 |
-| [126](126-break-a-link-whose-scheme-has-no-double-slash.md) | Break a link whose scheme has no double slash | bug | P2 |
-| [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
+| [151](151-make-a-relay-tui-key-act-on-the-target-the-operator-saw-not.md) | Make a relay-tui key act on the target the operator saw, not a cursor position | chore | P2 |
+| [154](154-settle-the-waking-memo-with-one-call-relay-checks-not-a.md) | Settle the waking memo with one call relay checks, not a sequence the model remembers | chore | P2 |
+| [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
+| [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
+| [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
+| [78](78-keep-an-emoji-with-a-variation-selector-inside-the-width.md) | Keep an emoji with a variation selector inside the width relay-tui draws | bug | P3 |
 | [83](83-speed-up-the-slowest-remaining-test-namespaces.md) | Speed up the slowest remaining test namespaces | chore | P3 |
 | [86](86-fix-agentloop-s-flaky-testgroupleaderisasentinel.md) | Fix agentloop's flaky TestGroupLeaderIsASentinel | bug | P3 |
+| [87](87-list-the-pane-s-keys-in-the-help-overlay.md) | List the pane's keys in the help overlay | feature | P3 |
 | [92](92-add-an-eval-case-that-makes-the-hub-use-roles-to-route.md) | Add an eval case that makes the hub use roles to route | feature | P3 |
+| [102](102-decide-whether-checklist-tracker-and-note-become-built-in.md) | Decide whether checklist, tracker and note become built-in surfaces | feature | P3 |
 | [105](105-bound-what-relay-cards-answers-when-it-includes-archived.md) | Bound what _relay/cards answers when it includes archived cards | bug | P3 |
 | [108](108-bound-the-live-links-a-client-is-sent.md) | Bound the live links a client is sent | feature | P3 |
+| [111](111-keep-a-new-surface-in-the-conversation-until-kira-pins-it.md) | Keep a new surface in the conversation until Kira pins it | feature | P3 |
+| [115](115-replace-relay-s-long-lived-secrets-with-short-lived-grants.md) | Replace relay's long-lived secrets with short-lived grants | feature | P3 |
+| [116](116-write-the-threat-model-for-relay-as-something-other-people.md) | Write the threat model for relay as something other people install | feature | P3 |
 | [122](122-fix-the-ready-view-property-that-fails-on-seed.md) | Fix the ready-view property that fails on seed 6561552371814650667 | bug | P3 |
 | [123](123-compare-relay-macos-s-copies-of-relay-s-shared-test-data-in.md) | Compare relay-macos's copies of relay's shared test data in bb verify | chore | P3 |
 | [128](128-keep-the-board-fast-when-surface-cards-are-at-relay-s-limits.md) | Keep the board fast when surface cards are at relay's limits | chore | P3 |
 | [129](129-show-a-card-s-text-form-when-one-of-its-members-has-the.md) | Show a card's text form when one of its members has the wrong type | bug | P3 |
+| [133](133-an-op-that-times-out-reads-as-refused-though-relay-may.md) | An op that times out reads as refused though relay may still apply it | bug | P3 |
+| [137](137-make-relay-a-package-other-people-can-install-and-run.md) | Make relay a package other people can install and run | feature | P3 |
+| [141](141-let-a-key-act-only-on-a-target-the-frame-drew-hit-testing.md) | Let a key act only on a target the frame drew (hit-testing in relay-tui) | feature | P3 |
+| [145](145-let-fakehub-play-relay-messages-and-every-card-op.md) | Let fakehub play _relay/messages and every card op | chore | P3 |
+| [147](147-teach-relay-macos-the-button-of-relay-106.md) | Teach relay-macos the Button of relay#106 | feature | P3 |
+| [149](149-list-every-prepend-character-in-relay-tui-s-test-judge.md) | List every Prepend character in relay-tui's test judge | chore | P3 |
+| [155](155-build-a-message-s-wire-form-once-whichever-method-sends-it.md) | Build a message's wire form once, whichever method sends it | chore | P3 |
+
+### Blocked
+
+| ID | Title | Type | Priority |
+| --- | --- | --- | --- |
+| [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
+| [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
+| [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P2 |
+| [82](82-read-the-log-s-decimals-exactly.md) | Read the log's decimals exactly | bug | P2 |
+| [109](109-tell-the-operator-a-card-s-line-has-gone-even-while-a.md) | Tell the operator a card's line has gone even while a refusal is showing | bug | P2 |
+| [117](117-carry-a-live-link-in-a-push-as-an-action-and-check-the.md) | Check what Proton Mail on the phone follows in relay's mail | feature | P2 |
+| [126](126-break-a-link-whose-scheme-has-no-double-slash.md) | Break a link whose scheme has no double slash | bug | P2 |
+| [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
+| [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [131](131-keys-held-while-connecting-are-replayed-onto-a-restored.md) | Keys held while connecting are replayed onto a restored card and act on it | bug | P3 |
 | [132](132-the-saved-view-puts-a-checklist-s-cursor-back-by-line-number.md) | The saved view puts a checklist's cursor back by line number | bug | P3 |
-| [133](133-an-op-that-times-out-reads-as-refused-though-relay-may.md) | An op that times out reads as refused though relay may still apply it | bug | P3 |
 | [135](135-check-what-acp-clients-do-with-a-tool-call-location-that-is.md) | Check what ACP clients do with a tool call location that is an address | chore | P3 |
 | [138](138-anchor-a-reply-s-links-only-in-markdown-text-not-in-code-or.md) | Anchor a reply's links only in Markdown text, not in code or tables | bug | P3 |
 | [139](139-make-relay-s-docs-and-relay-tui-agree-on-markdown-backslash.md) | Make relay's docs and relay-tui agree on Markdown backslash escapes | bug | P3 |
@@ -68,10 +77,7 @@
 | [142](142-say-in-a-message-s-numbered-item-whether-it-is-an-offer.md) | Say in a message's numbered item whether it is an offer | feature | P3 |
 | [143](143-say-in-a-message-s-wire-form-whether-it-can-be-answered.md) | Say in a message's wire form whether it can be answered | feature | P3 |
 | [144](144-state-the-shape-of-a-message-item-s-link.md) | State the shape of a message item's link | chore | P3 |
-| [145](145-let-fakehub-play-relay-messages-and-every-card-op.md) | Let fakehub play _relay/messages and every card op | chore | P3 |
-| [147](147-teach-relay-macos-the-button-of-relay-106.md) | Teach relay-macos the Button of relay#106 | feature | P3 |
-| [148](148-keep-a-button-label-holding-from-reading-as-two-buttons.md) | Keep a button label holding ] [ from reading as two buttons | bug | P3 |
-| [149](149-list-every-prepend-character-in-relay-tui-s-test-judge.md) | List every Prepend character in relay-tui's test judge | chore | P3 |
+| [146](146-review-relay-tui-s-80-by-24-least-size-and-sticky-tracker.md) | Review relay-tui's 80 by 24 least size and sticky tracker header | chore | P3 |
 
 ## Done
 
@@ -169,6 +175,10 @@
 | [34](34-give-the-quarantined-reader-a-read-only-fetch-that-takes-no.md) | Give the quarantined reader a read-only fetch that takes no free URLs | feature | P2 |
 | [68](68-have-bb-deploy-check-for-a-running-relay-service.md) | Have bb deploy check for a running relay service | feature | P2 |
 | [71](71-let-bb-deploy-stop-and-restart-relay-serve-itself.md) | Let bb deploy stop and restart relay serve itself | feature | P2 |
+| [72](72-use-the-sidebar-s-empty-space-under-the-roles.md) | Use the sidebar's empty space under the roles | feature | P2 |
 | [76](76-fix-the-s5-acp-disconnect-and-s5-acp-wrong-request-id.md) | Fix the s5-acp-disconnect and s5-acp-wrong-request-id pentest scenarios | bug | P2 |
+| [113](113-decide-how-tabs-pages-and-placement-work-above-the-board.md) | Decide how tabs, pages and placement work above the board | feature | P2 |
+| [150](150-revise-how-relay-s-agent-sessions-work-so-a-phase-takes.md) | Revise how relay's agent sessions run a phase | chore | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
+| [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

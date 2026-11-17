@@ -4,8 +4,8 @@
  :type :feature
  :priority :p2
  :created "2026-10-21"
- :updated "2026-10-21"
+ :updated "2026-11-17"
  :tags #{}
  :blocked-by #{}
- :related #{}
+ :related #{"relay#153"}
  :details "61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md"}
