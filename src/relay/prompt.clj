@@ -121,6 +121,31 @@
                                 (str (or topic "(no topic)") " (" count ")")))))
        "\n"))
 
+(def recall-hit-chars
+  "How much of each recall hit a wake's prompt shows, cut when longer."
+  300)
+
+(defn- fmt-recall
+  "What a wake's prompt says relay already keeps that bears on its memos:
+  one line per hit of `hits` (relay.core/prompt-recall), each carrying its
+  :ref. Nil when there are none."
+  [hits]
+  (when (seq hits)
+    (str "\n# What relay already keeps about this\n\n"
+         "Found by searching what relay keeps for the words in your memos. Look here before you"
+         " ask the operator something they may have told relay already, and cite the ref when you use"
+         " one. Each is cut short; read more with `recall`.\n\n"
+         (str/join "\n"
+                   (for [{:keys [ref kind title text outcome owner]} hits]
+                     (str "- " ref " "
+                          (case kind
+                            :memo (str "memo \"" title "\": " (cut text recall-hit-chars)
+                                       (when outcome (str " Outcome: " (cut outcome recall-hit-chars))))
+                            :journal (str "journal entry of " owner ": " (cut text recall-hit-chars))
+                            :doc (str "doc " title ": " (cut text recall-hit-chars))
+                            (str title ": " (cut text recall-hit-chars))))))
+         "\n")))
+
 (defn board
   "What a prompt says of the operator's board: one line per active card
   that `cards` (relay.core/prompt-cards) lists. Nil when `cards` is nil,
@@ -141,8 +166,9 @@
   "The prompt for one wake. `journal` is the tail of the role's journal
   (relay.core/prompt-journal) and `fact-topics` the topics with a count
   each (relay.core/prompt-fact-topics); either is left out when nil, as
-  is `cards`, the board (relay.core/prompt-cards)."
-  [{:keys [role memos note now zone resumed? journal fact-topics cards]}]
+  is `cards`, the board (relay.core/prompt-cards). `recall` is the hits
+  relay.core/prompt-recall found, each with its :ref."
+  [{:keys [role memos note now zone resumed? journal fact-topics cards recall]}]
   (str "You are " (:title role) " (`" (:id role) "`). It is " (local now zone) ".\n\n"
        (cond
          resumed?
@@ -164,4 +190,5 @@
          (str "\n# Note from whoever woke you\n\n" note "\n"))
        (when journal (fmt-journal zone journal))
        (when fact-topics (fmt-topics fact-topics))
+       (fmt-recall recall)
        (board cards)))

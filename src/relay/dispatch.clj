@@ -138,6 +138,7 @@
                            ;; calls on.
                            :journal (core/prompt-journal state config role)
                            :fact-topics (core/prompt-fact-topics state config role)
+                           :recall (mapv #(assoc % :ref (tools/hit-ref %)) (core/prompt-recall state config wake))
                            :cards (core/prompt-cards state config role)})
      :tools manifest
      ;; The session starts with the labels of everything in its prompts,

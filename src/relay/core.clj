@@ -756,6 +756,116 @@
        (sort-by :id)
        vec))
 
+;; --- recall
+;;
+;; Recall ranks what relay already keeps against some words, with the
+;; BM25 of relay.search: the closed memos with their outcomes, journal
+;; entries, docs and facts. No store of its own, no graph, no embeddings.
+;; Every hit is one item of what relay keeps, carrying that item's labels
+;; (so reading it adds what reading the item adds) and its sources.
+
+(def recall-stopwords
+  "Words too common to say what a text is about. They are dropped from a
+  recall query, so a memo that shares only \"the\" with an entry matches
+  nothing."
+  #{"a" "an" "and" "are" "as" "at" "be" "been" "but" "by" "can" "could" "did" "do" "does" "for" "from"
+    "had" "has" "have" "how" "if" "in" "into" "is" "it" "its" "me" "my" "not" "of" "on" "or" "our"
+    "please" "so" "that" "the" "their" "them" "then" "there" "these" "this" "to" "was" "we" "were"
+    "what" "when" "where" "which" "who" "will" "with" "would" "you" "your" "about"})
+
+(defn recall-query
+  "The words of `text` worth ranking by: the first 2000 characters, with
+  the recall-stopwords left out. A blank string when none are left."
+  [text]
+  (->> (str/split (str/lower-case (subs (str text) 0 (min 2000 (count (str text))))) #"[^\p{L}\p{N}]+")
+       (remove recall-stopwords)
+       (str/join " ")))
+
+(defn- recall-sources [state x]
+  (sources-of state (or (:version x) (:seq x) (:id x)) (:labels x)))
+
+(defn- recall-memo
+  "A closed memo as recall shows it. A public role is shown only a public
+  memo, never its outcome: an outcome is relay content (private), so a
+  public reader's hit is the memo as written and nothing of what came of it."
+  [state m public]
+  (let [labels (memo-labels state m)
+        out-labels (content-labels (:outcome-labels m))]
+    (if public
+      (when (shown-to-public? m labels)
+        {:kind :memo :id (:id m) :ref-id (str (:id m)) :seq (:id m) :title (:subject m) :text (:body m)
+         :at (:closed-at m) :labels labels :sources (recall-sources state m)})
+      {:kind :memo :id (:id m) :ref-id (str (:id m)) :seq (:id m) :title (:subject m) :text (:body m)
+       :outcome (:outcome m) :at (:closed-at m) :labels (union labels out-labels)
+       :sources (provenance/sources (concat (recall-sources state m) (:outcome-sources m)
+                                            (:outcome-labels m)))})))
+
+(defn recall-items
+  "What recall ranks for `role`: closed memos with their outcomes, journal
+  entries, docs and facts, each {:kind :id :ref-id :seq :title :text :at
+  :labels :sources}, a memo with its :outcome and a journal entry with
+  its :owner. A role reads the memos it sent or was sent and its own
+  journal; the main role (the steward) every memo and every role's
+  journal. `public` limits it to what a public role may be shown: public
+  items, and a memo without its outcome, so nothing private is shown,
+  counted or ranked."
+  [state config role public]
+  (let [steward (= role (config/main-role config))
+        memos (for [m (sort-by :id (vals (:memos state)))
+                    :when (and (= :read (:status m)) (some? (:outcome m))
+                               (or steward (= role (:to m)) (= role (:from m))))
+                    :let [h (recall-memo state m public)]
+                    :when h]
+                h)
+        journal (for [[owner entries] (sort-by key (:journals state))
+                      :when (or steward (= role owner))
+                      e entries
+                      :let [labels (item-labels e)]
+                      :when (or (not public) (shown-to-public? e labels))
+                      ;; The owner's id is shown too, with what its writer carried.
+                      :let [labels (union labels (id-labels state owner))]]
+                  {:kind :journal :id (:id e) :ref-id (str (:id e)) :seq (:id e) :owner owner
+                   :title (str "Journal of " owner) :text (:text e) :at (:at e)
+                   :labels labels :sources (recall-sources state e)})
+        docs (for [v (docs state nil)
+                   :let [labels (union (item-labels v (version-labels state v)) (path-labels state (:path v)))]
+                   :when (or (not public) (doc-shown-to-public? state (:path v) v))]
+               {:kind :doc :id (:path v) :ref-id (:path v) :seq (:seq v) :title (:path v) :text (:content v)
+                :at (:at v) :labels labels :sources (recall-sources state v)})
+        facts (for [f (facts-shown state {} {:public public})]
+                {:kind :fact :id (:id f) :ref-id (str (:id f)) :seq (or (:seq f) (:id f))
+                 :title (str "Fact " (:id f) (when (:topic f) (str " [" (:topic f) "]")))
+                 :text (:text f) :at (:recorded-at f)
+                 :labels (item-labels f (version-labels state f)) :sources (recall-sources state f)})]
+    (vec (concat memos journal docs facts))))
+
+(defn recall
+  "The items recall ranks for `role` that share words with `query`, best
+  first, at most `limit` (10 by default), each as recall-items shows it.
+  Equal scores go to the newer item. Empty when the query has no words
+  left after the recall-stopwords."
+  [state config role query {:keys [limit public]}]
+  (let [q (recall-query query)
+        items (recall-items state config role public)
+        text #(str (:title %) "\n" (:text %) (when (:outcome %) (str "\n" (:outcome %))))
+        ranked (when-not (blank? q)
+                 (search/rank items q {:text-fn text :tie-fn #(- (long (or (:seq %) 0)))}))]
+    (vec (take (or limit 10) ranked))))
+
+(def wake-recall-hits
+  "How many hits recall puts in a wake's prompt."
+  3)
+
+(defn prompt-recall
+  "The hits a wake's prompt shows a role: recall for the subjects and
+  bodies of the memos it was woken for, at most wake-recall-hits. Nothing
+  for a conversation, and for a public role only public items."
+  [state config {:keys [role memos chat]}]
+  (when-not chat
+    (let [ms (keep #(memo state %) memos)
+          query (str/join "\n" (mapcat (juxt :subject :body) ms))]
+      (recall state config role query {:limit wake-recall-hits :public (public-role? config role)}))))
+
 (defn prompt-cards
   "The cards a wake's or a conversation's prompt lists for a role:
   {:cards [{:id :title :kind :progress :labels}]}, oldest first: the active
@@ -782,7 +892,7 @@
   title and instructions, the notes and skills shown, the memos it
   carries and the ids of their senders, the routines they are runs of,
   the note from whoever woke it unless it was public, and the journal
-  tail, fact topics and cards a wake's prompt lists. A conversation has no
+  tail, fact topics, recall hits and cards a wake's prompt lists. A conversation has no
   prompt, only the instructions, notes, skills and cards."
   [state config {:keys [role memos note note-public chat]}]
   (let [ms (keep #(memo state %) memos)]
@@ -793,6 +903,7 @@
            (when (and (not chat) (not (blank? note)) (not note-public)) [private-label])
            (when-not chat (journal-labels (prompt-journal state config role)))
            (when-not chat (mapcat :labels (:topics (prompt-fact-topics state config role))))
+           (mapcat :labels (prompt-recall state config {:role role :memos memos :chat chat}))
            (mapcat :labels (:cards (prompt-cards state config role))))))
 
 (defn role-id-public?

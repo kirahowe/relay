@@ -2438,7 +2438,9 @@ rule RunWake {
         -- characters) and the topics of the facts that hold now with a
         -- count each. These are what the journal and facts tools would
         -- show the role with no arguments: only public items to a public
-        -- role, and every item to any other. The wake's labels are those
+        -- role, and every item to any other. Then the top 3 hits of
+        -- recall for the words in the memos' subjects and bodies, each
+        -- cut at 300 characters, with its ref. The wake's labels are those
         -- of everything in its prompts (AWakeStartsWithTheLabelsOfItsPrompts).
         -- A wake that resumes another continues that wake's session where
         -- the harness can and is told it was cut short. A conversation
@@ -4031,6 +4033,26 @@ rule WriteJournal {
         -- gives the latest few, oldest first.
 }
 
+rule Recall {
+    when: RecallRequested(caller, query, limit?)
+
+    -- A read tool, `recall`: it ranks what relay already keeps against
+    -- the query's words with BM25 (relay.search). Nothing is written, and
+    -- there is no store of its own, no graph and no embeddings.
+    ensures: RecallAnswered(caller: caller, hits: ranked_hits(caller, query, limit))   -- black box: relay.core/recall
+
+    @guidance
+        -- It ranks the closed memos with their outcomes, journal entries,
+        -- docs and facts that hold now. A role finds the memos it sent or
+        -- was sent and its own journal; the main role (the steward) finds
+        -- every role's. Each hit is one item with its ref, and reading it
+        -- adds that item's labels (ReadsCarryTheirItemsLabels) and counts
+        -- its sources. A public role is shown only public items, and a
+        -- memo without its outcome, which is relay content: it never
+        -- sees, ranks or counts anything private. Words too common to say
+        -- what a text is about are left out of a query.
+}
+
 rule PutNewDoc {
     when: DocPutRequested(caller, path, content)
 
@@ -4480,8 +4502,8 @@ invariant NoEventDropsWhatItCopies {
 invariant AWakeStartsWithTheLabelsOfItsPrompts {
     -- The role's id, title and instructions, the notes shown, the memos
     -- carried and the ids of their senders, the routines they are runs
-    -- of, the journal entries, fact topics, skills and cards shown, and
-    -- private for any relay content among them.
+    -- of, the journal entries, fact topics, recall hits, skills and cards
+    -- shown, and private for any relay content among them.
     for wake in Wakes:
         includes_all(wake.seed_labels, prompt_labels(wake))   -- black box: see guidance on RunWake
 }

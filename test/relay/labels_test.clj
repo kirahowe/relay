@@ -369,7 +369,9 @@
   [state]
   (let [paths (sort (keys (:docs state)))]
     (for [[tool args] (concat [["inbox" {}] ["roles" {}] ["routines" {}] ["facts" {}] ["clock" {:op "now"}]
-                               ["facts" {:all true}] ["journal" {:limit 50}] ["notes" {}] ["docs" {}]]
+                               ["facts" {:all true}] ["journal" {:limit 50}] ["notes" {}] ["docs" {}]
+                               ["recall" {:query "today content done cannot remember now really because check"
+                                          :limit 20}]]
                               (for [id (sort (keys (:facts state)))] ["fact_history" {:fact id}])
                               (for [p paths] ["doc_get" {:path p}])
                               (for [p paths

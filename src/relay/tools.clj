@@ -115,6 +115,22 @@
           valid-to (str "until " (t valid-to))
           :else "with no known start or end")))
 
+(defn hit-ref
+  "The ref that names what a recall hit (relay.core/recall) is."
+  [{:keys [kind ref-id]}]
+  (refs/ref kind ref-id))
+
+(defn- fmt-hit [config {:keys [kind title text outcome at owner] :as h}]
+  (let [clip (fn [s] (let [s (str/trim (str s))] (if (> (count s) 800) (str (subs s 0 800) " [cut]") s)))]
+    (str (hit-ref h) " "
+         (case kind
+           :memo (str "memo " title (when at (str ", closed " (local-time config at))))
+           :journal (str "journal entry of " owner (when at (str ", " (local-time config at))))
+           :doc (str "doc " title)
+           :fact title)
+         "\n" (clip text)
+         (when outcome (str "\nOutcome: " (clip outcome))))))
+
 (defn- fmt-fact [config {:keys [id topic text supersedes superseded-by] :as f}]
   (str "Fact " id (when topic (str " [" topic "]")) ", holds " (validity config f)
        (when supersedes (str ", replacing fact " supersedes))
@@ -505,6 +521,22 @@
                 (show (for [{:keys [id at text] :as e} entries]
                         (item (str (local-time config at) " " (refs/ref :journal id) "\n" text) (core/item-labels e) (src state e)))
                       "\n\n"))))}
+
+   "recall"
+   {:class :read
+    :description (str "Search what relay already keeps for words: closed memos and their outcomes, journal"
+                      " entries, docs and facts, best matches first, each with a ref. Use it before you ask"
+                      " the operator something they may have told relay already. You find your own memos and"
+                      " journal; the steward also finds every role's. `limit` is how many, 5 by default.")
+    :parameters (obj {:query text :limit {:type "integer" :description "How many hits, 5 by default."}} "query")
+    :read (fn [{:keys [state config]} actor args]
+            (let [public (public-reader? state config actor)
+                  hits (core/recall state config (own actor args) (:query args)
+                                    {:limit (min 20 (max 1 (or (:limit args) 5))) :public public})]
+              (cond
+                (str/blank? (core/recall-query (:query args))) "Give some words to look for."
+                (empty? hits) "Nothing matches."
+                :else (show (for [h hits] (item (fmt-hit config h) (:labels h) (:sources h))) "\n\n"))))}
 
    "journal_write"
    {:class :write

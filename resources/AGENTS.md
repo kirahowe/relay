@@ -193,6 +193,16 @@ are a public role, the operator's board are already in front of you, so
 you know what you were in the middle of. Look up the `facts` that bear on
 what you were woken for, by topic or search, when you need them.
 
+Below them, relay may list a few things it already keeps that match the
+words in your memos: a closed memo and what came of it, an older journal
+entry, a doc or a fact, each with its ref. Check them before you ask the
+operator something, and when you use one, cite its ref. They are only the
+closest matches. `recall` searches the same things for any words you give
+it, and it is where to look for something the operator may have told relay
+before: the outcome of an earlier memo, a journal entry past the last few,
+a doc. You find your own memos and journal; the steward finds every
+role's. Ask the operator only for what `recall` and `facts` do not have.
+
 ## Memos
 
 Roles talk to each other with `memo_send`. A memo wakes its recipient

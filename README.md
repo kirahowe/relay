@@ -998,8 +998,8 @@ tools, each one a `relay tool <name>` call made as that role:
 - time: `clock`, for the current time and for date arithmetic
 - knowledge: `facts`, `fact_history`, `fact_add`, `fact_supersede`,
   `fact_correct`, `notes`, `note_write`, `note_remove`, `journal`,
-  `journal_write`, `docs`, `doc_get`, `doc_history`, `doc_put`,
-  `doc_remove`
+  `journal_write`, `recall`, `docs`, `doc_get`, `doc_history`,
+  `doc_put`, `doc_remove`
 - the board, for roles that are not public: `cards`, `card_add`,
   `card_op` (see Cards)
 - the agent's own calendar, for roles that are not public: `calendar`,
@@ -1067,6 +1067,27 @@ subjects, so it carries their labels. Docs are versioned shared content
 for things that really are files. A role's skills are docs, and every item
 a read tool shows has a ref (below).
 
+#### Recall
+
+`recall` is a read tool that ranks what relay already keeps against some
+words, with the same BM25 as `facts` (`relay.search`): closed memos with
+their outcomes, journal entries, docs and the facts that hold now. There is
+no store of its own, no graph and no embeddings; words too common to say
+what a text is about are dropped from the query. A role finds the memos it
+sent or was sent and its own journal, and the main role (the steward) finds
+every role's. Each hit is one item with its ref, the labels reading it adds
+and its sources, as when a read tool shows the item itself. A public role
+is shown only public items, and a memo without its outcome, since an
+outcome is relay content.
+
+Each wake's prompt also lists the top three hits for the words in the memos
+it carries, each cut at 300 characters with its ref, under "What relay
+already keeps about this". Their labels join the wake's, the way the
+journal tail's do. The text is shown as written, as the journal tail's is.
+`bb eval --compare <old-run> <new-run>` sets two runs' per-case pass rates,
+Wilson intervals and costs per wake side by side and names the regressions;
+the `:recall` eval cases measure whether a role uses what relay kept.
+
 #### Refs
 
 A ref names one thing relay knows, as `[[kind:id]]`. The kinds are `fact`
@@ -1078,7 +1099,7 @@ A ref names one thing relay knows, as `[[kind:id]]`. The kinds are `fact`
 The shared instructions require a role to put a ref after every claim it
 draws from relay's knowledge or a source. The tools `facts`,
 `fact_history`, `docs`, `doc_get`, `doc_history`, `notes`, `journal`,
-`inbox` and `cards` print each item's ref beside it. A path or
+`recall`, `inbox` and `cards` print each item's ref beside it. A path or
 role id that someone else chose is printed in a ref only when the item's
 own labels already cover it.
 
