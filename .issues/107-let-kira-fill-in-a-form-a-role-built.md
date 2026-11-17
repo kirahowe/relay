@@ -44,3 +44,12 @@ Needs relay#106.
 
 - 2026-11-17, phase P1 (kind: stumble): The reply says 'I'll add a row for each' and asks for grant details in chat, so Kira would be retyping the data she meant to enter on a page.
 
+
+## P2 adversarial review fix (2026-11-18)
+
+A role could still tick a CheckBox through input with no labels, and a form
+whose context sends that box would tell the owner the operator ticked it. A
+role's input now adds the role's labels to the surface data's, as a data
+write does. The operator's input carries none. Test:
+forms-test/a-box-a-role-ticks-carries-what-the-role-read. The surfaces taint
+property's model now counts a tick as a data write.

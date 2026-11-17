@@ -7,8 +7,12 @@
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
+| [235](235-start-the-owner-s-turn-as-soon-as-the-operator-presses-a.md) | Start the owner's turn as soon as the operator presses a form's button | feature | P1 |
+| [236](236-say-a-press-was-sent-and-to-whom-until-the-owner-takes-it-up.md) | Say a press was sent, and to whom, until the owner takes it up | bug | P1 |
 | [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
 | [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P2 |
+| [237](237-draw-a-form-field-s-prompt-in-relay-s-own-words-with-the.md) | Draw a form field's prompt in relay's own words with the label quoted and marked | bug | P2 |
+| [238](238-keep-the-rev-an-input-was-typed-against-when-it-is-resent.md) | Keep the rev an input was typed against when it is resent after a refusal | bug | P3 |
 
 ### Ready
 
