@@ -416,3 +416,92 @@
    :operator_memos (:operator-memos totals)
    :sent (:sent totals)
    :data_dir data-dir})
+
+;; --- comparing two runs
+
+(defn- cost-per-wake [{:keys [mean-cost-usd mean-wakes]}]
+  (when (and mean-cost-usd mean-wakes (pos? mean-wakes)) (/ (double mean-cost-usd) mean-wakes)))
+
+(defn- case-figures [c]
+  (when c
+    {:passed (:passed c) :scored (:scored c) :errors (or (:errors c) 0) :rate (:pass-rate c) :interval (:interval c)
+     :cost-per-wake (cost-per-wake c) :grader-fails (into (sorted-map) (:grader-fails c))}))
+
+(defn- keyed
+  "A summary read from summary.json (any key style) as {case-id-string figures}."
+  [summary]
+  (into (sorted-map)
+        (for [[id c] (:cases summary)]
+          [(name id) (assoc (case-figures c) :tier (some-> (:tier c) name keyword))])))
+
+(def cost-rise
+  "How much a case's cost per wake may rise before the comparison names it."
+  1.5)
+
+(defn compare-summaries
+  "Two runs' summaries (summary.json, keyword keys), `old` and `new`, set
+  side by side per case: [{:id :tier :old :new :change :significant? :cost-up?
+  :newly-failing}], by id. :old and :new hold :passed :scored :rate :interval
+  :cost-per-wake. :change is :regression when the pass rate fell,
+  :improvement when it rose, :same, :added (only in new), :removed, or :lost
+  (it scored before and scores nothing in new: every trial errored, or the
+  case is missing). :lost counts as a regression.
+  :significant? says the Wilson intervals do not overlap, so the change is
+  more than the noise of so few trials. :cost-up? says the cost per wake
+  rose past cost-rise times. :newly-failing lists the graders that fail
+  in more trials than before. Pure."
+  [old new]
+  (let [o (keyed old) n (keyed new)]
+    (vec
+     (for [id (sort (distinct (concat (keys o) (keys n))))
+           :let [a (get o id) b (get n id)
+                 ra (:rate a) rb (:rate b)
+                 ;; A case that scored before and scores nothing now (every trial
+                 ;; errored, or the run never reached it) has lost its signal.
+                 change (cond (nil? a) :added
+                              (and (pos? (or (:scored a) 0)) (zero? (or (:scored b) 0))) :lost
+                              (nil? b) :removed
+                              (or (nil? ra) (nil? rb)) :same
+                              (< rb ra) :regression
+                              (> rb ra) :improvement
+                              :else :same)
+                 [alo ahi] (:interval a) [blo bhi] (:interval b)
+                 significant? (boolean (and (#{:regression :improvement} change) alo blo
+                                            (if (= :regression change) (< bhi alo) (< ahi blo))))
+                 ca (:cost-per-wake a) cb (:cost-per-wake b)]]
+       {:id id :tier (or (:tier b) (:tier a)) :old (dissoc a :grader-fails) :new (dissoc b :grader-fails)
+        :change change :significant? significant?
+        :cost-up? (boolean (and ca cb (pos? ca) (> cb (* cost-rise ca))))
+        :newly-failing (vec (for [[g k] (:grader-fails b) :when (> k (get (:grader-fails a) g 0))] (name g)))}))))
+
+(defn regressions
+  "The rows of a comparison whose pass rate fell or whose scoring was lost."
+  [rows]
+  (filterv #(#{:regression :lost} (:change %)) rows))
+
+(defn- fraction [{:keys [passed scored]}] (if scored (str passed "/" scored) "-"))
+
+(defn- usd [x] (if x (format "$%.4f" (double x)) "-"))
+
+(defn comparison-lines
+  "The terminal report for compare-summaries' rows: one line per case, then
+  the regressions by name."
+  [old-id new-id rows]
+  (let [pad (fn [s n] (let [s (str s)] (str s (apply str (repeat (max 1 (- n (count s))) " ")))))
+        width (+ 2 (apply max 4 (map (comp count :id) rows)))
+        regs (regressions rows)
+        wak (fn [{:keys [old new]}] (str (usd (:cost-per-wake old)) " -> " (usd (:cost-per-wake new))))
+        interval (fn [{:keys [interval]}] (if interval (format "[%.2f, %.2f]" (first interval) (second interval)) ""))]
+    (concat
+     [(str "compare  old " old-id "  new " new-id) ""
+      (str (pad "case" width) (pad "tier" 6) (pad "old" 7) (pad "new" 7) (pad "change" 22) (pad "new interval" 14) "cost per wake")]
+     (for [{:keys [id tier old new change significant? cost-up? newly-failing] :as r} rows]
+       (str (pad id width) (pad (if (= :capability tier) "cap" "reg") 6) (pad (fraction old) 7) (pad (fraction new) 7)
+            (pad (str (name change) (when significant? " (beyond noise)")) 22)
+            (pad (interval new) 14) (wak r) (when cost-up? "  COST UP")
+            (when (> (or (:errors new) 0) (or (:errors old) 0)) (str "  ERRORS " (or (:errors old) 0) " -> " (:errors new)))
+            (when (seq newly-failing) (str "  newly failing: " (str/join ", " newly-failing)))))
+     [""
+      (if (seq regs)
+        (str "regressions: " (count regs) "  " (str/join ", " (map :id regs)))
+        "regressions: none")])))

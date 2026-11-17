@@ -1,6 +1,7 @@
 (ns relay.eval-runner
   "Runs eval cases (see relay.eval) and records the results:
 
+    bb eval --compare <old-run> <new-run> [--out <dir>]
     bb eval [<case> ...] [--out <dir>] [--live] [--trials n] [--model m] [--effort e]
             [--max-cost usd] [--agentloop <path>]
 
@@ -256,15 +257,37 @@
 ;; --- bb eval
 
 (def ^:private spec
-  {:coerce {:live :boolean :trials :long :model :string :effort :string :out :string :max-cost :double :agentloop :string}})
+  {:coerce {:compare :string :live :boolean :trials :long :model :string :effort :string :out :string :max-cost :double :agentloop :string}})
 
-(def usage-line "usage: bb eval [<case> ...] [--out <dir>] [--live] [--trials n] [--model m] [--effort e] [--max-cost usd] [--agentloop <path>]")
+(def usage-line "usage: bb eval --compare <old-run> <new-run> | bb eval [<case> ...] [--out <dir>] [--live] [--trials n] [--model m] [--effort e] [--max-cost usd] [--agentloop <path>]")
+
+(defn- run-dir
+  "A run's directory from the id `bb eval` printed, or a path to one."
+  [out run]
+  (let [d (if (fs/directory? run) run (str (fs/path out run)))]
+    (when-not (fs/exists? (fs/path d "summary.json"))
+      (throw (trial/usage-error (str "No run with a summary.json at " d "."))))
+    d))
+
+(defn compare-main
+  "bb eval --compare <old-run> <new-run>: per case, the pass rate, its
+  Wilson interval and the cost per wake of two runs side by side, and the
+  cases whose pass rate fell. Exits 1 when any did."
+  [out old new]
+  (let [read-summary #(json/parse-string (slurp (str (fs/path (run-dir out %) "summary.json"))) true)
+        rows (eval/compare-summaries (read-summary old) (read-summary new))]
+    (doseq [l (eval/comparison-lines old new rows)] (println l))
+    (System/exit (if (seq (eval/regressions rows)) 1 0))))
 
 (defn eval-main [& args]
   (let [{names :args o :opts} (cli/parse-args args spec)
         home (System/getProperty "user.home")
         out (str/replace-first (or (:out o) default-out) #"^~(?=/|$)" home)]
     (try
+      (when (:compare o)
+        (when-not (= 1 (count names))
+          (throw (trial/usage-error "usage: bb eval --compare <old-run> <new-run>")))
+        (compare-main out (:compare o) (first names)))
       (when (and (or (:model o) (:effort o)) (not (:live o)))
         (throw (trial/usage-error "--model and --effort only mean something with --live.")))
       (when (and (:effort o) (not (config/efforts (:effort o))))

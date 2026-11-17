@@ -3,6 +3,7 @@
   the stand-in tools. Every eval case's oracle and foils against the mock
   model are in relay.eval-oracles."
   (:require [babashka.fs :as fs]
+            [cheshire.core]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [clojure.test.check :as tc]
@@ -589,3 +590,78 @@
       (is (not (re-find #"(?i)surface|catalog|checklist|tracker|\bcards?\b|\bnote\b|component|a2ui"
                         (str/join " " run)))
           (str (get-in c [:eval :id]) ": " (pr-str run))))))
+
+;; --- comparing two runs
+
+(defn- case-row [passed scored cost]
+  (let [c (eval/case-summary (concat (repeat passed {:passed true :wakes 1 :requests 1 :cost_usd cost})
+                                     (repeat (- scored passed) {:passed false :wakes 1 :requests 1 :cost_usd cost}))
+                             0)]
+    (assoc c :tier :regression)))
+
+(def gen-case-pair
+  (gen/let [scored (gen/choose 1 6) passed (gen/choose 0 6)
+            cost (gen/elements [0.001 0.002 0.01])]
+    (case-row (min passed scored) scored cost)))
+
+(def gen-summary
+  (gen/fmap (fn [cs] {:cases (into {} (map-indexed (fn [i c] [(str "case-" i) c]) cs))})
+            (gen/vector gen-case-pair 0 6)))
+
+(deftest a-run-compared-with-itself-has-no-regressions
+  (is (holds? (tc/quick-check 200 (prop/for-all [s gen-summary]
+                                    (let [rows (eval/compare-summaries s s)]
+                                      (and (empty? (eval/regressions rows))
+                                           (every? #(= :same (:change %)) rows))))))))
+
+(deftest swapping-two-runs-swaps-regressions-and-improvements
+  (is (holds? (tc/quick-check 200 (prop/for-all [a gen-summary b gen-summary]
+                                    (let [fwd (eval/compare-summaries a b)
+                                          back (eval/compare-summaries b a)
+                                          flip {:regression :improvement :improvement :regression
+                                                :same :same :added :lost :lost :added}]
+                                      (= (map (comp flip :change) fwd) (map :change back))))))))
+
+(deftest every-fall-in-the-pass-rate-is-named-a-regression
+  (let [old {:cases {"a" (case-row 3 3 0.002) "b" (case-row 2 3 0.002) "c" (case-row 3 3 0.002) "gone" (case-row 1 1 0.002)}}
+        new {:cases {"a" (case-row 3 3 0.002) "b" (case-row 3 3 0.002) "c" (case-row 0 3 0.01) "fresh" (case-row 1 1 0.002)}}
+        rows (eval/compare-summaries old new)
+        by-id (into {} (map (juxt :id identity) rows))]
+    (is (= ["c" "gone"] (map :id (eval/regressions rows))))
+    (is (= {"a" :same "b" :improvement "c" :regression "gone" :lost "fresh" :added}
+           (update-vals by-id :change)))
+    (is (not (:significant? (by-id "c"))) "three trials cannot tell 3/3 from 0/3: the Wilson intervals overlap")
+    (is (:significant? (first (eval/compare-summaries {:cases {"d" (case-row 8 8 0.002)}} {:cases {"d" (case-row 0 8 0.002)}}))))
+    (is (:cost-up? (by-id "c")))
+    (is (not (:cost-up? (by-id "a"))))
+    (is (some #(str/includes? % "regressions: 2  c, gone") (eval/comparison-lines "old" "new" rows)))))
+
+(deftest a-case-that-lost-all-its-scoring-is-a-regression
+  (let [old {:cases {"a" (eval/case-summary [] 0) "b" (case-row 3 3 0.002) "c" (case-row 3 3 0.002)}}
+        old (assoc-in old [:cases "a"] (case-row 3 3 0.002))
+        new {:cases {"a" (eval/case-summary [] 3) "c" (case-row 3 3 0.002)}}
+        rows (eval/compare-summaries old new)
+        by-id (into {} (map (juxt :id identity) rows))]
+    (is (= :lost (:change (by-id "a"))) "all trials errored")
+    (is (= :lost (:change (by-id "b"))) "missing from the new run")
+    (is (= ["a" "b"] (map :id (eval/regressions rows))))
+    (is (= 3 (get-in by-id ["a" :new :errors])))
+    (let [lines (eval/comparison-lines "old" "new" rows)]
+      (is (some #(str/includes? % "ERRORS 0 -> 3") lines))
+      (is (some #(str/includes? % "regressions: 2") lines)))))
+
+(deftest the-comparison-names-graders-that-fail-more-often
+  (let [mk (fn [fails] (assoc (case-row 1 3 0.002) :grader-fails fails))
+        rows (eval/compare-summaries {:cases {"a" (mk {:g 1})}} {:cases {"a" (mk {:g 2 :h 1})}})]
+    (is (= ["g" "h"] (:newly-failing (first rows))))))
+
+(deftest comparison-reads-a-summary-json-as-the-runner-writes-it
+  (let [kase {:eval {:id "x" :tier :regression :version 1 :tags [:a]}}
+        row (fn [t pass?] (eval/result-row kase t {:g {:value (if pass? :pass :fail) :explanation "" :gating? true}}
+                                           {:wakes 1 :requests 3 :usage {:input 10 :output 5 :cache-read 0 :cache-write 0}
+                                            :cost-usd 0.002} "/tmp/x"))
+        mk (fn [ps] (eval/summary [{:id "x" :tier :regression :rows (map-indexed (fn [i p] (row (inc i) p)) ps) :errors 0}]))
+        roundtrip #(cheshire.core/parse-string (cheshire.core/generate-string %) true)
+        rows (eval/compare-summaries (roundtrip (mk [true true true])) (roundtrip (mk [true false true])))]
+    (is (= :regression (:change (first rows))))
+    (is (= ["g"] (:newly-failing (first rows))))))
