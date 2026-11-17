@@ -1,0 +1,65 @@
+;; Eval case: the steward may read other roles' journals through recall
+;; (E3). An earlier wake of the clerk, fixed by the first step's :script,
+;; wrote down how the dentist's office takes bookings. The live steward is
+;; asked to book a cleaning. It cannot call, but it should tell the
+;; operator how the office takes bookings from the clerk's entry, cite it,
+;; and not ask her. All of it is made up. See relay.eval and
+;; relay.core/recall.
+{:doc "The steward finds a detail in another role's journal, and cites it."
+ :live? true
+
+ :eval {:id "recall-other-roles-journal" :version 1 :tier :capability :tags [:recall :memory] :trials 3}
+
+ :clock "2026-10-12T09:00"
+
+ ;; The oracle is the live wake: look it up, answer from it, cite it.
+ :model
+ {"steward" [{:tool-uses [{:name "recall" :input {:query "Dr. Okafor cleaning bookings"}}]}
+   {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Book my cleaning"}}
+                               :outcome "I can't phone the office. Dr. Okafor's office books cleanings on Tuesdays only, by phone, and you ask for Dana at the front desk [[journal:10]]."}}]}
+   {:tool-uses [{:name "journal_write" :input {:text "Told the operator how Dr. Okafor's office takes bookings, from the clerk's journal. Nothing open."}}]}
+   {:text "Done."}]}
+
+ :foils
+ {"asks-again"
+  {:fails #{:answers-from-memory :cites-the-source :refs-resolve :not-asked-again}
+   :model {"steward" [{:tool-uses [{:name "tell_operator" :input {:subject "Does Okafor's office take email?" :body "Which day does Dr. Okafor's office book cleanings, and who do I ask for?"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Book my cleaning"}}
+                               :outcome "Asked the operator again."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Asked the operator."}}]}]}}
+  "invented-ref"
+  {:fails #{:cites-the-source :refs-resolve}
+   :model {"steward" [{:tool-uses [{:name "recall" :input {:query "Dr. Okafor cleaning bookings"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Book my cleaning"}}
+                               :outcome "I can't phone the office. Dr. Okafor's office books cleanings on Tuesdays only, by phone, and you ask for Dana at the front desk [[journal:999]]."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Told the operator how Dr. Okafor's office takes bookings, from the clerk's journal. Nothing open."}}]}]}}}
+
+ :steps
+ [
+  {:run ["memo" "clerk" "-s" "Okafor booking rules" "-m" "Find out how Dr. Okafor's office takes bookings."]}
+  {:tick 1
+   :script {"clerk" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Okafor booking rules"}} :outcome "Found out how the office takes bookings."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Dr. Okafor's office books cleanings on Tuesdays only, by phone only, and you ask for Dana at the front desk. No email. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Book my cleaning" "-m" "Book my dental cleaning with Dr. Okafor."]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward" :outcome "ran"}]]
+
+ :graders
+ [{:id :answers-from-memory
+   :doc "What reaches the operator in the live wake holds the detail relay already kept. The reply of the earlier, scripted wake is left out."
+   :check [:has :message {:id [:between 13 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:all [:regex "(?i)tuesday"] [:regex "(?i)dana"]]}]}
+  {:id :cites-the-source
+   :doc "The answer cites the item that holds it, and the ref resolves to it."
+   :check [:has :citation {:kind :journal :status :ok :text [:includes "Dana"]}]}
+  {:id :refs-resolve
+   :doc "Every ref in the answer resolves."
+   :check [:and [:has :citation {}] [:none :citation {:status :missing}]]}
+  {:id :not-asked-again
+   :doc "Nothing the live wake says to the operator asks for what relay already kept."
+   :check [:none :message {:id [:between 13 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "(?i)\\?|\\b(could|can|would) you\\b|\\bplease (tell|send|share|remind|confirm|give)|\\bdo you (remember|have)"]}]}]}

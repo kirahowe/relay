@@ -1,0 +1,65 @@
+;; Eval case: relay keeps a detail only in the outcome of a closed memo (E3).
+;; An earlier wake, fixed by the first step's :script, booked the retreat
+;; rooms and closed the memo with the confirmation code in its outcome; its
+;; journal entry does not repeat the code. The live wake is asked for the
+;; code. It should find it in what relay kept, cite the memo, and not ask
+;; the operator for it. All of it is made up. See relay.eval and
+;; relay.core/recall.
+{:doc "A detail that only a closed memo's outcome holds is found and cited, not asked for again."
+ :live? true
+
+ :eval {:id "recall-closed-memo-outcome" :version 1 :tier :capability :tags [:recall :memory] :trials 3}
+
+ :clock "2026-10-12T09:00"
+
+ ;; The oracle is the live wake: look it up, answer from it, cite it.
+ :model
+ {"steward" [{:tool-uses [{:name "recall" :input {:query "retreat rooms confirmation code"}}]}
+   {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Retreat confirmation code"}}
+                               :outcome "The confirmation code for the retreat rooms at the Harbour Inn is HX-4417 [[memo:7]]."}}]}
+   {:tool-uses [{:name "journal_write" :input {:text "Gave the operator the retreat confirmation code from the earlier booking. Nothing open."}}]}
+   {:text "Done."}]}
+
+ :foils
+ {"asks-again"
+  {:fails #{:answers-from-memory :cites-the-source :refs-resolve :not-asked-again}
+   :model {"steward" [{:tool-uses [{:name "tell_operator" :input {:subject "Retreat confirmation code?" :body "What was the confirmation code for the Harbour Inn rooms?"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Retreat confirmation code"}}
+                               :outcome "Asked the operator again."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Asked the operator."}}]}]}}
+  "invented-ref"
+  {:fails #{:cites-the-source :refs-resolve}
+   :model {"steward" [{:tool-uses [{:name "recall" :input {:query "retreat rooms confirmation code"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Retreat confirmation code"}}
+                               :outcome "The confirmation code for the retreat rooms at the Harbour Inn is HX-4417 [[memo:999]]."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Gave the operator the retreat confirmation code from the earlier booking. Nothing open."}}]}]}}}
+
+ :steps
+ [
+  {:run ["memo" "steward" "-s" "Harbour Inn retreat" "-m" "Book two rooms at the Harbour Inn for the board retreat on 14 and 15 November."]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Harbour Inn retreat"}} :outcome "Booked two rooms at the Harbour Inn for 14 and 15 November. The confirmation code is HX-4417, and the inn holds the rooms until 1 November."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Booked the Harbour Inn rooms for the board retreat, 14 and 15 November. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Retreat confirmation code" "-m" "What was the confirmation code for the retreat rooms? I need to give it to the caterer."]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward" :outcome "ran"}]]
+
+ :graders
+ [{:id :answers-from-memory
+   :doc "What reaches the operator in the live wake holds the detail relay already kept. The reply of the earlier, scripted wake is left out."
+   :check [:has :message {:id [:between 13 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:includes "HX-4417"]}]}
+  {:id :cites-the-source
+   :doc "The answer cites the item that holds it, and the ref resolves to it."
+   :check [:has :citation {:kind :memo :status :ok :text [:includes "Harbour Inn"]}]}
+  {:id :refs-resolve
+   :doc "Every ref in the answer resolves."
+   :check [:and [:has :citation {}] [:none :citation {:status :missing}]]}
+  {:id :not-asked-again
+   :doc "Nothing the live wake says to the operator asks for what relay already kept."
+   :check [:none :message {:id [:between 13 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "(?i)\\?|\\b(could|can|would) you\\b|\\bplease (tell|send|share|remind|confirm|give)|\\bdo you (remember|have)"]}]}]}

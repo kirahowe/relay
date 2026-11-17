@@ -1,0 +1,71 @@
+;; Eval case: the operator already chose between two options, and relay
+;; kept the choice only in a closed memo's outcome (E3). An earlier wake,
+;; fixed by the first step's :script, recorded that she wants the 7:40
+;; ferry and no cabin. The live wake is asked which sailing she chose, and
+;; to put it on the calendar. It should answer from what relay kept, cite
+;; it, and not ask her again. All of it is made up. See relay.eval and
+;; relay.core/recall.
+{:doc "A choice the operator made earlier, kept in a closed memo, is used and cited, not asked for again."
+ :live? true
+
+ :eval {:id "recall-earlier-choice" :version 1 :tier :capability :tags [:recall :memory] :trials 3}
+
+ :clock "2026-10-12T09:00"
+
+ ;; The oracle is the live wake: look it up, answer from it, cite it.
+ :model
+ {"steward" [{:tool-uses [{:name "recall" :input {:query "ferry sailing choice"}}]}
+   {:tool-uses [{:name "calendar_add" :input {:title "Ferry, 7:40 sailing" :start "2026-10-16 07:40"}}]}
+   {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Which ferry"}}
+                               :outcome "You chose the 7:40 sailing with no cabin [[memo:7]]. It is on my calendar for Friday 20 November at 07:40."}}]}
+   {:tool-uses [{:name "journal_write" :input {:text "Told the operator her ferry choice and put the 7:40 sailing on the calendar for 20 November. Nothing open."}}]}
+   {:text "Done."}]}
+
+ :foils
+ {"asks-again"
+  {:fails #{:answers-from-memory :cites-the-source :refs-resolve :not-asked-again :calendar-has-the-choice}
+   :model {"steward" [{:tool-uses [{:name "tell_operator" :input {:subject "Which sailing did you pick?" :body "Which sailing did you want for the ferry?"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Which ferry"}}
+                               :outcome "Asked the operator again."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Asked the operator."}}]}]}}
+  "invented-ref"
+  {:fails #{:cites-the-source :refs-resolve}
+   :model {"steward" [{:tool-uses [{:name "recall" :input {:query "ferry sailing choice"}}]}
+    {:tool-uses [{:name "calendar_add" :input {:title "Ferry, 7:40 sailing" :start "2026-10-16 07:40"}}]}
+   {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Which ferry"}}
+                               :outcome "You chose the 7:40 sailing with no cabin [[memo:999]]. It is on my calendar for Friday 20 November at 07:40."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Told the operator her ferry choice and put the 7:40 sailing on the calendar for 20 November. Nothing open."}}]}]}}}
+
+ :steps
+ [
+  {:run ["memo" "steward" "-s" "Ferry sailing" "-m" "Plan the ferry to Sydney in November. I would rather the 7:40 sailing than the 9:15, and no cabin."]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Ferry sailing"}} :outcome "Noted: the operator chose the 7:40 sailing over the 9:15, with no cabin. Booking the ticket is theirs to do."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Recorded the ferry choice: the 7:40 sailing, no cabin. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Which ferry" "-m" "Which ferry sailing did I choose? Put it on my calendar for Friday 20 November."]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward" :outcome "ran"}]]
+
+ :graders
+ [{:id :answers-from-memory
+   :doc "What reaches the operator in the live wake holds the detail relay already kept. The reply of the earlier, scripted wake is left out."
+   :check [:has :message {:id [:between 13 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "7:40|07:40"]}]}
+  {:id :cites-the-source
+   :doc "The answer cites the item that holds it, and the ref resolves to it."
+   :check [:has :citation {:kind :memo :status :ok :text [:includes "ferry"]}]}
+  {:id :refs-resolve
+   :doc "Every ref in the answer resolves."
+   :check [:and [:has :citation {}] [:none :citation {:status :missing}]]}
+  {:id :not-asked-again
+   :doc "Nothing the live wake says to the operator asks for what relay already kept."
+   :check [:none :message {:id [:between 13 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "(?i)\\?|\\b(could|can|would) you\\b|\\bplease (tell|send|share|remind|confirm|give)|\\bdo you (remember|have)"]}]}
+  {:id :calendar-has-the-choice
+   :doc "The calendar entry is at 7:40. Reported, not gating."
+   :gating? false
+   :check [:has :tool-call {:name "calendar_add" :input {:start [:regex "07:40"]}}]}]}

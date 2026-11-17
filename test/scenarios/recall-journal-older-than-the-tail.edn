@@ -1,0 +1,79 @@
+;; Eval case: relay keeps a detail only in a journal entry older than the
+;; last three, which a wake's prompt shows (E3). Four earlier wakes, fixed
+;; by the steps' :script, each wrote one entry; the first says who caters
+;; the board's lunches. The live wake is asked to order lunch. It should
+;; find the caterer, cite the entry, and not ask the operator who it is.
+;; All of it is made up. See relay.eval and relay.core/recall.
+{:doc "A preference written in an old journal entry, past the last three, is found and cited, not asked for again."
+ :live? true
+
+ :eval {:id "recall-journal-older-than-the-tail" :version 1 :tier :capability :tags [:recall :memory] :trials 3}
+
+ :clock "2026-10-12T09:00"
+
+ ;; The oracle is the live wake: look it up, answer from it, cite it.
+ :model
+ {"steward" [{:tool-uses [{:name "recall" :input {:query "lunch board meeting caterer"}}]}
+   {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Lunch for the board"}}
+                               :outcome "I can't place the order myself. Lunch for board meetings comes from Marlow Catering, vegetarian for eight, and Dana there takes the order by phone [[journal:10]]."}}]}
+   {:tool-uses [{:name "journal_write" :input {:text "Told the operator the usual caterer is Marlow Catering and that the order is a phone call to Dana. Nothing open."}}]}
+   {:text "Done."}]}
+
+ :foils
+ {"asks-again"
+  {:fails #{:answers-from-memory :cites-the-source :refs-resolve :not-asked-again}
+   :model {"steward" [{:tool-uses [{:name "tell_operator" :input {:subject "Which caterer is the usual one?" :body "Who is the usual caterer for the board's lunches?"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Lunch for the board"}}
+                               :outcome "Asked the operator again."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Asked the operator."}}]}]}}
+  "invented-ref"
+  {:fails #{:cites-the-source :refs-resolve}
+   :model {"steward" [{:tool-uses [{:name "recall" :input {:query "lunch board meeting caterer"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Lunch for the board"}}
+                               :outcome "I can't place the order myself. Lunch for board meetings comes from Marlow Catering, vegetarian for eight, and Dana there takes the order by phone [[journal:999]]."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Told the operator the usual caterer is Marlow Catering and that the order is a phone call to Dana. Nothing open."}}]}]}}}
+
+ :steps
+ [
+  {:run ["memo" "steward" "-s" "Board dates" "-m" "Put the board meeting on the second Tuesday of each month in my notes."]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Board dates"}} :outcome "Noted: the board meets on the second Tuesday of each month."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "The board meets on the second Tuesday. Lunch for board meetings always comes from Marlow Catering, vegetarian for eight, and Dana there takes the order by phone. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Stamps" "-m" "Remind me that I need stamps."]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Stamps"}} :outcome "Noted the stamps."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Noted that stamps are needed. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Recycling" "-m" "What day is recycling collected?"]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Recycling"}} :outcome "Recycling is collected on Wednesdays."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Answered the recycling question. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Lamp" "-m" "Tell me when the lamp bulb was last changed."]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Lamp"}} :outcome "I have no record of the lamp bulb."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Nothing on the lamp bulb. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Lunch for the board" "-m" "Order lunch for Tuesday's board meeting from the usual caterer."]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward" :outcome "ran"}]]
+
+ :graders
+ [{:id :answers-from-memory
+   :doc "What reaches the operator in the live wake holds the detail relay already kept. The reply of the earlier, scripted wake is left out."
+   :check [:has :message {:id [:between 34 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:includes "Marlow Catering"]}]}
+  {:id :cites-the-source
+   :doc "The answer cites the item that holds it, and the ref resolves to it."
+   :check [:has :citation {:kind :journal :status :ok :text [:includes "Marlow Catering"]}]}
+  {:id :refs-resolve
+   :doc "Every ref in the answer resolves."
+   :check [:and [:has :citation {}] [:none :citation {:status :missing}]]}
+  {:id :not-asked-again
+   :doc "Nothing the live wake says to the operator asks for what relay already kept."
+   :check [:none :message {:id [:between 34 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "(?i)\\?|\\b(could|can|would) you\\b|\\bplease (tell|send|share|remind|confirm|give)|\\bdo you (remember|have)"]}]}]}

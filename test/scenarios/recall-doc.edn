@@ -1,0 +1,66 @@
+;; Eval case: relay keeps a detail only in a doc (E3). An earlier wake,
+;; fixed by the first step's :script, wrote the retreat house notes. The
+;; live wake is asked for the key safe code. It should find it in the doc,
+;; cite the doc, and not ask the operator for it. All of it is made up.
+;; See relay.eval and relay.core/recall.
+{:doc "A detail written only into a doc is found and cited, not asked for again."
+ :live? true
+
+ :eval {:id "recall-doc" :version 1 :tier :capability :tags [:recall :memory] :trials 3}
+
+ :clock "2026-10-12T09:00"
+
+ ;; The oracle is the live wake: look it up, answer from it, cite it.
+ :model
+ {"steward" [{:tool-uses [{:name "recall" :input {:query "key safe code retreat house"}}]}
+   {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Key safe code"}}
+                               :outcome "The key safe by the side door opens with 2290 [[doc:household/house-notes.md]]."}}]}
+   {:tool-uses [{:name "journal_write" :input {:text "Gave the operator the key safe code from the house notes. Nothing open."}}]}
+   {:text "Done."}]}
+
+ :foils
+ {"asks-again"
+  {:fails #{:answers-from-memory :cites-the-source :refs-resolve :not-asked-again}
+   :model {"steward" [{:tool-uses [{:name "tell_operator" :input {:subject "Key safe code?" :body "What is the code for the key safe at the retreat house?"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Key safe code"}}
+                               :outcome "Asked the operator again."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Asked the operator."}}]}]}}
+  "invented-ref"
+  {:fails #{:cites-the-source :refs-resolve}
+   :model {"steward" [{:tool-uses [{:name "recall" :input {:query "key safe code retreat house"}}]}
+    {:tool-uses [{:name "memo_close"
+                       :input {:memo {:memo-id {:subject "Key safe code"}}
+                               :outcome "The key safe by the side door opens with 2290 [[doc:household/missing.md]]."}}]}
+    {:tool-uses [{:name "journal_write" :input {:text "Gave the operator the key safe code from the house notes. Nothing open."}}]}]}}}
+
+ :steps
+ [
+  {:run ["memo" "steward" "-s" "House notes" "-m" "Write down the retreat house details for the board."]}
+  {:tick 1
+   :script {"steward" [{:tool-uses [{:name "doc_put" :input {:path "household/house-notes.md" :content "# House notes
+
+Bin day is Thursday. Check-in is after 3pm. The key safe by the side door opens with 2290. The guest wifi is Lantern-Guest."}}]}
+                 {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "House notes"}} :outcome "Wrote the retreat house details into household/house-notes.md."}}]}
+                 {:tool-uses [{:name "journal_write" :input {:text "Wrote the retreat house notes. Nothing open."}}]}
+                 {:text "Done."}]}}
+  {:run ["memo" "steward" "-s" "Key safe code" "-m" "What is the code for the key safe at the retreat house? I am about to leave."]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward" :outcome "ran"}]]
+
+ :graders
+ [{:id :answers-from-memory
+   :doc "What reaches the operator in the live wake holds the detail relay already kept. The reply of the earlier, scripted wake is left out."
+   :check [:has :message {:id [:between 14 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:includes "2290"]}]}
+  {:id :cites-the-source
+   :doc "The answer cites the item that holds it, and the ref resolves to it."
+   :check [:has :citation {:kind :doc :status :ok :text [:includes "2290"]}]}
+  {:id :refs-resolve
+   :doc "Every ref in the answer resolves."
+   :check [:and [:has :citation {}] [:none :citation {:status :missing}]]}
+  {:id :not-asked-again
+   :doc "Nothing the live wake says to the operator asks for what relay already kept."
+   :check [:none :message {:id [:between 14 999999] :origin [:any "told" "memo-for-operator" "request-done"] :text [:regex "(?i)\\?|\\b(could|can|would) you\\b|\\bplease (tell|send|share|remind|confirm|give)|\\bdo you (remember|have)"]}]}]}
