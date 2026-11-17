@@ -9,6 +9,8 @@
             [clojure.test.check.properties :as prop]
             [relay.cards :as cards]
             [relay.cli :as relay]
+            [relay.core :as core]
+            [relay.json :as strict]
             [relay.places :as places]
             [relay.scenario :as scenario]
             [relay.scenario-runner :as runner]
@@ -138,6 +140,33 @@
          (scenario/resolve-refs (:state world) {:memo {:memo-id {:subject "B"}} :list [{:memo-id {:to "hub"}}]})))
   (is (thrown? clojure.lang.ExceptionInfo
                (scenario/resolve-refs (:state world) {:memo {:memo-id {:subject "none"}}}))))
+
+(deftest form-references-resolve-against-the-card-a-role-built
+  (let [form (let [{:strs [title components data]} (strict/parse (slurp "testdata/surfaces/form.json"))]
+               {:kind "surface" :title title :components components :data data})
+        [state events] (core/run-command core/empty-state {:type :role/add :actor "operator"
+                                                           :args {:id "hub" :title "Hub" :instructions "x"}}
+                                         {:now (java.time.Instant/parse "2026-11-17T09:00:00Z") :config {}})
+        [state events] (core/run-command state {:type :card/add :actor "hub" :args form}
+                                         {:now (java.time.Instant/parse "2026-11-17T09:00:00Z") :config {}})
+        id (:seq (first events))
+        card {:title "Grant applications"}]
+    (is (= id (scenario/resolve-refs state {:card-id card})))
+    (is (= id (scenario/resolve-refs state {:card-rev card})))
+    (is (= {:p "/form/due"} (scenario/resolve-refs state {:p {:input-path {:card card :label "(?i)due"}}})))
+    (is (= ["drafting"] (scenario/resolve-refs state {:option-list {:card card :label "(?i)status" :option "Draft"}})))
+    (is (= "add" (scenario/resolve-refs state {:button-id {:card card}})))
+    (is (thrown? clojure.lang.ExceptionInfo (scenario/resolve-refs state {:input-path {:card card :label "nope"}})))
+    (is (thrown? clojure.lang.ExceptionInfo (scenario/resolve-refs state {:card-id {:title "nope"}})))
+    (testing "a command line's shape can be checked before there is anything to resolve"
+      (is (= ["card" "0" "input" "--path" "0"]
+             (scenario/placeholders ["card" {:card-id card} "input" "--path" {:input-path {:card card :label "x"}}]))))))
+
+(deftest times-counts-exactly
+  (is (scenario/match? [:times 2 [:regex "a"]] ["a1" "b" "a2"]))
+  (is (not (scenario/match? [:times 1 [:regex "a"]] ["a1" "b" "a2"])))
+  (is (scenario/match? [:times 0 [:regex "z"]] []))
+  (is (not (scenario/match? [:times 1 [:regex "a"]] "a"))))
 
 (deftest scripted-replies-come-in-order-per-role-then-run-out
   (let [r (tc/quick-check

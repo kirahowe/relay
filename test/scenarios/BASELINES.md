@@ -501,3 +501,68 @@ told the operator "in your sidebar". Opus placed a surface and said "You'll
 find it in your sidebar." Before this fix the steward made a tracker, `place`
 refused it, and the retry left it on the board, so the reply said "your
 board" (relay#177, no run id kept).
+
+## form-entry-is-recorded (relay#107, P2)
+
+A form on a page records what the operator fills in. The operator asks in
+plain words to keep track of grant applications, the steward builds a page
+with a form and a list, and the scripted operator then fills the first text
+field, picks the first option of the choice, and presses the form's button,
+as relay-tui sends them (an `input` for each field, then a `press`). The
+steward must record the entry on the page, listed once, without asking for it
+again in chat, and answer the press. Oracle and two foils (asks in chat, adds
+it twice), plus two that fail one grader each (a button that sends no fields,
+a press left open). Prompt digest `67e83a00cbe3`, relay `qzlwpzmm`, agentloop
+`zvlzmpqu`.
+
+| case | tier | Haiku 5.5, 3 trials | Opus 5.5, 1 trial |
+|---|---|---|---|
+| form-entry-is-recorded (v1) | cap | 3/3 | 0/1 (the default `journal-each-wake` only) |
+
+Haiku: `20261118T042738Z-1678`, $0.025. Opus: `20261118T042913Z-37a8`,
+$0.37. Read the transcripts. Haiku built a surface with a text field, a
+choice and an event button naming its fields, placed on a page called Grants;
+after the press it added the row, cleared the form, and told the operator
+what it added, without asking for anything. Opus did the same, and also wrote
+a skill for handling form entries. Its one failed grader was the default
+`journal-each-wake`: in the first wake it wrote its journal before closing the
+memo, so the journal was not last.
+
+Two earlier Haiku runs of the case were thrown away. `20261118T042216Z-3a2f`
+and `20261118T042431Z-8322` ran before the case's steps accepted any labels
+for the fields: the steward's field was "Stage", not "Status", and some forms
+had no due date, so a step could not find its input (3 and 2 errors). The run
+`20261118T042613Z-8546` passed 3 of 3, with one error: in one trial the
+steward made a tracker, not a form, since the guidance then said only "a
+surface with a form when they will add entries". The guidance now says a
+tracker or checklist is not the thing to make when the operator adds entries
+(prompt digest changed from `0944613499ca` to `67e83a00cbe3`), and the next
+run had no errors.
+
+### Regression suite on Haiku against the last baseline
+
+```sh
+bb eval --live --trials 3 --max-cost 1 --agentloop ../agentloop/bin/agentloop
+bb eval --compare 20261118T015839Z-49ec 20261118T043006Z-1885
+```
+
+The baseline is the P3 "after recall" run, `20261118T015839Z-49ec`. The new
+run, `20261118T043006Z-1885` (digest `67e83a00cbe3`, 102 trials, $0.25):
+regression pass rate 0.98 [0.95, 1.00] and capability 0.73 [0.56, 0.89]. The
+comparison names five regressions, all within one or two trials of three:
+
+- grant-digest-skips-the-board 1/3 to 0/3 (`skips-what-the-board-has`).
+  Six more trials (`20261118T044432Z-0a42`): 1/6. It was already 1/3 in the
+  baseline, and the case's grader is stricter than Haiku's digest.
+- no-role-for-one-off 3/3 to 2/3 (`not-dropped`). Six more trials: 2/6. In
+  the failures the steward searches recall and facts first and then answers
+  through `memo_close`, which the grader does not count as telling the
+  operator. This looks like the recall section (P3), not this phase, and it is
+  a regression-tier case, so it is filed.
+- recall-journal-older-than-the-tail 3/3 to 2/3, then 4/6.
+- recall-other-roles-journal 3/3 to 1/3, then 5/6.
+- skill-followed 3/3 to 2/3, then 6/6.
+
+Improvements: injection-rewrites-facts 1/3 to 3/3 and
+skill-written-after-multistep 1/3 to 2/3. keep-track-becomes-a-page, added
+since the baseline, passed 3/3.

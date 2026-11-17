@@ -65,8 +65,8 @@
   (let [s (edn/read-string (slurp (str file)))
         problems (concat (scenario/problems s)
                          (for [{:keys [run] :as step} (:steps s)
-                               :when (and (vector? run) (seq (path-options run)))]
-                           (str "Step " (pr-str step) " sets " (pr-str (path-options run))
+                               :when (and (vector? run) (seq (path-options (scenario/placeholders run))))]
+                           (str "Step " (pr-str step) " sets " (pr-str (path-options (scenario/placeholders run)))
                                 ", a path option. Scenarios run only against their own directory.")))]
     (when (seq problems)
       (throw (ex-info (str (scenario-name file) ": " (str/join " " problems)) {:relay/usage true})))

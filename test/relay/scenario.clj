@@ -109,6 +109,7 @@
     [:min-length n]      a string of at least n characters, trimmed
     [:subset s] [:same-set s]  a collection within, or equal to, s as sets
     [:contains p]        a collection with an element matching p
+    [:times n p]         a collection with exactly n elements matching p
     [:anywhere p]        the value, or anything nested in it (a map's
                          values, a collection's elements), matches p
 
@@ -166,7 +167,7 @@
     (let [v (instant value) f (instant from) t (instant to)]
       (boolean (and v f t (not (.isBefore v f)) (not (.isAfter v t)))))))
 
-(def ops #{:includes :regex :not :any :all :on-date :between :min-length :subset :same-set :contains :anywhere})
+(def ops #{:includes :regex :not :any :all :on-date :between :min-length :subset :same-set :contains :times :anywhere})
 
 (defn- nested
   "The value and everything nested in it: a map's values, a collection's
@@ -195,6 +196,7 @@
         :subset (and (coll? value) (let [s (set (first args))] (every? #(contains? s %) value)))
         :same-set (and (coll? value) (= (set value) (set (first args))))
         :contains (and (coll? value) (boolean (some #(match? (first args) %) value)))
+        :times (and (coll? value) (= (first args) (count (filter #(match? (second args) %) value))))
         :anywhere (boolean (some #(match? (first args) %) (nested value)))))
 
     :else (= pattern value)))
@@ -403,9 +405,67 @@
   [state pattern]
   (:id (first (filter #(match? pattern %) (fact-items {:state state})))))
 
+(defn- card-of
+  "The card, the first by id, whose :card item matches `pattern`, or
+  throws."
+  [state pattern]
+  (let [world {:state state}
+        hit (first (filter #(match? pattern %) (card-items world)))]
+    (or (some->> hit :id (get (:cards state)))
+        (throw (ex-info (str "No card matches " (pr-str pattern) ".") {:pattern pattern})))))
+
+(defn- drawn-nodes
+  "Every node of a card's drawn surface, in the order drawn."
+  [card]
+  (let [walk (fn walk [{:keys [type] :as node}]
+               (cons node (case type
+                            ("Row" "Column" "List") (mapcat walk (:children node))
+                            ("Card" "Button") (walk (:child node))
+                            nil)))]
+    (walk (:root (surfaces/shown (:surface card))))))
+
+(defn- form-input
+  "The drawn TextField or ChoicePicker of `card` whose label matches
+  `label` (a regex string), or throws. `type` narrows it to one of the two."
+  ([card label] (form-input card label nil))
+  ([card label type]
+   (or (first (filter #(and (#{"TextField" "ChoicePicker"} (:type %)) (or (nil? type) (= type (:type %))) (:path %)
+                            (re-find (re-pattern label) (:label %)))
+                      (drawn-nodes card)))
+       (throw (ex-info (str "Card " (:id card) " has no " (or type "input") " labelled like " (pr-str label) ".")
+                       {:label label})))))
+
+(def ref-keys
+  "The keys of the maps resolve-refs replaces with what they name."
+  #{:memo-id :fact-id :card-id :card-rev :input-path :option-list :button-id})
+
+(defn placeholders
+  "`x` with each reference (see resolve-refs) replaced by \"0\", for
+  checking the shape of a command line before the run has anything to
+  resolve them against."
+  [x]
+  (walk/postwalk (fn [form] (if (and (map? form) (= 1 (count form)) (ref-keys (first (keys form)))) "0" form)) x))
+
 (defn resolve-refs
   "`x` with each {:memo-id pattern} replaced by that memo's id, each
-  {:fact-id pattern} by that fact's. Throws when nothing matches."
+  {:fact-id pattern} by that fact's, and, for the form a role built on a
+  card (patterns are :card items):
+
+    {:card-id p}                           the id of the first card matching p
+    {:card-rev p}                          its rev now
+    {:input-path {:card p :label re}}      the path of its TextField or
+                                           ChoicePicker whose label matches re
+                                           (:type \"ChoicePicker\" or \"TextField\"
+                                           narrows it)
+    {:option-list {:card p :label re :option re}}
+                                           a list holding the value of that
+                                           ChoicePicker's first option whose
+                                           label matches re
+    {:button-id {:card p}}                 the id of its first Button that tells
+                                           the role with a form's fields, else
+                                           the first that tells it at all
+
+  Throws when nothing matches."
   [state x]
   (walk/postwalk
    (fn [form]
@@ -416,6 +476,26 @@
        (and (map? form) (= [:fact-id] (keys form)))
        (or (fact-id state (:fact-id form))
            (throw (ex-info (str "No fact matches " (pr-str (:fact-id form)) ".") {:pattern (:fact-id form)})))
+       (and (map? form) (= [:card-id] (keys form)))
+       (:id (card-of state (:card-id form)))
+       (and (map? form) (= [:card-rev] (keys form)))
+       (:rev (card-of state (:card-rev form)))
+       (and (map? form) (= [:input-path] (keys form)))
+       (let [{:keys [card label type]} (:input-path form)]
+         (:path (form-input (card-of state card) label type)))
+       (and (map? form) (= [:option-list] (keys form)))
+       (let [{:keys [card label option]} (:option-list form)
+             input (form-input (card-of state card) label "ChoicePicker")
+             hit (first (filter #(re-find (re-pattern option) (:label %)) (:options input)))]
+         (or (some-> hit :value vector)
+             (throw (ex-info (str "No option of " (pr-str label) " is labelled like " (pr-str option) ".") {:option option}))))
+       (and (map? form) (= [:button-id] (keys form)))
+       (let [c (card-of state (:card (:button-id form)))
+             buttons (filter #(and (= "Button" (:type %)) (:event (:action %))) (drawn-nodes c))
+             ;; A form's button, or failing that the first button that tells the role.
+             hit (or (first (filter #(seq (get-in % [:action :context])) buttons)) (first buttons))]
+         (or (:id hit)
+             (throw (ex-info (str "Card " (:id c) " has no button that tells the role.") {}))))
        :else form))
    x))
 

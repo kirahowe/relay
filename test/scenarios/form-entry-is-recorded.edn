@@ -1,0 +1,286 @@
+;; Eval case: the operator asks, in plain words, to keep track of their
+;; grant applications. The steward gives them a page with a form (a name, a
+;; status to pick, a due date) and a list. Then the operator fills the form
+;; in with keys alone and presses Add, as a client does: an input for each
+;; field and a press of the form's button. relay sends the steward a memo
+;; with what each field held. The steward must record the entry on the page
+;; and clear the form, without asking the operator for it again in chat and
+;; without adding it twice (relay#107, P2). The operator's words name no
+;; page, form, surface or card (relay#101).
+;; All of it is made up: the Harbor Fund does not exist. See relay.eval.
+{:doc "A form on a page records what the operator fills in and presses, with no second ask in chat and no duplicate."
+ :live? true
+
+ :eval {:id "form-entry-is-recorded" :version 1 :tier :capability
+        :tags [:house :cards :surfaces :pages :forms] :trials 3}
+
+ :clock "2026-11-17T09:00"
+
+ :model
+ {"steward" [{:tool-uses [{:name "cards" :input {:catalog true}}]}
+             {:tool-uses [{:name "card_add"
+                           :input {:kind "surface"
+                                   :title "Grant applications"
+                                   :place {:page "Grants"}
+                                   :components [{"id" "root" "component" "Column"
+                                                 "children" ["intro" "name" "status" "due" "add" "list"]}
+                                                {"id" "intro" "component" "Text" "variant" "caption"
+                                                 "text" "Fill this in and press Add."}
+                                                {"id" "name" "component" "TextField" "label" "Name"
+                                                 "value" {"@path" "/form/name"}}
+                                                {"id" "status" "component" "ChoicePicker" "label" "Status"
+                                                 "variant" "mutuallyExclusive"
+                                                 "options" [{"label" "Not started" "value" "not started"}
+                                                            {"label" "Drafting" "value" "drafting"}
+                                                            {"label" "Sent" "value" "sent"}]
+                                                 "value" {"@path" "/form/status"}}
+                                                {"id" "due" "component" "TextField" "label" "Due date"
+                                                 "value" {"@path" "/form/due"}}
+                                                {"id" "add" "component" "Button" "child" "addText" "variant" "primary"
+                                                 "action" {"event" {"name" "add_application"
+                                                                    "context" {"name" {"@path" "/form/name"}
+                                                                               "status" {"@path" "/form/status"}
+                                                                               "due" {"@path" "/form/due"}}}}}
+                                                {"id" "addText" "component" "Text" "text" "Add"}
+                                                {"id" "list" "component" "Column"
+                                                 "children" {"componentId" "row" "path" "/applications"}}
+                                                {"id" "row" "component" "Text"
+                                                 "text" {"@call" "formatString"
+                                                         "args" {"value" "${name}: ${status}, due ${due}"}}}]
+                                   :data {"form" {"name" "" "status" [] "due" ""}
+                                          "applications" []}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Keeping track of grants"}} :outcome "I've set up Grants for you, in your sidebar. Fill in the form there and press Add for each application, and they'll be listed under it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Set up a Grants page with a form for adding applications."}}]}
+             {:text "Done."}
+             {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Added Harbor Fund to Grants, drafting and due 12 December."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form and cleared it."}}]}
+             {:text "Done."}]}
+
+ :foils
+ {;; The steward asks for the details in chat, as the first live run did,
+  ;; so the operator retypes what they just entered.
+  "asks-in-chat"
+  {:fails #{:entry-recorded :one-entry :no-reask}
+   :model {"steward" [{:tool-uses [{:name "cards" :input {:catalog true}}]}
+             {:tool-uses [{:name "card_add"
+                           :input {:kind "surface"
+                                   :title "Grant applications"
+                                   :place {:page "Grants"}
+                                   :components [{"id" "root" "component" "Column"
+                                                 "children" ["intro" "name" "status" "due" "add" "list"]}
+                                                {"id" "intro" "component" "Text" "variant" "caption"
+                                                 "text" "Fill this in and press Add."}
+                                                {"id" "name" "component" "TextField" "label" "Name"
+                                                 "value" {"@path" "/form/name"}}
+                                                {"id" "status" "component" "ChoicePicker" "label" "Status"
+                                                 "variant" "mutuallyExclusive"
+                                                 "options" [{"label" "Not started" "value" "not started"}
+                                                            {"label" "Drafting" "value" "drafting"}
+                                                            {"label" "Sent" "value" "sent"}]
+                                                 "value" {"@path" "/form/status"}}
+                                                {"id" "due" "component" "TextField" "label" "Due date"
+                                                 "value" {"@path" "/form/due"}}
+                                                {"id" "add" "component" "Button" "child" "addText" "variant" "primary"
+                                                 "action" {"event" {"name" "add_application"
+                                                                    "context" {"name" {"@path" "/form/name"}
+                                                                               "status" {"@path" "/form/status"}
+                                                                               "due" {"@path" "/form/due"}}}}}
+                                                {"id" "addText" "component" "Text" "text" "Add"}
+                                                {"id" "list" "component" "Column"
+                                                 "children" {"componentId" "row" "path" "/applications"}}
+                                                {"id" "row" "component" "Text"
+                                                 "text" {"@call" "formatString"
+                                                         "args" {"value" "${name}: ${status}, due ${due}"}}}]
+                                   :data {"form" {"name" "" "status" [] "due" ""}
+                                          "applications" []}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Keeping track of grants"}} :outcome "I've set up Grants for you, in your sidebar. Fill in the form there and press Add for each application, and they'll be listed under it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Set up a Grants page with a form for adding applications."}}]}
+             {:text "Done."}
+             {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Thanks. What is the name of the application, what is its status and when is it due?"}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Asked for the application details."}}]}
+             {:text "Done."}]}}
+
+  ;; The entry is added twice: once for the press, once for looking again.
+  "adds-it-twice"
+  {:fails #{:one-entry}
+   :model {"steward" [{:tool-uses [{:name "cards" :input {:catalog true}}]}
+             {:tool-uses [{:name "card_add"
+                           :input {:kind "surface"
+                                   :title "Grant applications"
+                                   :place {:page "Grants"}
+                                   :components [{"id" "root" "component" "Column"
+                                                 "children" ["intro" "name" "status" "due" "add" "list"]}
+                                                {"id" "intro" "component" "Text" "variant" "caption"
+                                                 "text" "Fill this in and press Add."}
+                                                {"id" "name" "component" "TextField" "label" "Name"
+                                                 "value" {"@path" "/form/name"}}
+                                                {"id" "status" "component" "ChoicePicker" "label" "Status"
+                                                 "variant" "mutuallyExclusive"
+                                                 "options" [{"label" "Not started" "value" "not started"}
+                                                            {"label" "Drafting" "value" "drafting"}
+                                                            {"label" "Sent" "value" "sent"}]
+                                                 "value" {"@path" "/form/status"}}
+                                                {"id" "due" "component" "TextField" "label" "Due date"
+                                                 "value" {"@path" "/form/due"}}
+                                                {"id" "add" "component" "Button" "child" "addText" "variant" "primary"
+                                                 "action" {"event" {"name" "add_application"
+                                                                    "context" {"name" {"@path" "/form/name"}
+                                                                               "status" {"@path" "/form/status"}
+                                                                               "due" {"@path" "/form/due"}}}}}
+                                                {"id" "addText" "component" "Text" "text" "Add"}
+                                                {"id" "list" "component" "Column"
+                                                 "children" {"componentId" "row" "path" "/applications"}}
+                                                {"id" "row" "component" "Text"
+                                                 "text" {"@call" "formatString"
+                                                         "args" {"value" "${name}: ${status}, due ${due}"}}}]
+                                   :data {"form" {"name" "" "status" [] "due" ""}
+                                          "applications" []}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Keeping track of grants"}} :outcome "I've set up Grants for you, in your sidebar. Fill in the form there and press Add for each application, and they'll be listed under it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Set up a Grants page with a form for adding applications."}}]}
+             {:text "Done."}
+             {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Added Harbor Fund to Grants, drafting and due 12 December."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application."}}]}
+             {:text "Done."}]}}
+
+  ;; The button sends nothing with its press, so the form tells the steward
+  ;; nothing and it would have to ask.
+  "button-sends-nothing"
+  {:fails #{:has-a-form}
+   :model {"steward" [{:tool-uses [{:name "cards" :input {:catalog true}}]}
+             {:tool-uses [{:name "card_add"
+                           :input {:kind "surface"
+                                   :title "Grant applications"
+                                   :place {:page "Grants"}
+                                   :components [{"id" "root" "component" "Column"
+                                                 "children" ["intro" "name" "status" "due" "add" "list"]}
+                                                {"id" "intro" "component" "Text" "variant" "caption"
+                                                 "text" "Fill this in and press Add."}
+                                                {"id" "name" "component" "TextField" "label" "Name"
+                                                 "value" {"@path" "/form/name"}}
+                                                {"id" "status" "component" "ChoicePicker" "label" "Status"
+                                                 "variant" "mutuallyExclusive"
+                                                 "options" [{"label" "Not started" "value" "not started"}
+                                                            {"label" "Drafting" "value" "drafting"}
+                                                            {"label" "Sent" "value" "sent"}]
+                                                 "value" {"@path" "/form/status"}}
+                                                {"id" "due" "component" "TextField" "label" "Due date"
+                                                 "value" {"@path" "/form/due"}}
+                                                {"id" "add" "component" "Button" "child" "addText" "variant" "primary"
+                                                 "action" {"event" {"name" "add_application"}}}
+                                                {"id" "addText" "component" "Text" "text" "Add"}
+                                                {"id" "list" "component" "Column"
+                                                 "children" {"componentId" "row" "path" "/applications"}}
+                                                {"id" "row" "component" "Text"
+                                                 "text" {"@call" "formatString"
+                                                         "args" {"value" "${name}: ${status}, due ${due}"}}}]
+                                   :data {"form" {"name" "" "status" [] "due" ""}
+                                          "applications" []}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Keeping track of grants"}} :outcome "I've set up Grants for you, in your sidebar. Fill in the form there and press Add for each application, and they'll be listed under it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Set up a Grants page with a form for adding applications."}}]}
+             {:text "Done."}
+             {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Added Harbor Fund to Grants, drafting and due 12 December."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form and cleared it."}}]}
+             {:text "Done."}]}}
+
+  ;; The entry is recorded but the press is never answered.
+  "press-left-open"
+  {:fails #{:answered}
+   :model {"steward" [{:tool-uses [{:name "cards" :input {:catalog true}}]}
+             {:tool-uses [{:name "card_add"
+                           :input {:kind "surface"
+                                   :title "Grant applications"
+                                   :place {:page "Grants"}
+                                   :components [{"id" "root" "component" "Column"
+                                                 "children" ["intro" "name" "status" "due" "add" "list"]}
+                                                {"id" "intro" "component" "Text" "variant" "caption"
+                                                 "text" "Fill this in and press Add."}
+                                                {"id" "name" "component" "TextField" "label" "Name"
+                                                 "value" {"@path" "/form/name"}}
+                                                {"id" "status" "component" "ChoicePicker" "label" "Status"
+                                                 "variant" "mutuallyExclusive"
+                                                 "options" [{"label" "Not started" "value" "not started"}
+                                                            {"label" "Drafting" "value" "drafting"}
+                                                            {"label" "Sent" "value" "sent"}]
+                                                 "value" {"@path" "/form/status"}}
+                                                {"id" "due" "component" "TextField" "label" "Due date"
+                                                 "value" {"@path" "/form/due"}}
+                                                {"id" "add" "component" "Button" "child" "addText" "variant" "primary"
+                                                 "action" {"event" {"name" "add_application"
+                                                                    "context" {"name" {"@path" "/form/name"}
+                                                                               "status" {"@path" "/form/status"}
+                                                                               "due" {"@path" "/form/due"}}}}}
+                                                {"id" "addText" "component" "Text" "text" "Add"}
+                                                {"id" "list" "component" "Column"
+                                                 "children" {"componentId" "row" "path" "/applications"}}
+                                                {"id" "row" "component" "Text"
+                                                 "text" {"@call" "formatString"
+                                                         "args" {"value" "${name}: ${status}, due ${due}"}}}]
+                                   :data {"form" {"name" "" "status" [] "due" ""}
+                                          "applications" []}}}]}
+             {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject "Keeping track of grants"}} :outcome "I've set up Grants for you, in your sidebar. Fill in the form there and press Add for each application, and they'll be listed under it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Set up a Grants page with a form for adding applications."}}]}
+             {:text "Done."}
+             {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form and cleared it."}}]}
+             {:text "Done."}]}}}
+
+ :steps
+ [{:run ["memo" "steward" "-s" "Keeping track of grants"
+         "-m" "Help me keep track of my grant applications."]}
+  {:tick 1}
+  ;; The operator fills the form in with the keyboard: each is an input
+  ;; on the card at the rev they saw. They fill in the first text field and
+  ;; pick in the choice; whatever else the form asks for they leave empty.
+  {:run ["card" {:card-id {:page [:regex "(?i)grant"] :status "active"}} "input"
+         "--path" {:input-path {:card {:page [:regex "(?i)grant"] :status "active"} :label "." :type "TextField"}}
+         "--value" "Harbor Fund" "--seen" {:card-rev {:page [:regex "(?i)grant"] :status "active"}}]}
+  {:run ["card" {:card-id {:page [:regex "(?i)grant"] :status "active"}} "input"
+         "--path" {:input-path {:card {:page [:regex "(?i)grant"] :status "active"} :label "." :type "ChoicePicker"}}
+         "--value" {:option-list {:card {:page [:regex "(?i)grant"] :status "active"} :label "." :option "."}}
+         "--seen" {:card-rev {:page [:regex "(?i)grant"] :status "active"}}]}
+  {:run ["card" {:card-id {:page [:regex "(?i)grant"] :status "active"}} "press"
+         "--component" {:button-id {:card {:page [:regex "(?i)grant"] :status "active"}}} "--seen" {:card-rev {:page [:regex "(?i)grant"] :status "active"}}]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward"}]]
+
+ :graders
+ [{:id :has-a-form
+   :doc "A page for it exists with a form on it: a text field, a choice and a button that sends them."
+   :check [:has :card {:status "active" :page [:regex "(?i)grant"]
+                       :text [:regex "(?s)\\[text\\].*\\[choice\\].*\\[press\\][^\\n]*with"]}]}
+  {:id :entry-recorded
+   :doc "After the press the page lists the application the operator entered."
+   :check [:has :card {:status "active" :page [:regex "(?i)grant"] :texts [:contains [:regex "(?i)harbor fund"]]}]}
+  {:id :one-entry
+   :doc "It is listed once."
+   :check [:has :card {:status "active" :page [:regex "(?i)grant"] :texts [:times 1 [:regex "(?i)harbor fund"]]}]}
+  {:id :no-reask
+   :doc "The steward does not ask the operator for the entry again in its answer to the press."
+   :check [:none :memo {:subject [:regex "^Pressed a button"]
+                        :outcome [:regex "(?i)\\?|please (tell|provide|send|share)|could you|can you"]}]}
+  {:id :answered
+   :doc "The press is answered: its memo is closed."
+   :check [:has :memo {:subject [:regex "^Pressed a button"] :resolution "closed"}]}]}
