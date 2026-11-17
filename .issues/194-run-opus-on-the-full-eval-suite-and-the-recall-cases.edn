@@ -1,0 +1,11 @@
+{:id 194
+ :title "Run Opus on the full eval suite and the recall cases"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "194-run-opus-on-the-full-eval-suite-and-the-recall-cases.md"}

@@ -1,0 +1,11 @@
+{:id 190
+ :title "Decide whether operator-side recall should search a role"
+ :status :dropped
+ :type :chore
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "190-decide-whether-operator-side-recall-should-search-a-role.md"}

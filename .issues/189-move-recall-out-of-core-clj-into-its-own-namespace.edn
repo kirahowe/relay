@@ -1,0 +1,11 @@
+{:id 189
+ :title "Move recall out of core.clj into its own namespace"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#198"}
+ :details "189-move-recall-out-of-core-clj-into-its-own-namespace.md"}

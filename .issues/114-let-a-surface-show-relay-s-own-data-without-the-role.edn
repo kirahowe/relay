@@ -1,11 +1,11 @@
 {:id 114
  :title "Let a surface show relay's own data without the role rewriting it"
- :status :inbox
+ :status :blocked
  :type :feature
  :priority :p3
  :created "2026-11-14"
- :updated "2026-11-14"
+ :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
+ :blocked-by #{107}
  :related #{}
  :details "114-let-a-surface-show-relay-s-own-data-without-the-role.md"}

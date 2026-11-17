@@ -39,3 +39,7 @@ May a surface read relay's own data directly? If so, which data first?
 Decide after the first slice (docs/plans/app.md P1 and P2). She will try
 the Grants page first. If the answer is yes, start with facts under a
 topic.
+
+## Triage after P3 (2026-11-17)
+
+Kira decided to decide after trying the Grants page, so it is now blocked on relay#107 (P2's forms).

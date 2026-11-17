@@ -1,6 +1,6 @@
 {:id 176
  :title "Decide whether a card may sit on two pages at once"
- :status :inbox
+ :status :dropped
  :type :feature
  :priority :p2
  :created "2026-11-17"

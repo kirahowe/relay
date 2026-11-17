@@ -1,0 +1,11 @@
+{:id 196
+ :title "Decide whether a public role may see its memo outcomes"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "196-decide-whether-a-public-role-may-see-its-memo-outcomes.md"}

@@ -3,34 +3,25 @@
 
 ## Open
 
-### Inbox
-
-| ID | Title | Type | Priority |
-| --- | --- | --- | --- |
-| [119](119-decide-whether-a-link-in-text-no-outsider-shaped-is-left-as.md) | Decide whether a link in text no outsider shaped is left as written | feature | P2 |
-| [172](172-decide-whether-a-page-holds-one-surface-or-a-stack.md) | Decide whether a page holds one surface or a stack | feature | P2 |
-| [175](175-decide-what-archiving-a-card-does-to-its-page-places.md) | Decide what archiving a card does to its page places | feature | P2 |
-| [176](176-decide-whether-a-card-may-sit-on-two-pages-at-once.md) | Decide whether a card may sit on two pages at once | feature | P2 |
-| [185](185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md) | Give a page one slot instead of a stack the fold has to pick from | chore | P2 |
-| [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
-
 ### Ready
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [90](90-find-what-dropped-four-regression-cases-since-b12b.md) | Find what dropped four regression cases since B12b | bug | P1 |
+| [91](91-decide-what-consent-means-for-acp-clients-that-do-not.md) | Decide what consent means for ACP clients that do not declare relay/review | feature | P1 |
 | [148](148-keep-a-button-label-holding-from-reading-as-two-buttons.md) | Keep a button label holding ] [ from reading as two buttons | bug | P1 |
 | [152](152-make-shown-text-safe-in-one-place-and-carry-every.md) | Make shown text safe in one place, and carry every followable address as data | chore | P1 |
 | [153](153-read-every-json-number-exactly-in-the-log-and-in-tool.md) | Read every JSON number exactly, in the log and in tool results | chore | P1 |
 | [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
+| [185](185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md) | Give a page one slot instead of a stack the fold has to pick from | chore | P1 |
 | [186](186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md) | Let any card kind go on a page, or steer keep-track to the one kind that can | chore | P1 |
 | [187](187-make-relay-tui-read-what-a-page-shows-from-the-arrangement.md) | Make relay-tui read what a page shows from the arrangement, not from every card | chore | P1 |
+| [191](191-fix-the-bb-verify-catalog-step-which-fails-on-relay-tui-s.md) | Fix the bb verify catalog step, which fails on relay-tui's copy | bug | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
 | [84](84-try-relay-from-the-phone-with-agmente.md) | Try relay from the phone with Agmente | chore | P2 |
-| [91](91-decide-what-consent-means-for-acp-clients-that-do-not.md) | Decide what consent means for ACP clients that do not declare relay/review | feature | P2 |
 | [103](103-keep-the-seed-when-core-test-s-any-sequence-property-fails.md) | Keep the seed when core-test's any-sequence property fails in bb verify | bug | P2 |
 | [107](107-let-kira-fill-in-a-form-a-role-built.md) | Let Kira fill in a form a role built | feature | P2 |
 | [112](112-let-kira-put-a-surface-back-as-it-was.md) | Let Kira put a surface back as it was | feature | P2 |
@@ -43,6 +34,8 @@
 | [180](180-render-the-card-reference-in-a-reply-as-a-link-not-raw.md) | Render the card reference in a reply as a link, not raw markup | feature | P2 |
 | [181](181-make-a-tracker-card-s-rows-agree-with-what-the-steward.md) | Make a tracker card's rows agree with what the steward describes | feature | P2 |
 | [182](182-make-the-path-to-pages-discoverable-from-the-roles-focus.md) | Make the path to Pages discoverable from the Roles focus | feature | P2 |
+| [197](197-recover-cites-the-facts-on-concert-email-drafted-never-sent.md) | Find why cites-the-facts slipped on concert-email-drafted-never-sent | bug | P2 |
+| [198](198-build-a-wake-s-prompt-sections-once-and-read-its-labels-off.md) | Build a wake's prompt sections once, and read its labels off them | chore | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -73,18 +66,22 @@
 | [160](160-compute-the-page-arrangement-once-per-state-for-cards.md) | Compute the page arrangement once per state for cards-changed | feature | P3 |
 | [183](183-stop-the-chats-end-footer-reading-as-a-warning.md) | Stop the chats-end footer reading as a warning | feature | P3 |
 | [184](184-keep-typed-letters-from-acting-as-commands-after-pressing-3.md) | Keep typed letters from acting as commands after pressing 3 | feature | P3 |
+| [189](189-move-recall-out-of-core-clj-into-its-own-namespace.md) | Move recall out of core.clj into its own namespace | chore | P3 |
+| [193](193-give-compare-a-baseline-that-can-merge-several-runs.md) | Give --compare a baseline that can merge several runs | chore | P3 |
+| [194](194-run-opus-on-the-full-eval-suite-and-the-recall-cases.md) | Run Opus on the full eval suite and the recall cases | chore | P3 |
 
 ### Blocked
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
+| [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P1 |
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
-| [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P2 |
 | [82](82-read-the-log-s-decimals-exactly.md) | Read the log's decimals exactly | bug | P2 |
 | [109](109-tell-the-operator-a-card-s-line-has-gone-even-while-a.md) | Tell the operator a card's line has gone even while a refusal is showing | bug | P2 |
 | [117](117-carry-a-live-link-in-a-push-as-an-action-and-check-the.md) | Check what Proton Mail on the phone follows in relay's mail | feature | P2 |
+| [119](119-decide-whether-a-link-in-text-no-outsider-shaped-is-left-as.md) | Decide whether a link in text no outsider shaped is left as written | feature | P2 |
 | [126](126-break-a-link-whose-scheme-has-no-double-slash.md) | Break a link whose scheme has no double slash | bug | P2 |
 | [161](161-count-only-board-cards-in-relay-tui-s-board-hint.md) | Count only board cards in relay-tui's board hint | feature | P2 |
 | [162](162-pick-the-newest-placed-surface-on-a-page-not-the-last-in.md) | Pick the newest placed surface on a page, not the last in order | feature | P2 |
@@ -92,8 +89,11 @@
 | [177](177-give-a-keep-track-request-a-page-the-newcomer-can-open.md) | Give a keep-track request a page the newcomer can open | feature | P2 |
 | [178](178-make-the-steward-s-page-placement-agree-with-what-the-tool.md) | Make the steward's page placement agree with what the tool accepts | feature | P2 |
 | [179](179-tell-the-newcomer-which-page-a-kept-track-thing-is-on.md) | Tell the newcomer which page a kept-track thing is on | feature | P2 |
+| [188](188-rank-each-wake-s-recall-query-once-and-share-the-hits.md) | Rank each wake's recall query once and share the hits | chore | P2 |
+| [192](192-cache-or-index-recall-ranking-before-the-store-grows.md) | Cache or index recall ranking before the store grows | chore | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
+| [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
 | [131](131-keys-held-while-connecting-are-replayed-onto-a-restored.md) | Keys held while connecting are replayed onto a restored card and act on it | bug | P3 |
 | [132](132-the-saved-view-puts-a-checklist-s-cursor-back-by-line-number.md) | The saved view puts a checklist's cursor back by line number | bug | P3 |
 | [135](135-check-what-acp-clients-do-with-a-tool-call-location-that-is.md) | Check what ACP clients do with a tool call location that is an address | chore | P3 |
@@ -209,8 +209,14 @@
 | [169](169-carry-the-page-change-into-relay-macos-once-relay-152.md) | Carry the page change into relay-macos once relay#152 settles | feature | P2 |
 | [170](170-commit-the-page-work-in-both-workspaces-at-the-commit-stage.md) | Commit the page work in both workspaces at the Commit stage | feature | P2 |
 | [171](171-run-the-steward-guidance-wording-through-the-humanizer-skill.md) | Run the steward guidance wording through the humanizer skill | feature | P2 |
+| [172](172-decide-whether-a-page-holds-one-surface-or-a-stack.md) | Decide whether a page holds one surface or a stack | feature | P2 |
 | [173](173-decide-whether-the-board-row-stays-first-under-pages-and.md) | Decide whether the Board row stays first under Pages and unmovable | feature | P2 |
 | [174](174-confirm-when-the-steward-places-a-card-without-being-asked.md) | Confirm when the steward places a card without being asked | feature | P2 |
+| [175](175-decide-what-archiving-a-card-does-to-its-page-places.md) | Decide what archiving a card does to its page places | feature | P2 |
+| [176](176-decide-whether-a-card-may-sit-on-two-pages-at-once.md) | Decide whether a card may sit on two pages at once | feature | P2 |
+| [190](190-decide-whether-operator-side-recall-should-search-a-role.md) | Decide whether operator-side recall should search a role | chore | P2 |
+| [195](195-decide-which-roles-memos-and-journals-recall-may-reach.md) | Decide which roles' memos and journals recall may reach | feature | P2 |
+| [196](196-decide-whether-a-public-role-may-see-its-memo-outcomes.md) | Decide whether a public role may see its memo outcomes | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

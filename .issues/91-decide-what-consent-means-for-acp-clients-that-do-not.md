@@ -29,3 +29,7 @@ Hold until confirmed. Until relay#84 shows what Agmente displays, an allow
 from an ACP client that does not declare relay/review becomes a hold that
 Kira confirms in relay-tui or in a client that declares relay/review.
 Reversing it later is one hub rule and its tests.
+
+## Triage after P3 (2026-11-17)
+
+Raised to P1: the architect names it a guarantee break (approvals), and Kira decided 'hold until confirmed' on 2026-11-17.

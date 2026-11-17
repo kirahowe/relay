@@ -67,3 +67,7 @@ block that bisect.
 Related: relay#90, relay#30.
 
 ## Log
+
+## Seen again
+
+- 2026-11-17, phase P3: Deferred note. relay#154 and the relay#152 link-safety refactor are untouched, as scoped in phase P3.

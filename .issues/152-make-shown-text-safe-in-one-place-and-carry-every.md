@@ -90,3 +90,8 @@ Related: relay#119, relay#121, relay#118, relay#134, relay#150.
 ## Log
 
 - 2026-11-17, triage P0 (product): placed now (ready P1). It holds the open guarantee breaks relay#126, #57, #117, #135 and #140, and P3's recall feeds closed memos, journals and docs into wake prompts through the raw path #57 names. Recommend option 1; option 2 waits on Kira's answer to relay#119.
+
+## Seen again
+
+- 2026-11-17, phase P3 (decision): Recall reaches into prompts and read results as raw text, as the journal tail does. An outside memo body or outcome, labelled contaminated, can now appear in a later wake's prompt together with its labels. I left it alone per relay#152 and note it for that issue.
+- 2026-11-17, phase P3: Deferred note. relay#154 and the relay#152 link-safety refactor are untouched, as scoped in phase P3.

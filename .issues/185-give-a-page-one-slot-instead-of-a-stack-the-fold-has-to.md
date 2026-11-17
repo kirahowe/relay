@@ -77,3 +77,7 @@ card leaves its page hidden until it is restored. This is what P1 built and
 what the slice needs, and it was cheap to choose: stacks would be a new place
 value later. Kira may overrule it after trying the slice. Built in P1's fix
 run.
+
+## Triage after P3 (2026-11-17)
+
+Now, P1. The orchestrator chose option 1 (one slot) on 2026-11-17, and the slice needs it: one surface holds the form and the list. It also removes relay#162, #163 and #176 by construction.

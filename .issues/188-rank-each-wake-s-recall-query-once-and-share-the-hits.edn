@@ -1,0 +1,11 @@
+{:id 188
+ :title "Rank each wake's recall query once and share the hits"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{198}
+ :related #{"relay#198"}
+ :details "188-rank-each-wake-s-recall-query-once-and-share-the-hits.md"}

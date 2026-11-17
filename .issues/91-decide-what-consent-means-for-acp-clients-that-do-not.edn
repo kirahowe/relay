@@ -2,7 +2,7 @@
  :title "Decide what consent means for ACP clients that do not declare relay/review"
  :status :ready
  :type :feature
- :priority :p2
+ :priority :p1
  :created "2026-10-30"
  :updated "2026-11-17"
  :tags #{}

@@ -60,3 +60,7 @@ Decide after relay#152. Today's rule stands while #152 lands with its
 first option (one safe-text function at the wire). Once the list of
 addresses with their origins exists, she will choose whether all shown
 text goes inert.
+
+## Triage after P3 (2026-11-17)
+
+Kira decided to decide after relay#152 lands, so it is now blocked on relay#152.

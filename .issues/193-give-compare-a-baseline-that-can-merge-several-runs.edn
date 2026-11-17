@@ -1,0 +1,11 @@
+{:id 193
+ :title "Give --compare a baseline that can merge several runs"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "193-give-compare-a-baseline-that-can-merge-several-runs.md"}

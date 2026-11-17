@@ -1,8 +1,8 @@
 {:id 185
  :title "Give a page one slot instead of a stack the fold has to pick from"
- :status :inbox
+ :status :ready
  :type :chore
- :priority :p2
+ :priority :p1
  :created "2026-11-17"
  :updated "2026-11-17"
  :tags #{"architecture"}
