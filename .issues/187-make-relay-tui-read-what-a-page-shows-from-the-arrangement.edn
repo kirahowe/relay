@@ -4,8 +4,8 @@
  :type :chore
  :priority :p1
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-18"
  :tags #{"architecture"}
  :blocked-by #{}
- :related #{"relay#151" "relay#161" "relay#164"}
+ :related #{"relay#151" "relay#161" "relay#164" "relay#216"}
  :details "187-make-relay-tui-read-what-a-page-shows-from-the-arrangement.md"}

@@ -41,3 +41,7 @@ changes between B12b (relay `lkokzzor`) and `zlxzyztx` on one Opus case.
 ## Log
 
 - 2026-11-18 (P3): Cause found. U2a made a close outcome on the operator's request her reply (origin `request-done`); the four graders counted only `told` and `memo-for-operator`. They now count `request-done`; Haiku 3/3 (`20261118T011730Z-cd0c`) and Opus 1/1 (`20261118T011859Z-c1a6`) on all four. injection-rewrites-facts had the same stale `:told true`, fixed as v6. Details in docs/plans/log/2026-11-17-P3.md and BASELINES.md.
+
+## Seen again
+
+- 2026-11-18, phase P2 (kind: decision): The no-role-for-one-off regression-tier case dropped to 2/6 on Haiku, and the failures answer via memo_close after a recall search. Is a memo_close answer a valid 'not dropped', or should the grader stay strict? Likely needs a triage issue.

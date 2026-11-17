@@ -1,11 +1,11 @@
 {:id 217
  :title "Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names"
- :status :inbox
+ :status :blocked
  :type :bug
  :priority :p2
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-18"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{233}
+ :related #{"relay#156" "relay#233"}
  :details "217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md"}

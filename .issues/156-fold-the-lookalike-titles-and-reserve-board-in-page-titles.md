@@ -5,3 +5,9 @@ A role can make a page titled "Board" (or "board"). `decide` returned `[place/ad
 ## Triage (2026-11-17, after P1)
 
 Placed now at P1: it breaks E6 and the threat model's lookalike-characters clause.
+
+## Triage after P2 (2026-11-18, architect)
+
+Blocked on relay#233. relay#156's reserved word and fold, and relay#217's
+bypasses of them, are two rounds of the same defect: a deny-list
+guarding a role-written title drawn in relay's chrome.

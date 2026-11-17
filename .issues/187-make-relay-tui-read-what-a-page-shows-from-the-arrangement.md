@@ -60,3 +60,12 @@ way, so it is related rather than blocked.
 ## Triage (2026-11-17, after P1)
 
 Placed now at P1. relay#161's miscount ("l board (1)" over an empty board) is a papercut Kira hits the first time she places a page, which blocks the phase under decision 7. Product picks option 1, because P2's form keys will be new readers of what a page shows, and they should start from `Shown(page)`. Include render/pane.go:258 and relay#164's assertion.
+
+## Triage after P2 (2026-11-18, architect)
+
+relay#216 is another symptom, so it is blocked on this issue. In
+single-agent mode (`relay-tui -- relay acp <role>`) only hub.go sets
+`Board.Page`, so once relay sends pages the board draws only the board
+page's cards, and a card on another page shows nowhere. With option 1,
+every draw goes through `Shown(page)`, and a client with no pages UI
+decides in one place what it shows.

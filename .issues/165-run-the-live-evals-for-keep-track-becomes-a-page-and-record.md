@@ -7,3 +7,7 @@ Live eval run (Haiku x3, Opus x1) for keep-track-becomes-a-page and its entry in
 ## Triage (2026-11-17, after P1)
 
 Placed now at P1: decision 5 asks for live measurement at every phase end, and these runs are the evidence that relay#177 is fixed. Blocked on relay#186, since a run before it would only repeat the refusal.
+
+## Seen again
+
+- 2026-11-18, phase P2 (kind: deferred): Eval runs, BASELINES.md and `bb eval --compare` were not part of this fix round.

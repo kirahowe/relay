@@ -1,11 +1,11 @@
 {:id 218
  :title "Carry the labels of a page's latest placing into its outsider mark and the cards reply"
- :status :inbox
+ :status :blocked
  :type :bug
- :priority :p3
+ :priority :p2
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-18"
  :tags #{}
- :blocked-by #{}
+ :blocked-by #{233}
  :related #{}
  :details "218-carry-the-labels-of-a-page-s-latest-placing-into-its.md"}

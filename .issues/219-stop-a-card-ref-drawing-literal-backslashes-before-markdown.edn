@@ -1,11 +1,11 @@
 {:id 219
  :title "Stop a card ref drawing literal backslashes before markdown characters"
- :status :inbox
+ :status :blocked
  :type :bug
  :priority :p3
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-18"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{152}
+ :related #{"relay#152"}
  :details "219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md"}

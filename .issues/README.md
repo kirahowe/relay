@@ -8,10 +8,7 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
-| [216](216-show-a-card-on-a-page-when-relay-tui-runs-one-agent-without.md) | Show a card on a page when relay-tui runs one agent without the pages UI | bug | P2 |
-| [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P2 |
-| [218](218-carry-the-labels-of-a-page-s-latest-placing-into-its.md) | Carry the labels of a page's latest placing into its outsider mark and the cards reply | bug | P3 |
-| [219](219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md) | Stop a card ref drawing literal backslashes before markdown characters | bug | P3 |
+| [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P2 |
 
 ### Ready
 
@@ -22,7 +19,6 @@
 | [148](148-keep-a-button-label-holding-from-reading-as-two-buttons.md) | Keep a button label holding ] [ from reading as two buttons | bug | P1 |
 | [152](152-make-shown-text-safe-in-one-place-and-carry-every.md) | Make shown text safe in one place, and carry every followable address as data | chore | P1 |
 | [153](153-read-every-json-number-exactly-in-the-log-and-in-tool.md) | Read every JSON number exactly, in the log and in tool results | chore | P1 |
-| [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
 | [185](185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md) | Give a page one slot instead of a stack the fold has to pick from | chore | P1 |
 | [186](186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md) | Let any card kind go on a page, or steer keep-track to the one kind that can | chore | P1 |
@@ -32,6 +28,9 @@
 | [208](208-stop-full-width-tracker-headers-truncating-their-labels.md) | Stop full-width tracker headers truncating their labels | feature | P1 |
 | [214](214-tell-a-role-each-card-s-name-and-place-as-the-operator-sees.md) | Tell a role each card's name and place as the operator sees them | chore | P1 |
 | [215](215-give-relay-tui-one-open-view-and-one-cursor-per-sidebar.md) | Give relay-tui one open view and one cursor per sidebar panel | chore | P1 |
+| [228](228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md) | Commit the P2 fix round in both workspaces and integrate it | feature | P1 |
+| [232](232-re-run-the-gate-to-a-finished-result-and-read-gate-log.md) | Re-run the gate to a finished result and read gate.log before judging P2 green | feature | P1 |
+| [233](233-mark-role-written-titles-in-relay-tui-s-chrome-instead-of.md) | Mark role-written titles in relay-tui's chrome instead of refusing names one by one | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -52,6 +51,7 @@
 | [199](199-render-card-references-in-the-inline-view-and-ctrl-t.md) | Render card references in the inline view and Ctrl+T transcript | feature | P2 |
 | [207](207-make-the-pages-count-match-the-pages-listed.md) | Make the Pages count match the pages listed | feature | P2 |
 | [209](209-stop-the-steward-adding-a-row-a-page-already-holds.md) | Stop the steward adding a row a page already holds | feature | P2 |
+| [234](234-define-each-form-input-kind-once-for-every-reader-in.md) | Define each form input kind once, for every reader in surfaces and cards | chore | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -89,12 +89,14 @@
 | [202](202-show-a-page-whose-card-relay-has-not-sent-yet.md) | Show a page whose card relay has not sent yet | feature | P3 |
 | [203](203-unit-test-the-fresh-new-page-map-in-core.md) | Unit-test the Fresh new-page map in core | feature | P3 |
 | [212](212-name-the-required-shape-of-relay-edn-client-before-startup.md) | Name the required shape of relay.edn :client before startup | feature | P3 |
+| [227](227-decide-whether-multipleselection-and-longtext-join-the.md) | Decide whether multipleSelection and longText join the catalog | feature | P3 |
 
 ### Blocked
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P1 |
+| [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
@@ -114,6 +116,15 @@
 | [192](192-cache-or-index-recall-ranking-before-the-store-grows.md) | Cache or index recall ranking before the store grows | chore | P2 |
 | [206](206-stop-the-page-title-bar-keeping-the-last-role-s-name.md) | Stop the page title bar keeping the last role's name | feature | P2 |
 | [210](210-make-the-steward-name-things-as-the-operator-sees-them.md) | Make the steward name things as the operator sees them | feature | P2 |
+| [216](216-show-a-card-on-a-page-when-relay-tui-runs-one-agent-without.md) | Show a card on a page when relay-tui runs one agent without the pages UI | bug | P2 |
+| [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P2 |
+| [218](218-carry-the-labels-of-a-page-s-latest-placing-into-its.md) | Carry the labels of a page's latest placing into its outsider mark and the cards reply | bug | P2 |
+| [220](220-remove-the-dead-multi-select-paths-from-the-surface-resolver.md) | Remove the dead multi-select paths from the surface resolver | feature | P2 |
+| [221](221-tidy-the-to-a2ui-tail-and-pull-out-a-safe-texts-helper.md) | Tidy the to-a2ui tail and pull out a safe-texts helper | feature | P2 |
+| [222](222-rename-unticked-to-match-what-it-now-fills-in.md) | Rename unticked to match what it now fills in | feature | P2 |
+| [223](223-split-the-surface-resolver-into-per-component-functions.md) | Split the surface resolver into per-component functions | feature | P2 |
+| [225](225-check-whether-boxboundto-still-has-callers-and-inline-it-if.md) | Check whether boxBoundTo still has callers and inline it if not | feature | P2 |
+| [226](226-stop-cards-calling-the-private-surfaces-path-text.md) | Stop cards calling the private surfaces path-text | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -127,6 +138,7 @@
 | [143](143-say-in-a-message-s-wire-form-whether-it-can-be-answered.md) | Say in a message's wire form whether it can be answered | feature | P3 |
 | [144](144-state-the-shape-of-a-message-item-s-link.md) | State the shape of a message item's link | chore | P3 |
 | [146](146-review-relay-tui-s-80-by-24-least-size-and-sticky-tracker.md) | Review relay-tui's 80 by 24 least size and sticky tracker header | chore | P3 |
+| [219](219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md) | Stop a card ref drawing literal backslashes before markdown characters | bug | P3 |
 
 ## Done
 
@@ -243,6 +255,9 @@
 | [204](204-decide-whether-the-steward-places-a-page-without-being-asked.md) | Decide whether the steward places a page without being asked | feature | P2 |
 | [211](211-let-a-p1-build-s-data-be-read-after-going-back-to-main.md) | Let a P1 build's data be read after going back to main | feature | P2 |
 | [213](213-check-workspace-state-before-a-walk-relies-on-the-brief.md) | Check workspace state before a walk relies on the brief | feature | P2 |
+| [224](224-fold-the-roles-and-pages-row-filters-in-hub-go-into-one.md) | Fold the roles and pages row filters in hub.go into one helper | feature | P2 |
+| [229](229-decide-whether-a-form-button-s-context-takes-literal-values.md) | Decide whether a form button's context takes literal values | feature | P2 |
+| [231](231-decide-the-key-pair-for-choosing-an-option-in-a-relay-tui.md) | Decide the key pair for choosing an option in a relay-tui ChoicePicker | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

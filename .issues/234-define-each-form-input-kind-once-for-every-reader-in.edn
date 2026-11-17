@@ -1,0 +1,11 @@
+{:id 234
+ :title "Define each form input kind once, for every reader in surfaces and cards"
+ :status :ready
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#220" "relay#221" "relay#222" "relay#223" "relay#225" "relay#226" "relay#227"}
+ :details "234-define-each-form-input-kind-once-for-every-reader-in.md"}

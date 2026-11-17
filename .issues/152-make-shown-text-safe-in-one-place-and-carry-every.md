@@ -95,3 +95,11 @@ Related: relay#119, relay#121, relay#118, relay#134, relay#150.
 
 - 2026-11-17, phase P3 (decision): Recall reaches into prompts and read results as raw text, as the journal tail does. An outside memo body or outcome, labelled contaminated, can now appear in a later wake's prompt together with its labels. I left it alone per relay#152 and note it for that issue.
 - 2026-11-17, phase P3: Deferred note. relay#154 and the relay#152 link-safety refactor are untouched, as scoped in phase P3.
+
+## Triage after P2 (2026-11-18, architect)
+
+relay#219 is another symptom, so it is blocked on this issue.
+relay-tui's render/cardrefs.go escapes Markdown specials in a card ref's
+title so a Markdown reader will not make a link, but the renderer draws
+that text raw, so the backslashes show. It is the per-reader escaping
+this issue replaces.

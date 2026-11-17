@@ -72,3 +72,5 @@ Related: relay#141, relay#110, relay#100, relay#146.
 
 - 2026-11-17, phase P1 (kind: deferred): Per-line key targeting inside an open card is still by line number (relay#151 is unchanged); only page selection is by id.
 
+
+- 2026-11-18, phase P2 (kind: deferred): relay#151 is only partly done: form ops name their target by path and rev, but a key still resolves its line from the cursor position in the open card.
