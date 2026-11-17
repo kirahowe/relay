@@ -14,6 +14,7 @@
   memo that event 42 sent."
   (:require [clojure.string :as str]
             [relay.cards :as cards]
+            [relay.places :as places]
             [relay.config :as config]
             [relay.digest :as digest]
             [relay.ics :as ics]
@@ -134,7 +135,7 @@
 
 (def empty-state
   {:roles {} :memos {} :routines {} :wakes {} :dead-letters {} :harnesses {}
-   :messages {} :guards {} :facts {} :notes {} :journals {} :docs {} :cards {} :calendar {}
+   :messages {} :guards {} :facts {} :notes {} :journals {} :docs {} :cards {} :places places/empty-places :calendar {}
    ;; Calls to files_move, by the seq of their files/moving event: what
    ;; each moved, and what has been undone (relay.files).
    :moves {}
@@ -746,6 +747,12 @@
   now (relay.cards/text-labels). Ticks and cell states add none."
   [c]
   (content-labels (cards/text-labels c)))
+
+(defn arrangement
+  "The pages the app is arranged in, as relay.places/arrangement says: the
+  board first, then the pages that hold a live surface."
+  [state]
+  (places/arrangement (:places state) (:cards state)))
 
 (defn board
   "The cards on the board, oldest first: the active ones, and with
@@ -1671,6 +1678,15 @@
 
 (defmethod evolve* "card/changed" [state event]
   (update state :cards cards/change event))
+
+(defmethod evolve* "place/added" [state event]
+  (update state :places places/fold event))
+
+(defmethod evolve* "place/moved" [state event]
+  (update state :places places/fold event))
+
+(defmethod evolve* "place/removed" [state event]
+  (update state :places places/fold event))
 
 ;; --- decide
 
@@ -4607,10 +4623,26 @@
   (when (= dispatcher actor)
     (reject! :forbidden "Only the operator or a role keeps cards.")))
 
+(defn- place-op
+  "Adds the event a placement op decides to tx, or nothing when it changes nothing."
+  [{:keys [state] :as tx} op]
+  (if-let [[type data] (places/decide (:places state) (:cards state) op)]
+    (emit tx type data)
+    tx))
+
+(defmethod decide* :place/op [{:keys [state] :as tx} {:keys [args]}]
+  (card-keeper! tx)
+  (place-op tx (select-keys args [:op :card :place :to])))
+
 (defmethod decide* :card/add [{:keys [state] :as tx} {:keys [args]}]
   (card-keeper! tx)
-  (emit tx "card/added" (cards/added (:cards state) (select-keys args [:kind :title :items :rows :columns :text
-                                                                         :components :data]))))
+  (let [tx (emit tx "card/added" (cards/added (:cards state) (select-keys args [:kind :title :items :rows :columns :text
+                                                                                  :components :data])))]
+    ;; A card made for a place is placed by the event that follows it,
+    ;; so the log says both and a client is never sent one without the other.
+    (if (some? (:place args))
+      (place-op tx {:op "place" :card (last-id tx) :place (:place args)})
+      tx)))
 
 (defn- pressed
   "The memo a press of a button that tells its role sends: from the

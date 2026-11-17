@@ -29,6 +29,7 @@
             [clojure.set :as set]
             [clojure.string :as str]
             [relay.cards :as cards]
+            [relay.places :as places]
             [relay.clock :as clock]
             [relay.config :as config]
             [relay.core :as core]
@@ -803,11 +804,20 @@
                   ;; A card keeps the sources of every event that wrote
                   ;; it, its edits included. A surface read alone comes
                   ;; with what its role wrote, which a change starts from.
-                  (show (for [c cs] (item (str (cards/text-form c)
-                                               (when (and card (:surface c))
-                                                 (str "\n\n" (str/join "\n" (surfaces/source-lines (:surface c))))))
-                                          (core/card-labels c)
-                                          (or (:sources c) (src state c)))) "\n\n")))))}
+                  ;; A placed surface says which page it is on, so a role in a
+                  ;; new conversation can reuse the page's name and knows what
+                  ;; archiving it takes off the screen.
+                  (let [pages (rest (core/arrangement state))
+                        on-page (fn [c] (first (filter #(some #{(:id c)} (:cards %)) pages)))]
+                    (show (for [c cs
+                                :let [pg (on-page c)]]
+                            (item (str (cards/text-form c)
+                                       (when pg (str "\nOn the page " (get-in (places/wire [pg]) [0 "title" "text"])
+                                                     " (" (:id pg) ")."))
+                                       (when (and card (:surface c))
+                                         (str "\n\n" (str/join "\n" (surfaces/source-lines (:surface c))))))
+                                  (into (core/card-labels c) (get-in pg [:title :labels]))
+                                  (or (:sources c) (src state c)))) "\n\n"))))))}
 
    "card_add"
    {:class :write
@@ -817,7 +827,8 @@
                       " by month (`rows`, `columns`), or a note (`text`). When none of those fits, such as items"
                       " in groups under headings or text beside the boxes, lay the"
                       " card out yourself as a surface (`components`, `data`): read `cards` with `catalog`"
-                      " first, which says what a surface may hold. Keep a card current with card_op and"
+                      " first, which says what a surface may hold. A surface the operator will come back to is"
+                      " best on a page of its own (`place`). Keep a card current with card_op and"
                       " archive it when it is finished.")
     :parameters (obj {:kind {:type "string" :enum cards/kinds}
                       :title {:type "string" :description "One line."}
@@ -827,7 +838,10 @@
                       :text {:type "string" :description "A note's text."}
                       :components {:type "array" :items {:type "object"}
                                    :description "A surface's components, a flat list, one with the id root."}
-                      :data {:type "object" :description "The JSON a surface's components read."}}
+                      :data {:type "object" :description "The JSON a surface's components read."}
+                      :place {:type "object" :description (str "Where the operator finds a surface: {\"page\": \"A title\"} puts it on"
+                                                              " the page of that name, listed beside the others, and makes the page"
+                                                              " if there is none. A page holds one surface.")}}
                      "kind" "title")
     :run (fn [sys actor labels args]
            (let [e (first (submit sys actor labels :card/add args))]
@@ -845,11 +859,14 @@
                       " rename_column, remove_row, remove_column (a tracker); write (a note). `text` is the"
                       " new text. On a surface: data writes `value` at `path` of its data (null removes it),"
                       " components replaces every component, and input ticks or unticks a box as the operator"
-                      " would. Give `seen`, the card's rev when you last read it (the header shows"
+                      " would. place puts a surface on a page (`place`: {\"page\": \"A title\"}), unplace takes it off, and"
+                      " move puts the page it is on at position `to` among the pages (0 first). Give `seen`, the card's rev when you last read it (the header shows"
                       " it as \"rev N\"), with an edit so that you do not overwrite a newer one. A surface's"
                       " ops need it, and each answer gives the new rev.")
     :parameters (obj {:card {:type "integer" :description "The card's number."}
-                      :op {:type "string" :enum (vec (sort (remove #{"press"} (keys cards/ops))))}
+                      :op {:type "string" :enum (vec (sort (concat (remove #{"press"} (keys cards/ops)) places/ops)))}
+                      :place {:type "object" :description "For place and unplace: {\"page\": \"A title\"}."}
+                      :to {:type "integer" :description "For move: the page's new position, 0 first."}
                       :item {:type "integer"} :row {:type "integer"} :column {:type "integer"}
                       :state {:type "string" :enum cards/cell-states}
                       :text text
@@ -860,13 +877,16 @@
                       :seen {:type "integer" :description "The rev in the card's header when you last read it."}}
                      "card" "op")
     :run (fn [sys actor labels args]
-           (let [events (submit sys actor labels :card/op args)]
+           (let [placing? (contains? places/ops (:op args))
+                 events (submit sys actor labels (if placing? :place/op :card/op) args)]
              (if-let [e (first events)]
-               (cards/confirmation (:card args) (get-in e [:data :op]) (:seq e))
+               (if placing?
+                 (str (case (:op args) "place" "Placed" "move" "Moved the page of" "unplace" "Took off its page") " card " (:card args) ".")
+                 (cards/confirmation (:card args) (get-in e [:data :op]) (:seq e)))
                ;; Saying it changes nothing says something of what the
                ;; card holds, which is private.
-               (let [{:keys [unchanged labels]} (try (cards/decide (:cards (inbound/current-state sys)) (:card args)
-                                                                   (select-keys args cards/op-fields))
+               (let [{:keys [unchanged labels]} (try (when-not placing? (cards/decide (:cards (inbound/current-state sys)) (:card args)
+                                                                   (select-keys args cards/op-fields)))
                                                      (catch clojure.lang.ExceptionInfo _ nil))]
                  (if unchanged
                    (labelled (str "That changes nothing: " unchanged) (core/content-labels labels))

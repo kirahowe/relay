@@ -8,6 +8,7 @@
                      the first call subscribes the client to
                      _relay/cards/changed notifications
     _relay/cards/op  change a card, as the operator
+    _relay/pages/op  move or remove a page, as the operator
     _relay/messages  what relay told the operator, newest first (relay.
                      channels/wire); the first call subscribes the client
                      to _relay/messages/changed notifications
@@ -33,6 +34,7 @@
             [relay.channels :as channels]
             [relay.core :as core]
             [relay.json :as strict]
+            [relay.places :as places]
             [relay.ready :as ready]
             [relay.text :as text]))
 
@@ -247,13 +249,19 @@
   (when (not= (or was #{}) (or now #{}))
     (filter #(not= (wire (assoc % :live was)) (wire (assoc % :live now))) xs)))
 
+(defn pages-wire
+  "The arrangement as a client is sent it (relay.places/wire)."
+  [state]
+  (places/wire (core/arrangement state)))
+
 (defn subscribed
   "A subscriber's record ({:cards revs :links live}) once it has been
   sent every card as it is in `state`, so it is told of each change from
   here on: a card's own, and a link in it that became live or stopped
   being."
   [conv state]
-  (assoc conv :cards (cards/revs (:cards state)) :links (core/live-links state)))
+  (assoc conv :cards (cards/revs (:cards state)) :links (core/live-links state)
+         :pages (pages-wire state)))
 
 (defn cards-params-error
   "Why relay refuses a _relay/cards request's params, or nil. The board
@@ -268,7 +276,8 @@
   archived ones too when asked."
   [state {:strs [archived]}]
   {"rev" (log-rev state)
-   "cards" (mapv #(card-wire state %) (core/board state (true? archived)))})
+   "cards" (mapv #(card-wire state %) (core/board state (true? archived)))
+   "pages" (pages-wire state)})
 
 (defn cards-changed
   "The _relay/cards/changed notification's params for a subscriber's
@@ -281,8 +290,13 @@
   (when-let [sent (:cards conv)]
     (let [relinked (map :id (reads-differently (:links conv) (core/live-links state) card-wire
                                                (vals (:cards state))))]
-      (when-let [ids (seq (sort (distinct (concat (cards/changed-since sent (:cards state)) relinked))))]
-        {"rev" (log-rev state) "cards" (mapv #(card-wire state (core/card state %)) ids)}))))
+      (let [ids (seq (sort (distinct (concat (cards/changed-since sent (:cards state)) relinked))))
+            pages (pages-wire state)
+            moved? (not= pages (:pages conv))]
+        (when (or ids moved?)
+          (cond-> {"rev" (log-rev state) "cards" (mapv #(card-wire state (core/card state %)) ids)}
+            ;; The whole arrangement, when any of it moved.
+            moved? (assoc "pages" pages)))))))
 
 (defn notification-line [method params]
   (strict/generate {"jsonrpc" "2.0" "method" method "params" params}))
@@ -308,6 +322,31 @@
                  :args (into {:card card}
                              (keep (fn [k] (when (contains? params (name k)) [k (get params (name k))])))
                              cards/op-fields)}})))
+
+(defn pages-op-command
+  "What a _relay/pages/op asks for, as the :place/op command relay
+  submits, or {:error why}. It is the operator's, with no labels. The
+  page is named by its id, as a client was sent it."
+  [params]
+  (let [{:strs [op page]} params
+        unknown (sort (remove #{"op" "page" "to"} (keys params)))]
+    (cond
+      (seq unknown)
+      {:error (str "_relay/pages/op has no parameter " (str/join ", " unknown) ". It takes op, page, to.")}
+      (not (#{"move" "remove"} op))
+      {:error "_relay/pages/op needs an op: move or remove."}
+      (not (string? page))
+      {:error "_relay/pages/op needs a page, by id."}
+      :else
+      {:command {:type :place/op :actor core/operator :labels [] :public false
+                 :args (cond-> {:op (if (= "remove" op) "unplace" "move") :place {"id" page}}
+                         (contains? params "to") (assoc :to (get params "to")))}})))
+
+(defn pages-op-answer
+  "The _relay/pages/op answer once the op is decided: the arrangement as
+  it is now, and whether the op changed it."
+  [state changed?]
+  {"pages" (pages-wire state) "changed" (boolean changed?)})
 
 (defn card-op-answer
   "The _relay/cards/op answer once the op is decided: the card as it is

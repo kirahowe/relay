@@ -416,6 +416,27 @@
                         (seq notes) (assoc "notes" (vec notes))))
         (board-changes h)))))
 
+(defn- pages-op [h rid msg]
+  (let [{:keys [command error]} (workspace/pages-op-command (params-of msg))]
+    (if error
+      (refuse h rid -32602 error)
+      (submit h command {:kind :pages-op :rid rid} :with-state true))))
+
+(defn- pages-op-result [h {:keys [rid]} {:keys [ok changed rejection message] :as result}]
+  (if-not ok
+    (refuse h rid -32000 (or message (str "relay refused it" (when rejection (str " (" (name rejection) ")")) ".")))
+    (let [state (or (:state result) (:state h))
+          {:keys [conn]} (record h rid)]
+      (as-> h h
+        (take-state h state)
+        ;; The client gets the arrangement in the answer, so it is not
+        ;; sent it again; everyone else is sent what they lack.
+        (if (get-in h [:conns conn :board])
+          (assoc-in h [:conns conn :board :pages] (workspace/pages-wire state))
+          h)
+        (answer h rid (workspace/pages-op-answer state changed))
+        (board-changes h)))))
+
 (declare with-links finish-turn)
 
 ;; --- the replay buffer
@@ -885,6 +906,7 @@
       "_relay/conversations/end" (end-request h rid msg)
       "_relay/cards" (cards-request h rid msg)
       "_relay/cards/op" (card-op h rid msg)
+      "_relay/pages/op" (pages-op h rid msg)
       "_relay/messages" (messages-request h rid msg)
       "_relay/ready" (ready-request h rid msg)
       "_relay/reply" (reply-request h rid msg)
@@ -1315,6 +1337,7 @@
                         (:summary result) (assoc "summary" (:summary result))))
         (refuse h rid -32000 (or message "relay could not undo it.")))
       :card-op (card-op-result h continuation result)
+      :pages-op (pages-op-result h continuation result)
       :link (link-result h continuation result)
       :ignore h)))
 

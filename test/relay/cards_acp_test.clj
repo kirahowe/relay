@@ -141,6 +141,48 @@
           (is (= 0 (client/wait! c 20000)))
           (finally (client/sever! c)))))))
 
+(deftest pages-over-relay-acp
+  (with-relay
+    (fn [dir sys]
+      (let [surface (fn [title place]
+                      (:seq (first (inbound/submit! sys {:type :card/add :actor "clerk" :labels []
+                                                         :args {:kind "surface" :title title :place place
+                                                                :components [{"id" "root" "component" "Text" "text" "x"}]
+                                                                :data {}}}))))
+            a (surface "Grants" {"page" "Grants"})
+            c (client/start! [support/relay-bin "acp" "clerk" "--data" (:data-dir sys)] {:dir dir})]
+        (try
+          (is (conversation-running? sys) "the agent is running")
+          (testing "_relay/cards gives the arrangement, the board first"
+            (let [pages (get-in (client/request! c "_relay/cards" {}) ["result" "pages"])]
+              (is (= ["board" "page-"] (map #(str/replace (get % "id") #"\d+" "") pages)) (pr-str pages))
+              (is (= [a] (get (second pages) "cards")))
+              (is (= "Grants" (get-in (second pages) ["title" "text"])))))
+          (testing "a page placed by another process is sent in _relay/cards/changed, whole"
+            (let [b (surface "Trips" {"page" "Trips"})
+                  n (client/await! c #(and (= "_relay/cards/changed" (get % "method"))
+                                           (= 3 (count (get-in % ["params" "pages"])))) 10000)]
+              (is (= [[b]] (map #(get % "cards") (drop 2 (get-in n ["params" "pages"])))) (pr-str n))))
+          (testing "_relay/pages/op moves a page as the operator, and answers with the arrangement"
+            (let [pages (get-in (client/request! c "_relay/cards" {}) ["result" "pages"])
+                  trips (get (nth pages 2) "id")
+                  r (client/request! c "_relay/pages/op" {"op" "move" "page" trips "to" 0})
+                  e (last (log/read-events (:data-dir sys)))]
+              (is (= trips (get-in r ["result" "pages" 1 "id"])) (pr-str r))
+              (is (true? (get-in r ["result" "changed"])))
+              (is (= ["place/moved" "operator" []] [(:type e) (:actor e) (:labels e)]))))
+          (testing "a refusal is relay's, and a typo is refused"
+            (is (= "There is no such page."
+                   (get-in (client/request! c "_relay/pages/op" {"op" "remove" "page" "page-9999"}) ["error" "message"])))
+            (is (= -32602 (get-in (client/request! c "_relay/pages/op" {"op" "move" "page" "page-9" "tto" 0}) ["error" "code"]))))
+          (testing "removing a page puts its surface back on the board"
+            (let [r (client/request! c "_relay/pages/op" {"op" "remove" "page" (str "page-" (inc a))})]
+              (is (= ["board" "page-"] (map #(str/replace (get % "id") #"\d+" "") (get-in r ["result" "pages"]))))
+              (is (= [a] (get-in r ["result" "pages" 0 "cards"])))))
+          (client/close-input! c)
+          (is (= 0 (client/wait! c 20000)))
+          (finally (client/sever! c)))))))
+
 (deftest an-unfinished-last-agent-line-is-screened-too
   ;; An agent that ends its output with a line and no newline: the last
   ;; line was once copied without being screened, so a forged card update

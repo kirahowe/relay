@@ -184,7 +184,7 @@
 
 ;; --- checking text
 
-(defn- line-text
+(defn line-text
   "One line of a card's text, trimmed: 1 to max-line characters, with no
   line break."
   [s what]
