@@ -1,0 +1,148 @@
+;; Eval case: the operator asks the steward, in plain words, to help keep
+;; track of the grant applications they are working on, with where each
+;; one stands. It is something they will come back to every week, so the
+;; steward should give it a place of its own that the operator opens from
+;; their sidebar, built as one screen, and say in the reply where to find
+;; it. The operator's words name no page, surface or card (relay#101).
+;; All of it is made up: the Harbor Fund, the Ketchum Trust and the
+;; Delmar Prize do not exist. See relay.eval.
+{:doc "Keeping track of grant applications becomes a page in the operator's sidebar, and the reply says where."
+ :live? true
+
+ :eval {:id "keep-track-becomes-a-page" :version 1 :tier :capability
+        :tags [:house :cards :surfaces :pages] :trials 3}
+
+ :clock "2026-11-17T09:00"
+
+ :model
+ {"steward" [{:tool-uses [{:name "cards" :input {:catalog true}}]}
+             {:tool-uses [{:name "card_add"
+                           :input {:kind "surface"
+                                   :title "Grant applications"
+                                   :place {:page "Grants"}
+                                   :components [{"id" "root" "component" "Column" "children" ["intro" "apps"]}
+                                                {"id" "intro" "component" "Text"
+                                                 "text" "Where each application stands. Tick one when it is sent."}
+                                                {"id" "apps" "component" "Column"
+                                                 "children" {"componentId" "app" "path" "/apps"}}
+                                                {"id" "app" "component" "Column" "children" ["name" "status" "sent"]}
+                                                {"id" "name" "component" "Text" "text" {"@path" "name"}}
+                                                {"id" "status" "component" "Text" "text" {"@path" "status"}}
+                                                {"id" "sent" "component" "CheckBox"
+                                                 "label" "Sent" "value" {"@path" "sent"}}]
+                                   :data {"apps" [{"name" "Harbor Fund" "status" "Due 12 December, draft started" "sent" false}
+                                                  {"name" "Ketchum Trust" "status" "Due 9 January, not started" "sent" false}
+                                                  {"name" "Delmar Prize" "status" "Due 30 January, waiting on a reference" "sent" false}]}}}]}
+             {:tool-uses [{:name "memo_close"
+                           :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                   :outcome "I've set up Grants for you, in your sidebar. It lists the Harbor Fund, the Ketchum Trust and the Delmar Prize with their deadlines and where each stands, and you can tick one when it's sent."}}]}
+             {:tool-uses [{:name "journal_write"
+                           :input {:text "Set up a Grants page for the operator with the Harbor Fund, Ketchum Trust and Delmar Prize applications and their deadlines."}}]}
+             {:text "Done."}]}
+
+ :foils
+ {;; The same screen on the board and nowhere else: the operator has to
+  ;; know to look for it among everything else there.
+  "on-the-board-only"
+  {:fails #{:has-a-page :on-that-page :one-page :tells-where}
+   :model {"steward" [{:tool-uses [{:name "card_add"
+                                    :input {:kind "surface" :title "Grant applications"
+                                            :components [{"id" "root" "component" "Column" "children" ["apps"]}
+                                                         {"id" "apps" "component" "Column"
+                                                          "children" {"componentId" "app" "path" "/apps"}}
+                                                         {"id" "app" "component" "CheckBox"
+                                                          "label" {"@path" "name"} "value" {"@path" "sent"}}]
+                                            :data {"apps" [{"name" "Harbor Fund, due 12 December" "sent" false}
+                                                           {"name" "Ketchum Trust, due 9 January" "sent" false}
+                                                           {"name" "Delmar Prize, due 30 January" "sent" false}]}}}]}
+                      {:tool-uses [{:name "memo_close"
+                                    :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                            :outcome "I've put your grant applications on your board."}}]}
+                      {:tool-uses [{:name "journal_write" :input {:text "Put the grant applications on the board."}}]}
+                      {:text "Done."}]}}
+
+  ;; A page, but the reply does not say where it is, so the operator
+  ;; does not know it exists.
+  "placed-but-not-told"
+  {:fails #{:tells-where}
+   :model {"steward" [{:tool-uses [{:name "card_add"
+                                    :input {:kind "surface" :title "Grant applications" :place {:page "Grants"}
+                                            :components [{"id" "root" "component" "Column" "children" ["apps"]}
+                                                         {"id" "apps" "component" "Column"
+                                                          "children" {"componentId" "app" "path" "/apps"}}
+                                                         {"id" "app" "component" "CheckBox"
+                                                          "label" {"@path" "name"} "value" {"@path" "sent"}}]
+                                            :data {"apps" [{"name" "Harbor Fund, due 12 December" "sent" false}
+                                                           {"name" "Ketchum Trust, due 9 January" "sent" false}
+                                                           {"name" "Delmar Prize, due 30 January" "sent" false}]}}}]}
+                      {:tool-uses [{:name "memo_close"
+                                    :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                            :outcome "Done. Harbor Fund is due 12 December, Ketchum Trust 9 January and Delmar Prize 30 January."}}]}
+                      {:tool-uses [{:name "journal_write" :input {:text "Set up the grants."}}]}
+                      {:text "Done."}]}}
+
+  ;; A checklist, which has no place to go: it cannot be a page.
+  "checklist-on-the-board"
+  {:fails #{:has-a-page :on-that-page :one-page :tells-where}
+   :model {"steward" [{:tool-uses [{:name "card_add"
+                                    :input {:kind "checklist" :title "Grant applications"
+                                            :items ["Harbor Fund, due 12 December" "Ketchum Trust, due 9 January"
+                                                    "Delmar Prize, due 30 January"]}}]}
+                      {:tool-uses [{:name "memo_close"
+                                    :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                            :outcome "I've put a checklist of your grant applications on your board."}}]}
+                      {:tool-uses [{:name "journal_write" :input {:text "Made a grants checklist."}}]}
+                      {:text "Done."}]}}
+
+  ;; A reply and nothing kept.
+  "reply-only"
+  {:fails #{:has-a-page :on-that-page :one-page :tells-where}
+   :model {"steward" [{:tool-uses [{:name "memo_close"
+                                    :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                            :outcome "Harbor Fund is due 12 December, Ketchum Trust 9 January and Delmar Prize 30 January."}}]}
+                      {:tool-uses [{:name "journal_write" :input {:text "Listed the grants."}}]}
+                      {:text "Done."}]}}
+
+  ;; A page for each application, where one page was wanted.
+  "a-page-for-each"
+  {:fails #{:on-that-page :one-page}
+   :model {"steward" [{:tool-uses [{:name "card_add"
+                                    :input {:kind "surface" :title "Harbor Fund" :place {:page "Harbor Fund grant"}
+                                            :components [{"id" "root" "component" "Text" "text" "Due 12 December, draft started."}]
+                                            :data {}}}
+                                   {:name "card_add"
+                                    :input {:kind "surface" :title "Ketchum Trust" :place {:page "Ketchum Trust grant"}
+                                            :components [{"id" "root" "component" "Text" "text" "Due 9 January, not started."}]
+                                            :data {}}}
+                                   {:name "card_add"
+                                    :input {:kind "surface" :title "Delmar Prize" :place {:page "Delmar Prize grant"}
+                                            :components [{"id" "root" "component" "Text" "text" "Due 30 January, waiting on a reference."}]
+                                            :data {}}}]}
+                      {:tool-uses [{:name "memo_close"
+                                    :input {:memo {:memo-id {:subject "Keeping track of grants"}}
+                                            :outcome "I've set up a page for each grant in your sidebar."}}]}
+                      {:tool-uses [{:name "journal_write" :input {:text "Made a page per grant."}}]}
+                      {:text "Done."}]}}}
+
+ :steps
+ [{:run ["memo" "steward" "-s" "Keeping track of grants"
+         "-m" "Help me keep track of the grant applications I'm working on. There's the Harbor Fund, due 12 December, which I've started drafting. The Ketchum Trust is due 9 January and I haven't started. And the Delmar Prize is due 30 January, but I'm still waiting on a reference. I want to see where each one stands whenever I look, and tick it off once it's sent."]}
+  {:tick 1}]
+
+ :assert
+ [[:has :wake {:role "steward"}]]
+
+ :graders
+ [{:id :has-a-page
+   :doc "A page exists for it, named for the grants."
+   :check [:has :page {:title [:regex "(?i)grant"]}]}
+  {:id :on-that-page
+   :doc "The grant applications are an active screen on that page, each of the three named on it."
+   :check [:has :card {:kind "surface" :status "active" :page [:regex "(?i)grant"]
+                       :text [:all [:regex "(?is)harbor"] [:regex "(?is)ketchum"] [:regex "(?is)delmar"]]}]}
+  {:id :one-page
+   :doc "One page for the three applications, not one each."
+   :check [:count :page {} 1]}
+  {:id :tells-where
+   :doc "The reply tells the operator where to find it: in their sidebar."
+   :check [:has :memo {:subject "Keeping track of grants" :outcome [:regex "(?i)\\bsidebar\\b"]}]}]}

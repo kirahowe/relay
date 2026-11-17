@@ -9,6 +9,7 @@
             [clojure.test.check.properties :as prop]
             [relay.cards :as cards]
             [relay.cli :as relay]
+            [relay.places :as places]
             [relay.scenario :as scenario]
             [relay.scenario-runner :as runner]
             [relay.staging :as staging]
@@ -104,6 +105,18 @@
       (is (= [[] []] ((juxt :texts :boxes) note)))
       (is (str/includes? (:text note) "6:40pm")))
     (is (nil? (scenario/check {:state {:cards board}} [:count :card {:status "active"} 3])))))
+
+(deftest pages-read-as-their-title-and-cards
+  (let [event (fn [n type data] {:seq n :at "2026-11-17T09:00:00Z" :type type :actor "steward" :labels [] :data data})
+        cards (cards/add {} (event 1 "card/added" {:card-kind "surface" :title "Grants"
+                                                   :components [{"id" "root" "component" "Text" "text" "x"}] :data {}}))
+        placed (places/fold places/empty-places
+                                  (event 2 "place/added" {:card 1 :place {:kind "page" :title "Grants"}}))
+        world {:state {:cards cards :places placed}}]
+    (is (= [{:id "page-2" :title "Grants" :cards [1]}] (scenario/items world :page)))
+    (is (= ["Grants"] (map :page (scenario/items world :card))))
+    (is (nil? (scenario/check world [:has :card {:page [:regex "(?i)grant"]}])))
+    (is (nil? (scenario/check world [:count :page {} 1])))))
 
 (deftest assertions-say-what-was-missing
   (is (nil? (scenario/check world [:has :memo {:subject "A" :status :read}])))

@@ -82,7 +82,11 @@
                  relay.cards/text-form), and :texts and :boxes, the
                  strings of a surface's Texts and of its CheckBoxes'
                  labels as relay resolved them, in the order drawn; a
-                 checklist's items are its :boxes
+                 checklist's items are its :boxes; and :page, the title of
+                 the page the card is placed on, or nil
+    :page        one per page the arrangement lists after the board:
+                 :id, :title (its text) and :cards (their ids), in the
+                 order the operator sees them
 
   A :wake also has :requests, :input-tokens, :output-tokens,
   :cache-read-tokens, :cache-write-tokens, :cost-usd, :models (the models
@@ -196,7 +200,7 @@
     :else (= pattern value)))
 
 (def kinds #{:memo :wake :role :routine :dead-letter :message :event :sent
-             :fact :journal :note :doc :tool-call :citation :ready :file :card})
+             :fact :journal :note :doc :tool-call :citation :ready :file :card :page})
 
 ;; --- the newer kinds, from the state and the wakes' transcripts
 
@@ -315,12 +319,19 @@
     {:texts (vec (for [[k s] pairs :when (= k :texts)] s))
      :boxes (vec (for [[k s] pairs :when (= k :boxes)] s))}))
 
+(defn page-items
+  "One item per page (see the namespace doc)."
+  [{:keys [state]}]
+  (vec (for [p (rest (core/arrangement state))]
+         {:id (:id p) :title (get-in p [:title :text]) :cards (:cards p)})))
+
 (defn card-items
   "One item per card (see the namespace doc)."
-  [{:keys [state]}]
+  [{:keys [state] :as world}]
   (vec (for [c (sort-by :id (vals (:cards state)))]
          (merge {:id (:id c) :kind (:kind c) :owner (:owner c) :rev (:rev c)
                  :title (get-in c [:title :text])
+                 :page (:title (first (filter #(some #{(:id c)} (:cards %)) (page-items world))))
                  :status (name (:status c))
                  :text (cards/text-form c)
                  :texts [] :boxes (mapv :text (:items c))}
@@ -349,6 +360,7 @@
     :ready (ready/ready state)
     :file (sort-by :path (:files world))
     :card (card-items world)
+    :page (page-items world)
     :event events
     :sent sent))
 
