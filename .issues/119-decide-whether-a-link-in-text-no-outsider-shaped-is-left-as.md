@@ -53,3 +53,10 @@ and the second rule would be a small step.
 ## Plan
 
 ## Log
+
+## Kira's decision (2026-11-17)
+
+Decide after relay#152. Today's rule stands while #152 lands with its
+first option (one safe-text function at the wire). Once the list of
+addresses with their origins exists, she will choose whether all shown
+text goes inert.

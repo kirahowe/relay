@@ -196,3 +196,10 @@ stay as they are.
   `sms:` with no dot are not touched by it, as I read the rule. So the
   question of breaking those schemes still waits on her, and the Proton
   Mail run is still not done. The issue stays open.
+
+## Kira's decision (2026-11-17)
+
+Break tel:, sms: and mailto: in outside text, the same as web
+addresses. This fits her 2026-11-15 rule against predicting link
+finders, and relay#152. Build it as part of #152's single function where
+that has landed.

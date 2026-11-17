@@ -22,3 +22,10 @@ A decision here can change when a call is held, so it needs Kira.
   README.md and docs/client-protocol.md describe it.
 
 ## Log
+
+## Kira's decision (2026-11-17)
+
+Hold until confirmed. Until relay#84 shows what Agmente displays, an allow
+from an ACP client that does not declare relay/review becomes a hold that
+Kira confirms in relay-tui or in a client that declares relay/review.
+Reversing it later is one hub rule and its tests.

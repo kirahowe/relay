@@ -1,6 +1,6 @@
 {:id 121
  :title "Decide how far outside text is broken: file names that are also hosts, and schemes that are not web addresses"
- :status :inbox
+ :status :ready
  :type :feature
  :priority :p2
  :created "2026-11-15"

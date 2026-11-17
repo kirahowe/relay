@@ -33,3 +33,9 @@ May a surface read relay's own data directly? If so, which data first?
 ## Plan
 
 ## Log
+
+## Kira's decision (2026-11-17)
+
+Decide after the first slice (docs/plans/app.md P1 and P2). She will try
+the Grants page first. If the answer is yes, start with facts under a
+topic.

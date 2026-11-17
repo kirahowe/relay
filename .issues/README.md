@@ -7,9 +7,7 @@
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
-| [91](91-decide-what-consent-means-for-acp-clients-that-do-not.md) | Decide what consent means for ACP clients that do not declare relay/review | feature | P2 |
 | [119](119-decide-whether-a-link-in-text-no-outsider-shaped-is-left-as.md) | Decide whether a link in text no outsider shaped is left as written | feature | P2 |
-| [121](121-decide-how-far-outside-text-is-broken-file-names-that-are.md) | Decide how far outside text is broken: file names that are also hosts, and schemes that are not web addresses | feature | P2 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
 
 ### Ready
@@ -24,9 +22,11 @@
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
 | [84](84-try-relay-from-the-phone-with-agmente.md) | Try relay from the phone with Agmente | chore | P2 |
+| [91](91-decide-what-consent-means-for-acp-clients-that-do-not.md) | Decide what consent means for ACP clients that do not declare relay/review | feature | P2 |
 | [103](103-keep-the-seed-when-core-test-s-any-sequence-property-fails.md) | Keep the seed when core-test's any-sequence property fails in bb verify | bug | P2 |
 | [107](107-let-kira-fill-in-a-form-a-role-built.md) | Let Kira fill in a form a role built | feature | P2 |
 | [112](112-let-kira-put-a-surface-back-as-it-was.md) | Let Kira put a surface back as it was | feature | P2 |
+| [121](121-decide-how-far-outside-text-is-broken-file-names-that-are.md) | Decide how far outside text is broken: file names that are also hosts, and schemes that are not web addresses | feature | P2 |
 | [151](151-make-a-relay-tui-key-act-on-the-target-the-operator-saw-not.md) | Make a relay-tui key act on the target the operator saw, not a cursor position | chore | P2 |
 | [154](154-settle-the-waking-memo-with-one-call-relay-checks-not-a.md) | Settle the waking memo with one call relay checks, not a sequence the model remembers | chore | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
