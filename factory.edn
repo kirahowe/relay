@@ -5,6 +5,6 @@
  :conventions "AGENTS.md"
  :trunk "main"
  :commit "commitp"
- :gate ["bb" "test"]
+ :gate ["lockf" "-k" "/tmp/relay-verify.lock" "bb" "test"]
  :full-gate ["bb" "verify"]
  :dogfood nil}
