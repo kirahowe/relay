@@ -1,0 +1,11 @@
+{:id 203
+ :title "Unit-test the Fresh new-page map in core"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "203-unit-test-the-fresh-new-page-map-in-core.md"}

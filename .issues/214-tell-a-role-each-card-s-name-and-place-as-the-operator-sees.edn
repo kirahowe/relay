@@ -1,0 +1,11 @@
+{:id 214
+ :title "Tell a role each card's name and place as the operator sees them"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#167" "relay#179" "relay#180" "relay#186" "relay#198" "relay#199" "relay#205" "relay#210"}
+ :details "214-tell-a-role-each-card-s-name-and-place-as-the-operator-sees.md"}

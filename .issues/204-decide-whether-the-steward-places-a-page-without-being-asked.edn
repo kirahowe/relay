@@ -1,0 +1,11 @@
+{:id 204
+ :title "Decide whether the steward places a page without being asked"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "204-decide-whether-the-steward-places-a-page-without-being-asked.md"}

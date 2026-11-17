@@ -1,0 +1,11 @@
+{:id 205
+ :title "Decide whether replies may name the card kind"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#214"}
+ :details "205-decide-whether-replies-may-name-the-card-kind.md"}

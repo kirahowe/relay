@@ -1,11 +1,11 @@
 {:id 182
  :title "Make the path to Pages discoverable from the Roles focus"
- :status :ready
+ :status :blocked
  :type :feature
  :priority :p2
  :created "2026-11-17"
  :updated "2026-11-17"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{215}
+ :related #{"relay#215"}
  :details "182-make-the-path-to-pages-discoverable-from-the-roles-focus.md"}

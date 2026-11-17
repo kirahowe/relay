@@ -1,0 +1,11 @@
+{:id 200
+ :title "Truncate a page name only when the page is new"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "200-truncate-a-page-name-only-when-the-page-is-new.md"}

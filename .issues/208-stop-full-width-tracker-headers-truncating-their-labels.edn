@@ -1,0 +1,11 @@
+{:id 208
+ :title "Stop full-width tracker headers truncating their labels"
+ :status :ready
+ :type :feature
+ :priority :p1
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "208-stop-full-width-tracker-headers-truncating-their-labels.md"}

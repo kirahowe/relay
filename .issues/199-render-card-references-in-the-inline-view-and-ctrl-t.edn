@@ -1,0 +1,11 @@
+{:id 199
+ :title "Render card references in the inline view and Ctrl+T transcript"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#180" "relay#214"}
+ :details "199-render-card-references-in-the-inline-view-and-ctrl-t.md"}

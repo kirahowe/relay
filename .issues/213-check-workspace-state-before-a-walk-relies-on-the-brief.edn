@@ -1,0 +1,11 @@
+{:id 213
+ :title "Check workspace state before a walk relies on the brief"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "213-check-workspace-state-before-a-walk-relies-on-the-brief.md"}

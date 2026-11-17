@@ -1,0 +1,11 @@
+{:id 212
+ :title "Name the required shape of relay.edn :client before startup"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "212-name-the-required-shape-of-relay-edn-client-before-startup.md"}

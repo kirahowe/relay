@@ -1,0 +1,11 @@
+{:id 210
+ :title "Make the steward name things as the operator sees them"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{214}
+ :related #{"relay#179" "relay#186" "relay#214"}
+ :details "210-make-the-steward-name-things-as-the-operator-sees-them.md"}

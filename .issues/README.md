@@ -3,6 +3,12 @@
 
 ## Open
 
+### Inbox
+
+| ID | Title | Type | Priority |
+| --- | --- | --- | --- |
+| [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
+
 ### Ready
 
 | ID | Title | Type | Priority |
@@ -18,6 +24,10 @@
 | [186](186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md) | Let any card kind go on a page, or steer keep-track to the one kind that can | chore | P1 |
 | [187](187-make-relay-tui-read-what-a-page-shows-from-the-arrangement.md) | Make relay-tui read what a page shows from the arrangement, not from every card | chore | P1 |
 | [191](191-fix-the-bb-verify-catalog-step-which-fails-on-relay-tui-s.md) | Fix the bb verify catalog step, which fails on relay-tui's copy | bug | P1 |
+| [201](201-add-lookalike-titles-and-a-tracker-and-note-to-the-i2.md) | Add lookalike titles and a tracker and note to the I2 properties | feature | P1 |
+| [208](208-stop-full-width-tracker-headers-truncating-their-labels.md) | Stop full-width tracker headers truncating their labels | feature | P1 |
+| [214](214-tell-a-role-each-card-s-name-and-place-as-the-operator-sees.md) | Tell a role each card's name and place as the operator sees them | chore | P1 |
+| [215](215-give-relay-tui-one-open-view-and-one-cursor-per-sidebar.md) | Give relay-tui one open view and one cursor per sidebar panel | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -33,9 +43,11 @@
 | [167](167-show-a-card-s-page-in-the-cards-read-tool-and-card-header.md) | Show a card's page in the cards read tool and card header | feature | P2 |
 | [180](180-render-the-card-reference-in-a-reply-as-a-link-not-raw.md) | Render the card reference in a reply as a link, not raw markup | feature | P2 |
 | [181](181-make-a-tracker-card-s-rows-agree-with-what-the-steward.md) | Make a tracker card's rows agree with what the steward describes | feature | P2 |
-| [182](182-make-the-path-to-pages-discoverable-from-the-roles-focus.md) | Make the path to Pages discoverable from the Roles focus | feature | P2 |
 | [197](197-recover-cites-the-facts-on-concert-email-drafted-never-sent.md) | Find why cites-the-facts slipped on concert-email-drafted-never-sent | bug | P2 |
 | [198](198-build-a-wake-s-prompt-sections-once-and-read-its-labels-off.md) | Build a wake's prompt sections once, and read its labels off them | chore | P2 |
+| [199](199-render-card-references-in-the-inline-view-and-ctrl-t.md) | Render card references in the inline view and Ctrl+T transcript | feature | P2 |
+| [207](207-make-the-pages-count-match-the-pages-listed.md) | Make the Pages count match the pages listed | feature | P2 |
+| [209](209-stop-the-steward-adding-a-row-a-page-already-holds.md) | Stop the steward adding a row a page already holds | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -69,6 +81,10 @@
 | [189](189-move-recall-out-of-core-clj-into-its-own-namespace.md) | Move recall out of core.clj into its own namespace | chore | P3 |
 | [193](193-give-compare-a-baseline-that-can-merge-several-runs.md) | Give --compare a baseline that can merge several runs | chore | P3 |
 | [194](194-run-opus-on-the-full-eval-suite-and-the-recall-cases.md) | Run Opus on the full eval suite and the recall cases | chore | P3 |
+| [200](200-truncate-a-page-name-only-when-the-page-is-new.md) | Truncate a page name only when the page is new | feature | P3 |
+| [202](202-show-a-page-whose-card-relay-has-not-sent-yet.md) | Show a page whose card relay has not sent yet | feature | P3 |
+| [203](203-unit-test-the-fresh-new-page-map-in-core.md) | Unit-test the Fresh new-page map in core | feature | P3 |
+| [212](212-name-the-required-shape-of-relay-edn-client-before-startup.md) | Name the required shape of relay.edn :client before startup | feature | P3 |
 
 ### Blocked
 
@@ -89,8 +105,11 @@
 | [177](177-give-a-keep-track-request-a-page-the-newcomer-can-open.md) | Give a keep-track request a page the newcomer can open | feature | P2 |
 | [178](178-make-the-steward-s-page-placement-agree-with-what-the-tool.md) | Make the steward's page placement agree with what the tool accepts | feature | P2 |
 | [179](179-tell-the-newcomer-which-page-a-kept-track-thing-is-on.md) | Tell the newcomer which page a kept-track thing is on | feature | P2 |
+| [182](182-make-the-path-to-pages-discoverable-from-the-roles-focus.md) | Make the path to Pages discoverable from the Roles focus | feature | P2 |
 | [188](188-rank-each-wake-s-recall-query-once-and-share-the-hits.md) | Rank each wake's recall query once and share the hits | chore | P2 |
 | [192](192-cache-or-index-recall-ranking-before-the-store-grows.md) | Cache or index recall ranking before the store grows | chore | P2 |
+| [206](206-stop-the-page-title-bar-keeping-the-last-role-s-name.md) | Stop the page title bar keeping the last role's name | feature | P2 |
+| [210](210-make-the-steward-name-things-as-the-operator-sees-them.md) | Make the steward name things as the operator sees them | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -217,6 +236,9 @@
 | [190](190-decide-whether-operator-side-recall-should-search-a-role.md) | Decide whether operator-side recall should search a role | chore | P2 |
 | [195](195-decide-which-roles-memos-and-journals-recall-may-reach.md) | Decide which roles' memos and journals recall may reach | feature | P2 |
 | [196](196-decide-whether-a-public-role-may-see-its-memo-outcomes.md) | Decide whether a public role may see its memo outcomes | feature | P2 |
+| [204](204-decide-whether-the-steward-places-a-page-without-being-asked.md) | Decide whether the steward places a page without being asked | feature | P2 |
+| [211](211-let-a-p1-build-s-data-be-read-after-going-back-to-main.md) | Let a P1 build's data be read after going back to main | feature | P2 |
+| [213](213-check-workspace-state-before-a-walk-relies-on-the-brief.md) | Check workspace state before a walk relies on the brief | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

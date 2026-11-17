@@ -1,0 +1,11 @@
+{:id 207
+ :title "Make the Pages count match the pages listed"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#215"}
+ :details "207-make-the-pages-count-match-the-pages-listed.md"}

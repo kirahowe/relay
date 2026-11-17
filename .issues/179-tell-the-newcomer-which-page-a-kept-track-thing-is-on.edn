@@ -6,6 +6,6 @@
  :created "2026-11-17"
  :updated "2026-11-17"
  :tags #{}
- :blocked-by #{186}
- :related #{"relay#186"}
+ :blocked-by #{186 214}
+ :related #{"relay#186" "relay#214"}
  :details "179-tell-the-newcomer-which-page-a-kept-track-thing-is-on.md"}
