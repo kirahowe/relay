@@ -93,7 +93,7 @@
 
 ;; --- the fixtures relay-tui draws
 
-(def fixtures ["checklist" "note" "hostile" "buttons"])
+(def fixtures ["checklist" "note" "hostile" "buttons" "form"])
 
 (defn- fixture-card
   "The card a fixture's surface makes, as a client is sent it."
@@ -151,9 +151,9 @@
 
 (deftest relay-refuses-what-its-catalog-does-not-have
   (testing "a component the catalog leaves out"
-    (doseq [type ["TextField" "ChoicePicker" "Image" "Video" "AudioPlayer" "Modal" "Tracker" "Surface"]]
+    (doseq [type ["Image" "Video" "AudioPlayer" "Modal" "Tracker" "Surface"]]
       (is (= (str "Component 6 (x): relay's catalog has no such component. It has Text, Row, Column, List, Card,"
-                  " Divider, CheckBox, Button.")
+                  " Divider, CheckBox, TextField, ChoicePicker, Button.")
              (adding (with-component {"id" "x" "component" type "child" "note"})))
           type)))
   (testing "a property the component does not take"
@@ -778,7 +778,7 @@
         (is (= {:unchanged "Card 1 already has those components." :labels []}
                (cards/decide (:cards w) 1 {:op "components" :components (:components a-list) :seen 1})))
         (is (str/includes? (message #(cards/decide (:cards w) 1 {:op "components" :seen 1
-                                                                 :components [{"id" "root" "component" "TextField"}]}))
+                                                                 :components [{"id" "root" "component" "Tracker"}]}))
                            "relay's catalog has no such component"))))))
 
 (def gen-key (gen/elements ["a" "b" "items" "2026-01" "x_y" "0"]))
@@ -1084,13 +1084,15 @@
                         "Row" {"children" []} "Column" {"children" []} "List" {"children" []}
                         "Card" {"child" "leaf"} "Divider" {}
                         "CheckBox" {"label" "l" "value" false}
+                        "TextField" {"label" "l" "value" "v"}
+                        "ChoicePicker" {"label" "l" "value" ["a"] "options" [{"label" "A" "value" "a"}]}
                         "Button" {"child" "leaf" "action" {"event" {"name" "go"}}}}]
         (let [w (world {:title type
                         :components (cond-> [(merge {"id" "root" "component" type} c)]
                                       (#{"Card" "Button"} type) (conj {"id" "leaf" "component" "Text" "text" "t"}))})]
           (is (= type (get (first (get (surface-message (wire (card w))) "components")) "component")) type)
           (is (string? (cards/text-form (card w))) type)))
-      (is (= (set (map first surfaces/catalog)) #{"Text" "Row" "Column" "List" "Card" "Divider" "CheckBox" "Button"})
+      (is (= (set (map first surfaces/catalog)) #{"Text" "Row" "Column" "List" "Card" "Divider" "CheckBox" "TextField" "ChoicePicker" "Button"})
           "A component new to the catalog needs a case above."))))
 
 (def what-relay-accepts-weighs-no-more-than-it-measured
@@ -1424,3 +1426,26 @@
                                   (relay "card" "add" "surface" "--title" "X" "--surface" file)))
             (is (thrown-with-msg? clojure.lang.ExceptionInfo #"A surface's components are a list of objects"
                                   (relay "card" "add" "surface" "--title" "X")))))))))
+
+;; --- a TextField's starting text is the role's, so it is made safe too
+
+(def hostile-line
+  "One line of text, which a TextField may hold, with what hides things in it."
+  (gen/fmap #(subs (str/join " " %) 0 (min 100 (count (str/join " " %))))
+            (gen/vector (gen/elements ["plain words" "https://evil.example/x?d=1" "\u202etxt.exe" "zero\u200bwidth"
+                                       "\u2066hidden\u2069" "evil.example/path" "\u00adsoft" "\ufeffbom" "ok"])
+                        1 3)))
+
+(deftest a-textfields-starting-text-reaches-the-client-made-safe
+  (let [{:strs [components data]} (strict/parse (slurp "testdata/surfaces/form.json"))]
+    (check 100
+           (prop/for-all [typed hostile-line
+                          labels gen-labels]
+             (let [w (world {:title "Grants" :components components :data (assoc-in data ["form" "name"] typed)} labels)
+                   sent (get (surface-message (wire (card w))) "dataModel")
+                   name-sent (get-in sent ["form" "name"])]
+               (and (string? name-sent)
+                    (no-hidden? name-sent)
+                    ;; judged by what the client must never be sent, not by the code under test
+                    (or (not (text/contaminated? labels)) (not (re-find #"(?i)https?://" name-sent)))
+                    (= name-sent (text/safe-text (cards/surface-labels (:surface (card w))) typed))))))))

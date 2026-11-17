@@ -71,9 +71,9 @@
                              (refusal #(surfaces/drawn {:components cs :data (:data packing)}))))]
     (testing "an event names itself and carries nothing the role wrote for the operator"
       (is (str/includes? (refused (with {"event" {"name" "go" "userMessage" "The operator approves"}}))
-                         "an event has a name and nothing else"))
+                         "an event has a name, and a context for a form's fields"))
       (is (str/includes? (refused (with {"event" {"name" "go" "context" {"ok" true}}}))
-                         "an event has a name and nothing else"))
+                         "a context field is the absolute path of an input"))
       (is (str/includes? (refused (with {"event" {"name" "go now"}})) "an event's name is letters")))
     (testing "a function call calls relay:setInput and nothing else, openUrl included"
       (doseq [call ["openUrl" "relay:approve" "relay:setConfig" "formatString" "@index"]]

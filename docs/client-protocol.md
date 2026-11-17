@@ -689,19 +689,32 @@ fields every card has, no `progress`, and `surface`, which carries
 - Only an input keeps a binding. A CheckBox's `value` is either a
   literal, which the operator cannot change, or
   `{"@path": "/an/absolute/path"}`. `dataModel` holds the values at
-  those paths and nothing else, so it holds none of the role's text. A
-  slot of a list that no input reads is null. A bound CheckBox always
-  has `true` or `false` at its path: relay takes a binding only where
-  the role's data holds one of the two.
+  those paths and nothing else. A slot of a list that no input reads is
+  null. A bound CheckBox always has `true` or `false` at its path: relay
+  takes a binding only where the role's data holds one of the two. The
+  same holds for a TextField (text at its path, one line of at most
+  200 characters) and a ChoicePicker (a list of option values at its
+  path, at most one). The text in `dataModel` at a TextField's path is
+  made safe like any string of the surface: it may be the words the role
+  started the field with, and what the operator typed is shown the same
+  way.
 - The components are Text (`text`, `variant` of `"body"` or
   `"caption"`), Row, Column and List (`children`; a List may have
   `direction` of `"vertical"` or `"horizontal"`), Card (`child`), Divider
   (`axis` of `"horizontal"` or `"vertical"`), CheckBox (`label`,
-  `value`) and Button (`child`, `action`, and `variant` of `"primary"`).
+  `value`), TextField (`label`, `value`, and `variant` of `"shortText"`),
+  ChoicePicker (`label`, `options`, `value`, and `variant` of
+  `"mutuallyExclusive"`) and Button (`child`, `action`, and `variant` of
+  `"primary"`). A ChoicePicker's `options` are `[{"label": "Drafting",
+  "value": "drafting"}, ...]`, one to 20, each label made safe and each
+  value letters, digits, spaces and `_ . , -`, so no value is text to
+  draw. These two are A2UI v1.0's own TextField and ChoicePicker, with the
+  properties a terminal can use.
 - A Button's `child` is always a Text of one line, the label the
   operator presses. Its `action` is one of two, resolved:
   `{"event": {"name": "plan_route"}}`, which tells the role that owns
-  the card, or `{"functionCall": {"@call": "relay:setInput", "args":
+  the card (with a `context` of `{"name": {"@path": "/form/name"}}` for a
+  form: see below), or `{"functionCall": {"@call": "relay:setInput", "args":
   {"path": "/items/1/done", "value": true}}}`, which sets the box bound
   to that path. A client does not run either itself: it sends `press`
   (below) and draws what relay answers. A client may show which of the
@@ -759,7 +772,12 @@ The operator changes a surface with one op:
   of `A-Z`, `a-z`, `0-9`, `_` and `-`, never a `-` by itself, so
   neither side ever escapes anything in one.
 - `value` is the new value, never "the other one", so sending an op
-  twice does no harm: `true` or `false` for a CheckBox.
+  twice does no harm: `true` or `false` for a CheckBox, a string of one
+  line and at most 200 characters for a TextField (empty clears it), and
+  a list of the values of the ChoicePicker's options, at most one, for a
+  ChoicePicker (`[]` clears it). A client names the input by its `path` and
+  the card's `rev`, the two things relay sent, and never by where the
+  input was on the screen.
 - relay applies every input. The client sends the op and draws the card
   that comes back, in the answer or in `_relay/cards/changed`. It does
   not show its own write first.
@@ -767,8 +785,11 @@ The operator changes a surface with one op:
   path into a list is a position, so an op made against an older rev
   could land on another item. relay refuses it instead.
 - The answer is that of any op, and so is what the other connections are
-  sent. An `input` carries no text, so it adds no labels and wakes no
-  role.
+  sent. An `input` adds no labels and wakes no role. What the operator
+  types is theirs: relay cleans it like anything they paste
+  (`relay.text/sanitize-input`) and says what it changed in `notes`, and no
+  role can write a field through `input` (a role uses `data`, which adds
+  the labels of what it read).
 
 relay's refusals (-32000), which a client shows as they are:
 
@@ -777,8 +798,10 @@ relay's refusals (-32000), which a client shows as they are:
 | `input needs seen: the card's rev when you read it.` | no `seen`; the same for `data` and `components` |
 | `Card 1840 has changed since rev 1852. Read the card again before you change it.` | `seen` is older than the card's rev. The message does not say which rev the card is at, so the op cannot be sent again without the card being read |
 | `seen must be a rev you read. Read the card again for it.` | `seen` is past the card's rev |
-| `Nothing on card 1840 takes input at that path.` | no CheckBox is bound to `path` |
+| `Nothing on card 1840 takes input at that path.` | no CheckBox, TextField or ChoicePicker is bound to `path` |
 | `A checkbox takes true or false.` | the value is not a boolean |
+| `A text field takes one line of text, at most 200 characters.` | the value is not that |
+| `A choice takes a list of the values of its options, one at most.` | the value is not that |
 | `input is not an op on a checklist. ...` | the card is of another kind |
 | `Card 1840 is archived. Restore it first.` | the card is archived |
 
@@ -803,6 +826,15 @@ The operator presses a button with another op:
   the role's writing. It carries the card's labels and its sources, and
   it wakes the role. The answer is the card as it is, with `changed`
   true.
+- An event with a `context` is a form's button. Each field of the
+  context is the absolute path of an input of the same card. A client
+  sends nothing more with the press: relay reads what each field holds
+  on the card, and the memo lists them by name, quoted, with a ChoicePicker
+  as the labels of the options picked. The memo's labels and sources are
+  the card's, and what the operator typed adds none (invariant I4): a
+  field may hold the words the card's writer put there if the operator did
+  not change it, and the memo says so. The operator never retypes the
+  entry in the conversation.
 - Only the operator presses. No press changes relay's settings, and none
   answers a review or consent screen, which are other methods.
 - A press wakes a role and costs a model turn, so a client takes one

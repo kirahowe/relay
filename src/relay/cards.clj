@@ -430,8 +430,11 @@
                        (if (= data (:data surface))
                          (unchanged (str "Card " id "'s data already holds that.") held)
                          (decided {:path path :value (when (some? value) (surfaces/plain value))}))))
-            "input" (let [kind (when (string? path) (get (:inputs (surfaces/shown surface)) path))
-                          now (when kind (surfaces/at (:data surface) (:parts (surfaces/path path))))]
+            "input" (let [shown (surfaces/shown surface)
+                          kind (when (string? path) (get (:inputs shown) path))
+                          now (when kind (surfaces/at (:data surface) (:parts (surfaces/path path))))
+                          same! (fn [same? what]
+                                  (if same? (unchanged (str "That " what " already holds that.")) nil))]
                       (case kind
                         :checkbox (do (when-not (boolean? value) (refuse! "A checkbox takes true or false."))
                                       (if (= value (true? now))
@@ -439,6 +442,20 @@
                                         ;; No limit is checked: they were, on the
                                         ;; surface with this box unticked.
                                         (decided {:path path :value value})))
+                        ;; The operator's words: one line, as long as the
+                        ;; surface was checked for (relay.surfaces/unticked).
+                        :text (do (when-not (and (string? value) (<= (characters value) surfaces/max-input)
+                                                 (not (re-find #"\p{Cc}" value)))
+                                    (refuse! (str "A text field takes one line of text, at most " surfaces/max-input " characters.")))
+                                  (or (same! (= value now) "field")
+                                      (decided {:path path :value value})))
+                        :choice (let [{:keys [values multiple?]} (get (:choices shown) path)]
+                                  (when-not (and (vector? value) (every? string? value) (apply distinct? (conj value ""))
+                                                 (every? (set values) value) (or multiple? (<= (count value) 1)))
+                                    (refuse! (str "A choice takes a list of the values of its options"
+                                                  (when-not multiple? ", one at most") ".")))
+                                  (or (same! (= value now) "choice")
+                                      (decided {:path path :value value})))
                         (refuse! :not-found (str "Nothing on card " id " takes input at that path."))))
             ;; A press finds the button in the surface as drawn at the
             ;; rev the operator saw, so what is pressed is what was shown.
@@ -449,8 +466,13 @@
                           {:keys [event call path value]} (:action b)]
                       (cond
                         (nil? b) (refuse! :not-found (str "Nothing on card " id " is a button with that id."))
-                        event {:press {:component component :label (get-in b [:child :text]) :event event
-                                       :item (:item b) :rev seen :wired-by (:wired-by surface)}}
+                        event {:press (cond-> {:component component :label (get-in b [:child :text]) :event event
+                                               :item (:item b) :rev seen :wired-by (:wired-by surface)}
+                                        (seq (:context (:action b)))
+                                        (assoc :fields (surfaces/fields (surfaces/shown surface) (:data surface) (:context (:action b)))))}
+                        (and (= surfaces/set-input call)
+                             (not= :checkbox (get (:inputs (surfaces/shown surface)) (surfaces/path-text (:parts (surfaces/path path))))))
+                        (refuse! :conflict (str "The Button " component " sets " path ", where no CheckBox is bound."))
                         (= surfaces/set-input call)
                         (if (= value (true? (surfaces/at (:data surface) (:parts (surfaces/path path)))))
                           (unchanged (str "That box is already " (if value "ticked" "unticked") "."))

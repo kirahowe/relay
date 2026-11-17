@@ -1,0 +1,23 @@
+{
+ "title": "Grant applications",
+ "labels": [],
+ "live": [],
+ "components": [
+  {"id": "root", "component": "Column", "children": ["intro", "name", "status", "due", "add", "list"]},
+  {"id": "intro", "component": "Text", "variant": "caption", "text": "Add an application, then press Add."},
+  {"id": "name", "component": "TextField", "label": "Name", "value": {"@path": "/form/name"}},
+  {"id": "status", "component": "ChoicePicker", "label": "Status", "variant": "mutuallyExclusive",
+   "options": [{"label": "Not started", "value": "not started"}, {"label": "Drafting", "value": "drafting"}, {"label": "Sent", "value": "sent"}],
+   "value": {"@path": "/form/status"}},
+  {"id": "due", "component": "TextField", "label": "Due date", "value": {"@path": "/form/due"}},
+  {"id": "add", "component": "Button", "child": "addText", "variant": "primary",
+   "action": {"event": {"name": "add_application", "context": {"name": {"@path": "/form/name"}, "status": {"@path": "/form/status"}, "due": {"@path": "/form/due"}}}}},
+  {"id": "addText", "component": "Text", "text": "Add"},
+  {"id": "list", "component": "Column", "children": {"componentId": "row", "path": "/applications"}},
+  {"id": "row", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${name}: ${status}, due ${due}"}}}
+ ],
+ "data": {
+  "form": {"name": "", "status": [], "due": ""},
+  "applications": [{"name": "Harbor Fund", "status": "drafting", "due": "12 December"}]
+ }
+}

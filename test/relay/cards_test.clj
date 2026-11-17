@@ -510,7 +510,7 @@
                  listed)))
         (testing "the prompt's lines"
           (is (= (str "\n# The operator's board\n\n"
-                      "The active cards, which you read with `cards` and change with `card_op`:\n\n"
+                      "The active cards that are on no page, which you read with `cards` and change with `card_op`:\n\n"
                       "card " clean ": Catch up monthly financials (tracker, 1 of 4 done)\n"
                       "card " dirty ": From a web page (tracker, 0 of 2 done)\n")
                  (prompt/board listed)))
@@ -519,6 +519,38 @@
           (let [p (prompt/wake {:role {:id "hub" :title "Hub"} :memos [] :now t0 :zone (java.time.ZoneId/of "UTC")
                                 :fact-topics {:topics []} :cards listed})]
             (is (< (str/index-of p "# Fact topics") (str/index-of p "# The operator's board")))))))))
+
+(deftest the-prompt-names-a-placed-card-by-its-page-and-the-board-lists-only-the-rest
+  ;; relay#214: a role copies the words it is handed, so it is handed the
+  ;; operator's: the page's title in the sidebar, not a card of the board.
+  (with-relay
+    (fn [sys]
+      (let [add! (fn [title labels args]
+                   (:seq (first (inbound/submit! sys {:type :card/add :actor "hub" :labels labels
+                                                      :args (merge {:kind "tracker" :title title :rows ["BMO"]
+                                                                    :columns ["Jun"]} args)}))))
+            loose (add! "Loose list" [] {})
+            placed (add! "Grant applications" [] {})
+            _ (inbound/submit! sys {:type :place/op :actor "hub" :labels ["contaminated"]
+                                    :args {:op "place" :card placed :place {"page" "Grants"}}})
+            state (inbound/current-state sys)
+            listed (core/prompt-cards state (:config sys) "hub")
+            by-id (into {} (map (juxt :id identity)) (:cards listed))]
+        (is (= "Grants" (:page (get by-id placed))))
+        (is (nil? (:page (get by-id loose))))
+        (testing "the page's title is a name a role reads, so its labels come with the card's"
+          (is (every? (set (:labels (get by-id placed))) ["contaminated" "private"]))
+          (is (not-any? #{"contaminated"} (core/card-labels (core/card state placed)))
+              "the card's own text has none: the label comes from the page's title alone"))
+        (testing "the prompt names the page and keeps the board for the unplaced"
+          (let [text (prompt/board listed)]
+            (is (str/includes? text "# The operator's sidebar"))
+            (is (str/includes? text (str "Grants: card " placed " Grant applications")))
+            (is (str/includes? text (str "card " loose ": Loose list (tracker")))
+            (is (not (str/includes? text (str "card " placed ": Grant applications (tracker"))))))
+        (testing "with every card on a page there is no board heading"
+          (is (not (str/includes? (prompt/board {:cards [{:id 3 :title "T" :kind "tracker" :page "Grants"}]})
+                                  "# The operator's board"))))))))
 
 (deftest relay-card-add-without-a-kind-shows-its-usage
   ;; It once printed "A card's kind is checklist, tracker or note, not nil."

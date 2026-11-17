@@ -147,20 +147,31 @@
          "\n")))
 
 (defn board
-  "What a prompt says of the operator's board: one line per active card
-  that `cards` (relay.core/prompt-cards) lists. Nil when `cards` is nil,
-  as for a public role, which has no board."
+  "What a prompt says of what the operator has on screen: the pages in
+  their sidebar, each by the name the operator reads there, and the
+  active cards that are on no page, which `cards` (relay.core/prompt-cards)
+  lists. A thing is named the way this list names it (relay#214). Nil when
+  `cards` is nil, as for a public role, which has no board."
   [{:keys [cards] :as board}]
   (when board
-    (str "\n# The operator's board\n\n"
-         (if (seq cards)
-           (str "The active cards, which you read with `cards` and change with `card_op`:\n\n"
-                (str/join "\n" (for [{:keys [id title kind progress]} cards]
-                                 (str "card " id ": " title " (" kind
-                                      (when progress (str ", " (:done progress) " of " (:total progress) " done"))
-                                      ")"))))
-           "The board has no cards.")
-         "\n")))
+    (let [{placed true loose false} (group-by (comp some? :page) cards)
+          progress (fn [{:keys [progress]}]
+                     (when progress (str ", " (:done progress) " of " (:total progress) " done")))]
+      (str (when (seq placed)
+             (str "\n# The operator's sidebar\n\n"
+                  "The operator opens these from their sidebar. Name each the way this list does, by the"
+                  " words before the colon. You read one with `cards` and change it with `card_op`:\n\n"
+                  (str/join "\n" (for [c placed]
+                                   (str (:page c) ": card " (:id c) " " (:title c) (progress c))))
+                  "\n"))
+           (when (or (seq loose) (empty? placed))
+             (str "\n# The operator's board\n\n"
+                  (if (seq loose)
+                    (str "The active cards that are on no page, which you read with `cards` and change with `card_op`:\n\n"
+                         (str/join "\n" (for [{:keys [id title kind] :as c} loose]
+                                          (str "card " id ": " title " (" kind (progress c) ")"))))
+                    "The board has no cards.")
+                  "\n"))))))
 
 (defn wake
   "The prompt for one wake. `journal` is the tail of the role's journal

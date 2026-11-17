@@ -1234,8 +1234,11 @@ The role gives relay two things: components, a flat list in which each
 names its children, and the data they read.
 
 relay takes components from its own catalog and nothing else: Text, Row,
-Column, List, Card, Divider, CheckBox and Button, each with only the
-properties a terminal can draw. There is no picture or text field yet.
+Column, List, Card, Divider, CheckBox, TextField, ChoicePicker and Button,
+each with only the properties a terminal can draw. A TextField is A2UI's
+own, one line (`shortText`), and a ChoicePicker is A2UI's own with its
+options written out and one pick at most (`mutuallyExclusive`). There is no
+picture yet.
 `resources/a2ui/relay_catalog.json` holds the catalog as A2UI writes
 one, and a role reads it in words with its `cards` tool. A surface that
 holds anything else is refused with what to change, and nothing is
@@ -1252,10 +1255,14 @@ beside the surface as they do beside any card, read from the finished
 strings. A client is sent the finished
 strings and the paths your ticks write, and none of the role's data.
 
-The one thing you can change on a surface is a CheckBox bound to the
-data. Ticking it is an op, `input`, with the box's path and `true` or
-`false`. It carries no text, so it adds no labels, and like any change
-to a card it wakes no role. A role changes its surface with `data`,
+What you can change on a surface is an input bound to the data: a CheckBox,
+a TextField or a ChoicePicker. Changing one is an op, `input`, with the
+input's path and its value: `true` or `false` for a box, one line of at most
+200 characters for a text field (cleaned like anything you paste), and a list
+of at most one option value for a choice. It adds no labels, because what you
+type is yours, and like any change to a card it wakes no role. A role cannot
+write a field through `input`: it uses `data`, which adds the labels of what
+it has read. A role changes its surface with `data`,
 which writes one path of the data (`null` removes what is there, and a
 path ending in `/-` adds to a list), and with `components`, which
 replaces them all.
@@ -1272,6 +1279,15 @@ Only you press, a button cannot call anything else (`openUrl`
 included), and a press never changes your settings or stands for your
 yes to anything. You cannot press the same button again until the role
 has closed the memo of the last press.
+
+A form is a surface with inputs and a button whose event names them in its
+`context`, such as `{"name": {"@path": "/form/name"}}`. When you press it,
+the memo lists what each field held, quoted, so you never retype it in the
+conversation. The labels on the memo are the card's, and what you typed adds
+none. Asked to keep track of something you add to one entry at a time, the
+steward builds a page with such a form and a list. It adds what you entered
+to the list, clears the form, and checks the list first so an entry is not
+added twice.
 
 `input`, `data`, `components` and `press` each need `seen` and are refused
 unless it is the card's rev now. A path into a list is a position, and

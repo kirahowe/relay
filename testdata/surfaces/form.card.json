@@ -1,0 +1,137 @@
+{
+  "addedAt": "2026-11-14T15:03:00Z",
+  "complete": false,
+  "id": 1840,
+  "kind": "surface",
+  "labels": [
+    "private"
+  ],
+  "links": [],
+  "linksLeftOut": 0,
+  "owner": "steward",
+  "rev": 1840,
+  "status": "active",
+  "surface": {
+    "a2ui": [
+      {
+        "createSurface": {
+          "catalogId": "urn:relay:catalog:v1",
+          "components": [
+            {
+              "children": [
+                "intro",
+                "name",
+                "status",
+                "due",
+                "add",
+                "list"
+              ],
+              "component": "Column",
+              "id": "root"
+            },
+            {
+              "component": "Text",
+              "id": "intro",
+              "text": "Add an application, then press Add.",
+              "variant": "caption"
+            },
+            {
+              "component": "TextField",
+              "id": "name",
+              "label": "Name",
+              "value": {
+                "@path": "/form/name"
+              }
+            },
+            {
+              "component": "ChoicePicker",
+              "id": "status",
+              "label": "Status",
+              "options": [
+                {
+                  "label": "Not started",
+                  "value": "not started"
+                },
+                {
+                  "label": "Drafting",
+                  "value": "drafting"
+                },
+                {
+                  "label": "Sent",
+                  "value": "sent"
+                }
+              ],
+              "value": {
+                "@path": "/form/status"
+              },
+              "variant": "mutuallyExclusive"
+            },
+            {
+              "component": "TextField",
+              "id": "due",
+              "label": "Due date",
+              "value": {
+                "@path": "/form/due"
+              }
+            },
+            {
+              "action": {
+                "event": {
+                  "context": {
+                    "due": {
+                      "@path": "/form/due"
+                    },
+                    "name": {
+                      "@path": "/form/name"
+                    },
+                    "status": {
+                      "@path": "/form/status"
+                    }
+                  },
+                  "name": "add_application"
+                }
+              },
+              "child": "addText",
+              "component": "Button",
+              "id": "add",
+              "variant": "primary"
+            },
+            {
+              "component": "Text",
+              "id": "addText",
+              "text": "Add"
+            },
+            {
+              "children": [
+                "row__0"
+              ],
+              "component": "Column",
+              "id": "list"
+            },
+            {
+              "component": "Text",
+              "id": "row__0",
+              "text": "Harbor Fund: drafting, due 12 December"
+            }
+          ],
+          "dataModel": {
+            "form": {
+              "due": "",
+              "name": "",
+              "status": []
+            }
+          },
+          "surfaceId": "card_1840"
+        },
+        "version": "1.0"
+      }
+    ],
+    "outsider": false
+  },
+  "text": "Card 1840: Grant applications (surface, rev 1840) [[card:1840]]\n  │ Add an application, then press Add.\n  │ [text] Name:   /form/name\n  │ [choice] Status: ( ) Not started ( ) Drafting ( ) Sent  /form/status\n  │ [text] Due date:   /form/due\n  │ [press] Add  add tells you: add_application with due, name, status\n  │ Harbor Fund: drafting, due 12 December",
+  "title": {
+    "outsider": false,
+    "rev": 1840,
+    "text": "Grant applications"
+  }
+}

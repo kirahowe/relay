@@ -86,6 +86,17 @@
    ["CheckBox" {:says "a box with a one-line label, which the operator ticks when its value is a path to true or false"
                 :props [["label" {:is :text :required true}]
                         ["value" {:is :flag :required true}]]}]
+   ;; A2UI's TextField, one line only (its shortText variant), and its
+   ;; ChoicePicker with options written out (relay#107).
+   ["TextField" {:says "a one-line box the operator types into, when its value is a path to text"
+                 :props [["label" {:is :text :required true}]
+                         ["value" {:is :text-value :required true}]
+                         ["variant" {:is :one-of :of ["shortText"]}]]}]
+   ["ChoicePicker" {:says "options the operator picks from, when its value is a path to the list of values picked"
+                    :props [["label" {:is :text :required true}]
+                            ["options" {:is :options :required true}]
+                            ["value" {:is :choice-value :required true}]
+                            ["variant" {:is :one-of :of ["mutuallyExclusive"]}]]}]
    ;; A2UI's Button, without its borderless variant: relay-tui draws that
    ;; underlined, as it draws a link one can follow.
    ["Button" {:says "a button the operator presses, showing its child, a Text, as one line"
@@ -105,6 +116,12 @@
   spots in a text with data, and @index, an item's position in the list
   that draws it."
   ["formatString" "@index"])
+
+(def max-input
+  "The most characters (code points) the operator may type into a TextField."
+  200)
+(def max-options "The most options a ChoicePicker holds." 20)
+(def max-context "The most fields a form's button may send with its event." 12)
 
 (def set-input
   "The one function a Button may call: it sets a box of the same surface,
@@ -413,6 +430,41 @@
 
 (def ^:private name-pattern #"[A-Za-z][A-Za-z0-9_]{0,63}")
 
+(def ^:private option-value-pattern #"[A-Za-z0-9][A-Za-z0-9 _.,-]{0,63}")
+
+(defn- options!
+  "Checks a ChoicePicker's options: a list of {\"label\": text, \"value\": a short
+  word}, written out. A value is what the data holds when the option is
+  picked, so it is a plain word and not text a client could draw."
+  [w v]
+  (let [shape (str w ": options are a list of {\"label\": \"Draft\", \"value\": \"draft\"}, one to " max-options
+                   ", each value letters, digits, spaces and _ . , - (at most 64), no two alike.")]
+    (when-not (and (vector? v) (<= 1 (count v) max-options)
+                   (every? #(and (map? %) (= #{"label" "value"} (set (keys %)))
+                                 (string? (get % "label")) (string? (get % "value"))
+                                 (re-matches option-value-pattern (get % "value"))
+                                 (<= 1 (characters (get % "label")) 100))
+                           v)
+                   (apply distinct? (map #(get % "value") v)))
+      (refuse! shape))))
+
+(defn- context!
+  "Checks an event's context: what a form's button sends with it. Each
+  key is a name for a field, and each value is the absolute path of an
+  input of the same surface, {\"@path\": \"/form/name\"}. relay reads what
+  the operator put there when the button is pressed. Nothing else can be
+  carried: the operator's words reach the role as the fields hold them."
+  [w ctx]
+  (when-not (and (map? ctx) (<= 1 (count ctx) max-context)
+                 (every? #(re-matches name-pattern %) (keys ctx)))
+    (refuse! (str w ": an event's context is {\"name\": {\"@path\": \"/form/name\"}}, one to " max-context
+                  " fields, each named with letters, digits and underscores.")))
+  (doseq [[_ v] ctx]
+    (let [p (when (and (map? v) (= ["@path"] (keys v))) (path (get v "@path")))]
+      (when-not (and p (:absolute? p) (seq (:parts p)) (not= "-" (peek (:parts p))))
+        (refuse! (str w ": a context field is the absolute path of an input on this card, such as"
+                      " {\"@path\": \"/form/name\"}."))))))
+
 (defn- action!
   "Checks a Button's action, and says whether it reads from a list's
   item. An event has a name and nothing else: relay writes the role's
@@ -426,14 +478,15 @@
       (refuse! shape))
     (if-let [ev (get v "event")]
       (do (when-not (map? ev) (refuse! shape))
-          (when (some #{"userMessage" "context"} (keys ev))
-            (refuse! (str w ": an event has a name and nothing else. relay tells the role which button was"
-                          " pressed, on which card and in which item, in words of its own, so a userMessage or a"
-                          " context would never reach it.")))
-          (when-not (and (= ["name"] (keys ev)) (string? (get ev "name"))
+          (when (contains? ev "userMessage")
+            (refuse! (str w ": an event has a name, and a context for a form's fields. relay tells the role which button"
+                          " was pressed, on which card and in which item, in words of its own, so a userMessage"
+                          " would never reach it.")))
+          (when-not (and (set/subset? (set (keys ev)) #{"name" "context"}) (string? (get ev "name"))
                          (re-matches name-pattern (get ev "name")))
             (refuse! (str w ": an event's name is letters, digits and underscores, starting with a letter,"
                           " at most 64 characters.")))
+          (when (contains? ev "context") (context! w (get ev "context")))
           false)
       (let [fc (get v "functionCall")
             call (when (map? fc) (get fc "@call"))
@@ -505,6 +558,19 @@
                                 found)
                     :child (do (when-not (id? v) (refuse! (str w ": " what " is the id of one component.")))
                                (assoc found :ids [v]))
+                    :text-value (update found :scoped? #(or (cond
+                                                              (string? v) (do (when (> (characters v) max-input)
+                                                                                (refuse! (str w ": " what " is at most " max-input " characters.")))
+                                                                              false)
+                                                              (and (map? v) (contains? v "@path")) (bound! w v)
+                                                              :else (refuse! (str w ": " what " is text or {\"@path\": \"/a/path\"}, the path the operator's words are kept at.")))
+                                                            %))
+                    :choice-value (update found :scoped? #(or (cond
+                                                                (and (vector? v) (every? string? v) (<= (count v) max-options)) false
+                                                                (and (map? v) (contains? v "@path")) (bound! w v)
+                                                                :else (refuse! (str w ": " what " is a list of the values picked, or {\"@path\": \"/a/path\"} to a list in the data.")))
+                                                              %))
+                    :options (do (options! w v) found)
                     :action (update found :scoped? #(or (action! w v) %))
                     :children (let [{:keys [ids template? scoped?]} (children! w v)]
                                 (-> found (assoc :ids ids :template? template?)
@@ -655,7 +721,10 @@
         reads (volatile! max-reads)
         drawn-ids (volatile! #{})
         inputs (volatile! {})
+        choices (volatile! {})
+        texts (volatile! [])
         sets (volatile! [])
+        contexts (volatile! [])
         model (volatile! {})
         say (fn [s]
               (when (neg? (vswap! room - (characters s)))
@@ -708,7 +777,11 @@
                                   _ (action! (str "The Button " id) act)
                                   item (when (seq (:indices scope)) (path-text (:base scope)))
                                   action (if-let [ev (get act "event")]
-                                           {:event (get ev "name")}
+                                           (let [ctx (get ev "context")]
+                                             (when ctx (vswap! contexts conj [id ctx]))
+                                             (cond-> {:event (get ev "name")}
+                                               ctx (assoc :context (into (sorted-map)
+                                                                         (for [[k v] ctx] [k (path-text (:parts (path (get v "@path"))))])))))
                                            (let [args (get-in act ["functionCall" "args"])
                                                  p (path (get args "path"))
                                                  ;; A button a list draws sets a box of its
@@ -724,6 +797,47 @@
                               (cond-> (assoc base :child shows :action action)
                                 item (assoc :item item)
                                 (word "variant") (assoc :variant (word "variant"))))
+                   "TextField" (let [v (get c "value")
+                                     parts (when (map? v) (parts-in scope (path (get v "@path"))))
+                                     held (if parts (at data parts) v)]
+                                 (when-not (string? held)
+                                   (refuse! (str "A TextField is bound to a path where the data does not hold text."
+                                                 " Write \"\" there first, so there is a place for what the operator types.")))
+                                 (when (> (characters held) max-input)
+                                   (refuse! (str "A TextField holds at most " max-input " characters.")))
+                                 (when (re-find #"\p{Cc}" held)
+                                   (refuse! "A TextField holds one line, with no control characters."))
+                                 (when parts
+                                   (when (contains? @inputs (path-text parts))
+                                     (refuse! "Two inputs are bound to the same path."))
+                                   (vswap! inputs assoc (path-text parts) :text)
+                                   (vswap! texts conj (typed data parts))
+                                   (vswap! model place (typed data parts) held))
+                                 (cond-> (assoc base :label (say (one-line (text "label"))) :value (say held))
+                                   parts (assoc :path (path-text parts))
+                                   (word "variant") (assoc :variant (word "variant"))))
+                   "ChoicePicker" (let [v (get c "value")
+                                        opts (mapv (fn [o] {:label (say (one-line (get o "label"))) :value (get o "value")})
+                                                   (get c "options"))
+                                        known (set (map :value opts))
+                                        multiple? (= "multipleSelection" (get c "variant"))
+                                        parts (when (map? v) (parts-in scope (path (get v "@path"))))
+                                        held (if parts (at data parts) v)]
+                                    (when-not (and (vector? held) (every? string? held) (apply distinct? (conj held ""))
+                                                   (every? known held) (or multiple? (<= (count held) 1)))
+                                      (refuse! (str "A ChoicePicker is bound to a path where the data does not hold a list of the values of"
+                                                    " its options, at most one."
+                                                    " Write [] there first, so a pick has somewhere to go.")))
+                                    (when parts
+                                      (when (contains? @inputs (path-text parts))
+                                        (refuse! "Two inputs are bound to the same path."))
+                                      (vswap! inputs assoc (path-text parts) :choice)
+                                      (vswap! choices assoc (path-text parts) {:values (mapv :value opts) :multiple? multiple?
+                                                                :labels (into {} (map (juxt :value :label)) opts)})
+                                      (vswap! model place (typed data parts) held))
+                                    (cond-> (assoc base :label (say (one-line (text "label"))) :options opts :value held
+                                                   :variant (if multiple? "multipleSelection" "mutuallyExclusive"))
+                                      parts (assoc :path (path-text parts))))
                    "CheckBox" (let [v (get c "value")
                                     parts (when (map? v) (parts-in scope (path (get v "@path"))))
                                     held (if parts (at data parts) v)
@@ -732,6 +846,9 @@
                                   (when-not (boolean? held)
                                     (refuse! (str "A CheckBox is bound to a path where the data does not hold true or false."
                                                   " Write false there first, so a tick has somewhere to go.")))
+                                  (when (contains? @inputs (path-text parts))
+                                    (when (not= :checkbox (get @inputs (path-text parts)))
+                                      (refuse! "Two inputs are bound to the same path.")))
                                   (vswap! inputs assoc (path-text parts) :checkbox)
                                   (vswap! model place (typed data parts) value))
                                 (cond-> (assoc base :label (say (one-line (text "label"))) :value value)
@@ -740,10 +857,34 @@
         root (node "root" nil 1)]
     ;; A button sets only what the operator could tick by hand.
     (doseq [[id at] @sets]
-      (when-not (contains? @inputs at)
+      (when-not (= :checkbox (get @inputs at))
         (refuse! (str "The Button " id " sets " at ", where no CheckBox is bound. " set-input
                       " sets a box on the same surface."))))
-    {:root root :inputs @inputs :model (if (map? @model) @model {})}))
+    ;; A form's button sends what the operator put in inputs of this surface.
+    (doseq [[id ctx] @contexts
+            [k v] ctx]
+      (let [at (path-text (:parts (path (get v "@path"))))]
+        (when-not (contains? @inputs at)
+          (refuse! (str "The Button " id " sends " k " from " at ", where no input is bound. A form's button"
+                        " sends the TextFields, ChoicePickers and CheckBoxes of the same surface.")))))
+    {:root root :inputs @inputs :choices @choices :texts @texts :model (if (map? @model) @model {})}))
+
+(defn fields
+  "What the operator had put in the fields a form's button names, as
+  [[name text]] in the order of the names: a TextField's text, the labels
+  of the options picked in a ChoicePicker, joined with commas, and yes or
+  no for a CheckBox. `shown` is the drawn surface, `data` its data model
+  and `context` the button's, {name path}."
+  [shown data context]
+  (vec (for [[k p] context
+             :let [kind (get (:inputs shown) p)
+                   v (at data (:parts (path p)))]]
+         [k (case kind
+              :text (if (string? v) v "")
+              :choice (let [{:keys [labels]} (get (:choices shown) p)]
+                        (str/join ", " (keep labels (if (vector? v) v []))))
+              :checkbox (if (true? v) "yes" "no")
+              "")])))
 
 (defn drawn
   "A surface, {:components :data}, resolved (see `resolved`), or a
@@ -781,8 +922,19 @@
   the limits on it, and so a tick, which only ever puts true where this
   has false, is never what takes a surface past one."
   [surface]
-  (let [{:keys [inputs]} (drawn surface)]
-    (assoc surface :data (reduce (fn [data p] (put data (:parts (path p)) false)) (:data surface) (keys inputs)))))
+  (let [{:keys [inputs choices]} (drawn surface)
+        ;; A code point of four bytes in UTF-8, the widest a text can be sent in.
+        longest {:text (apply str (repeat max-input (String. (Character/toChars 0x1F3D5))))}]
+    (assoc surface :data
+           (reduce (fn [data [p kind]]
+                     (put data (:parts (path p))
+                          (case kind
+                            :checkbox false
+                            ;; A TextField at its longest, and a ChoicePicker with every option picked.
+                            :text (:text longest)
+                            :choice (if (:multiple? (get choices p)) (:values (get choices p)) (vec (take 1 (:values (get choices p)))))
+                            false)))
+                   (:data surface) inputs))))
 
 (defn written-size
   "How many characters a surface's components and data are as JSON."
@@ -801,6 +953,8 @@
                (case type
                  "Text" [(:text node)]
                  "CheckBox" [(:label node)]
+                 "TextField" [(:label node) (:value node)]
+                 "ChoicePicker" (into [(:label node)] (map :label) (:options node))
                  ("Card" "Button") (walk (:child node))
                  ("Row" "Column" "List") (mapcat walk (:children node))
                  []))]
@@ -834,12 +988,22 @@
       "Divider" ["---"]
       "CheckBox" [(str (if (:value node) "[x] " "[ ] ") (mark (:label node))
                        (when (:path node) (str "  " (:path node))))]
+      "TextField" [(str "[text] " (mark (:label node)) ": " (mark (:value node))
+                        (when (:path node) (str "  " (:path node))))]
+      "ChoicePicker" [(str "[choice] " (mark (:label node)) ": "
+                           (str/join " " (for [{:keys [label value]} (:options node)]
+                                           (str (if (= "multipleSelection" (:variant node))
+                                                  (if ((set (:value node)) value) "[x] " "[ ] ")
+                                                  (if ((set (:value node)) value) "(x) " "( ) "))
+                                                (mark label))))
+                           (when (:path node) (str "  " (:path node))))]
       "Card" (lines (:child node) mark)
       ;; A role reads which id a press names, and what it does.
       "Button" [(str "[press] " (mark (get-in node [:child :text])) "  " (:id node)
-                     (let [{:keys [event call path value]} (:action node)]
+                     (let [{:keys [event context call path value]} (:action node)]
                        (if event
-                         (str " tells you: " event)
+                         (str " tells you: " event
+                              (when (seq context) (str " with " (str/join ", " (keys context)))))
                          (str " " call " " path " " value))))]
       "Column" (vec (mapcat #(lines % mark) (:children node)))
       "Row" (beside (:children node))
@@ -866,7 +1030,7 @@
   children, and hold no call and no template; a bound CheckBox's value
   is {\"@path\": ...}, and the data model is `:model`, which holds none
   of the role's text."
-  [id {:keys [root model]} safe]
+  [id {:keys [root model texts]} safe]
   (let [flat (fn flat [{:keys [type] :as node}]
                (let [base {"id" (:id node) "component" type}
                      kids (case type
@@ -881,21 +1045,33 @@
                                     (:direction node) (assoc "direction" (:direction node)))
                            "Card" (assoc base "child" (:id (:child node)))
                            "Button" (cond-> (assoc base "child" (:id (:child node))
-                                                   "action" (let [{:keys [event call path value]} (:action node)]
+                                                   "action" (let [{:keys [event context call path value]} (:action node)]
                                                               (if event
-                                                                {"event" {"name" event}}
+                                                                {"event" (cond-> {"name" event}
+                                                                           (seq context)
+                                                                           (assoc "context" (into {} (for [[k p] context] [k {"@path" p}]))))}
                                                                 {"functionCall" {"@call" call
                                                                                  "args" {"path" path "value" value}}})))
                                       (:variant node) (assoc "variant" (:variant node)))
                            "Divider" (cond-> base (:axis node) (assoc "axis" (:axis node)))
                            "CheckBox" (assoc base "label" (safe (:label node))
-                                             "value" (if (:path node) {"@path" (:path node)} (:value node))))]
+                                             "value" (if (:path node) {"@path" (:path node)} (:value node)))
+                           "TextField" (cond-> (assoc base "label" (safe (:label node))
+                                                      "value" (if (:path node) {"@path" (:path node)} (safe (:value node))))
+                                         (:variant node) (assoc "variant" (:variant node)))
+                           "ChoicePicker" (assoc base "label" (safe (:label node))
+                                                 "variant" (:variant node)
+                                                 "options" (mapv (fn [{:keys [label value]}] {"label" (safe label) "value" value})
+                                                                 (:options node))
+                                                 "value" (if (:path node) {"@path" (:path node)} (:value node))))]
                  (cons own (mapcat flat kids))))]
     {"version" version
      "createSurface" {"surfaceId" id
                       "catalogId" catalog-id
                       "components" (vec (flat root))
-                      "dataModel" model}}))
+                      ;; A typed text is the operator's or the writer's own starting words,
+     ;; and a client is sent it as safe as any other string.
+     "dataModel" (reduce (fn [m parts] (if (string? (get-in m parts)) (update-in m parts safe) m)) model texts)}}))
 
 ;; --- the catalog, for a role and for a client
 
@@ -904,7 +1080,10 @@
    :text "text, a path or a call"
    :flag "true, false or a path"
    :child "the id of one component"
-   :children "a list of ids, or a template"})
+   :children "a list of ids, or a template"
+   :text-value "text, or a path to the text the operator types"
+   :choice-value "a list of values, or a path to the list picked"
+   :options "a list of {\"label\": text, \"value\": a short word}"})
 
 (defn catalog-text
   "What a role is told a surface may hold: relay's catalog in words."
@@ -937,13 +1116,24 @@
      "reads from the item ({\"@path\": \"text\"}), and {\"@call\": \"@index\", \"args\": {\"offset\": 1}} is the item's number."
      ""
      "The operator can tick and untick a CheckBox whose value is a path. The data must hold true or false there"
-     "already, so write false for a box that starts unticked. Nothing else on a surface can be changed by them."
-     "Reading the card shows you what they ticked."
+     "already, so write false for a box that starts unticked."
+     (str "They can type into a TextField whose value is a path: the data must hold text there already, so write \"\""
+          " for an empty box. It is one line, at most " max-input " characters. They can pick in a ChoicePicker"
+          " whose value is a path to a list of the values picked: write [] there first, or [\"draft\"] to start"
+          " with one picked. Its options are written out, [{\"label\": \"Draft\", \"value\": \"draft\"}, ...], one to " max-options
+          "; a value is letters, digits, spaces and _ . , - and nothing more. It takes one pick at most"
+          " (variant mutuallyExclusive, the only one). Nothing else on a surface can be changed by them."
+          " Reading the card shows you what they ticked, typed and picked.")
      ""
      "A Button shows one Text, its child, and the operator presses it. Its action is one of two:"
      "  {\"event\": {\"name\": \"plan_route\"}} tells you. relay sends you a memo from the operator that names the"
      "  button, the card and, in a list, the item (its id, such as remove__2), so you can read the card and do it."
-     "  The event has a name and nothing else, and the memo carries the card's labels and sources."
+     "  The memo carries the card's labels and sources."
+     "  To send a form, give the event a context naming its fields: {\"event\": {\"name\": \"add_entry\", \"context\":"
+     "  {\"name\": {\"@path\": \"/form/name\"}, \"status\": {\"@path\": \"/form/status\"}}}}. Each is the path of a TextField,"
+     "  ChoicePicker or CheckBox of the same card. The memo then lists what the operator had put in each field"
+     "  when they pressed, and the card still holds it: record it where it belongs, then clear the fields with"
+     "  card_op data so the form is ready for the next entry. The operator does not retype it in chat."
      (str "  {\"functionCall\": {\"@call\": \"" set-input "\", \"args\": {\"path\": \"/items/0/done\", \"value\": true}}}"
           " sets a box")
      "  on this card, as the operator's tick does, and wakes no one. Its path is one a CheckBox is bound to, and"
@@ -971,6 +1161,12 @@
                  (case is
                    :text (common "DynamicString")
                    :flag (common "DynamicBoolean")
+                   :text-value (common "DynamicString")
+                   :choice-value (common "DynamicStringList")
+                   :options {"type" "array"
+                             "items" {"type" "object"
+                                      "properties" {"label" (common "DynamicString") "value" {"type" "string"}}
+                                      "required" ["label" "value"]}}
                    :one-of {"type" "string" "enum" of}
                    :child (common "Child")
                    :action (common "Action")
@@ -980,7 +1176,7 @@
      "catalogId" catalog-id
      "protocolVersion" version
      "title" "relay catalog"
-     "description" "The components relay takes from a role and sends to a client: layout, text, a checkbox and a button."
+     "description" "The components relay takes from a role and sends to a client: layout, text, a checkbox, a text field, a choice picker and a button."
      "instructions" (catalog-text)
      "components" (into {} (for [[type {:keys [says props]}] catalog]
                              [type {"type" "object"

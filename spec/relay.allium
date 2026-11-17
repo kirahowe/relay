@@ -1159,7 +1159,8 @@ entity Page {
 }
 
 -- A screen a role lays out for the board, in A2UI v1.0: components from
--- relay's catalog (Text, Row, Column, List, Card, Divider, CheckBox) and
+-- relay's catalog (Text, Row, Column, List, Card, Divider, CheckBox, TextField,
+-- ChoicePicker, Button) and
 -- the data they read. A component reads the data through a path, a text
 -- may fill spots from it with formatString, and a container may draw one
 -- child for each item of a list in the data. relay resolves all of that
@@ -1187,9 +1188,12 @@ value SurfaceComponent {
     -- puts two underscores and an item's position after the id of a
     -- component a list draws, so the two never collide.
     id: String
-    -- One of the catalog's eight. A Button shows one Text and has an
+    -- One of the catalog's ten. A Button shows one Text and has an
     -- action: an event, by name, or relay:setInput with the path of a
-    -- box on the same surface and true or false (relay#106).
+    -- box on the same surface and true or false (relay#106). An event may
+    -- carry a context, the absolute paths of inputs of the same surface
+    -- (a TextField, a ChoicePicker or a CheckBox), which is a form's
+    -- button (relay#107).
     component: String
     -- black box: only the properties its type takes, each text, true or
     -- false, a path into the data, a formatString or @index call, or
@@ -4268,8 +4272,10 @@ rule ChangeCard {
 -- A surface's own ops. components replaces every component. data writes
 -- one path of the data model, removes what is there when the value is
 -- null, and adds to a list when the path ends in -. input is the
--- operator's: it sets the value a CheckBox is bound to, and nothing else
--- on a surface can be changed that way.
+-- operator's: it sets the value a CheckBox, a TextField or a ChoicePicker
+-- is bound to, and nothing else on a surface can be changed that way. A
+-- role may tick a box with it, and may not write a field's text or a pick
+-- with it: it writes those with data, which adds the labels of what it read.
 rule ChangeSurface {
     when: SurfaceOpRequested(caller, card, op)
 
@@ -4281,9 +4287,15 @@ rule ChangeSurface {
     requires: op.name = components implies in_catalog(op.components)
     requires: op.name = data implies writable(card.surface.data, op.path, op.value)   -- black box: relay.surfaces/written
     -- A box is bound only where the data already holds true or false,
-    -- so an input puts one of the two where the other was.
+    -- so an input puts one of the two where the other was. A TextField is
+    -- bound where the data holds text, and takes one line of at most 200
+    -- characters. A ChoicePicker is bound where the data holds a list of
+    -- its options' values, and takes such a list of at most one.
     requires: op.name = input implies (card.surface.binds_checkbox_at(op.path)        -- black box: relay.surfaces/drawn
                                        and is_boolean(op.value))
+                                      or (card.surface.binds_field_at(op.path)         -- black box: a TextField or ChoicePicker
+                                          and caller.is_operator
+                                          and field_takes(card.surface, op.path, op.value))
     -- Whatever is recorded can be drawn within the limits in config.
     -- The limits are checked on the surface with every box unticked, so
     -- an input, which changes nothing about that, is never refused by
@@ -4301,8 +4313,10 @@ rule ChangeSurface {
             card.surface.data_labels = card.surface.data_labels + caller.session_labels
 
     @guidance
-        -- An input carries true or false and no text, so it adds no
-        -- labels, whoever sends it, and like a tick it wakes no role.
+        -- An input adds no labels and, like a tick, wakes no role. What
+        -- the operator types is theirs and is cleaned like anything they
+        -- paste, so it needs none. The limits are checked with every
+        -- TextField at its longest, so no input is refused by one.
         -- Folding a recorded op never refuses: a surface another relay
         -- recorded under other limits is shown as one relay cannot draw.
 }
@@ -4330,7 +4344,10 @@ rule PressButton {
                 sender: operator,
                 recipient: card.owner,
                 subject: pressed_subject(button.label),             -- black box: relay's words
-                body: pressed_body(card, component, button.event),  -- black box: quotes the label as the role's
+                -- black box: quotes the label as the role's, and for a form's
+                -- button each field of the event's context with what it held
+                -- when the operator pressed it (relay#107).
+                body: pressed_body(card, component, button.event, button.fields),
                 sent_at: now,
                 status: unread,
                 attempts: 0
@@ -4339,7 +4356,8 @@ rule PressButton {
     @guidance
         -- A press that tells the role carries the card's labels and keeps
         -- its sources (Kira, 2026-11-16), so what the role does after it
-        -- shows where the card's text came from. Its owner must be an
+        -- shows where the card's text came from, and what the operator typed
+        -- in a form's fields adds none (invariant I4). Its owner must be an
         -- active role, and a second press of the same button is refused
         -- while the memo of the last one is unread. A role's card_op is
         -- not offered press.
