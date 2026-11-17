@@ -1,0 +1,240 @@
+# The app takes shape: relay builds the screens you need, knows what it knows, and sets itself up
+
+Status: ACTIVE (started 2026-11-17). A main session dispatches implementer and
+reviewer agents phase by phase with factory's phase-loop workflow. This file is
+the single source of truth for those agents, so read it whole before touching
+code. When reality disagrees with it, update it and write a log entry. Do not
+drift.
+
+## Goal
+
+Kira tells relay what she wants in her own words, and the app takes shape
+around her. Ask the steward to keep track of grant applications and a Grants
+page appears in the sidebar, with a form she fills in and a list the steward
+keeps current. The steward uses what relay already knows, so she never tells it
+the same thing twice. A newcomer goes from `brew install` to talking with the
+steward without editing a file. Turning on mail or the web happens in the app:
+the steward may suggest it, relay shows exactly what will change, and Kira's
+press makes the change.
+
+The board stops being the whole UI. It becomes one page among the pages the
+agent builds, and later the agent may compose wherever a screen makes sense.
+
+## First slice
+
+Phases: P1, P2. Kira says "help me keep track of grant applications" in
+relay-tui. The steward builds a Grants page that is listed in the sidebar under
+PAGES and drawn in the main area at full width. The page has a form (a text box,
+a choice, a button). Kira fills it in with the keyboard and presses the button.
+The steward gets what she entered, records it, and the page's list shows the new
+entry. Crude is fine: one place (a page), two new input components, and
+relay-tui only.
+
+Status: not landed.
+
+## Experience goals
+
+- E1 Kira asks for something in her own words, without naming a page, surface
+  or card. Within the steward's reply, a page she can open from the sidebar
+  exists for it.
+- E2 She fills in and submits a form on a page with the keyboard alone. After
+  the steward's turn the page shows what she entered, and she never retypes it
+  in the chat.
+- E3 The steward uses what relay already knows (an earlier memo's outcome, an
+  older journal entry, a doc) without being told again, and says where it came
+  from.
+- E4 A newcomer goes from `brew install` to a first conversation with the
+  steward without writing a file, typing a shell command for a key, or reading
+  the README.
+- E5 Turning a feature on (mail, the web, a calendar) happens in the app. Kira
+  sees exactly what will change before it does, and it takes effect without a
+  restart.
+- E6 Nothing a role builds can look like relay's own screens (settings, first
+  run, consent). Kira can always tell which is which.
+
+## Non-goals
+
+- relay-macos. It pauses until the design settles (decision 6).
+- A web client (relay#56), phone clients, and packaging relay for other people
+  (relay#137, #115, #116), beyond first run on one Mac.
+- A knowledge graph, embeddings or a new store, until the measurement in P3
+  calls for one (decision 4).
+- The parked hardening backlog: the P3 bugs and chores in the tracker that no
+  phase here touches. Triage places them "later".
+- Roles writing config. They may propose; only Kira applies (decision 3).
+
+## Locked decisions (Kira, 2026-11-17)
+
+1. **First slice: pages with forms.** P1 and P2 above land first. Recall (P3)
+   may run alongside them as an off-slice phase, because Kira does not see it
+   directly and it sets the measurement baseline the rest needs.
+2. **Placement is data, and the agent chooses it.** A surface can be placed.
+   The first place is a page: listed in the sidebar and drawn in the main area.
+   The arrangement lives in relay's log, so every client draws the same app.
+   The agent places, and Kira can reorder or remove. Kira wants a hybrid: the
+   sidebar used for more things, and the agent free to compose anywhere it makes
+   sense (the home screen, inline in a conversation as in relay#111, the
+   sidebar). Build the placement model so that a new place is a new value, not
+   a redesign. Places after "page" come in P6.
+3. **Settings: the steward proposes, Kira applies.** relay draws settings and
+   first-run screens itself, in the client's own frame, marked as relay's, the
+   way relay#79's consent pager is. They are never a role-built surface. A role
+   may propose a settings change. relay shows the exact change, and only
+   Kira's press on relay's own screen applies it. No tool, card op, button
+   press or surface function can write config. relay#98's rule stands: a press
+   on a role-built button never changes config, and `role_add` is unchanged.
+4. **Recall starts simple.** A `recall` tool and a few top hits in each wake
+   prompt, ranked by the existing BM25 search over what relay already keeps:
+   closed memos with their outcomes, journals, docs and facts. Every hit
+   carries its labels and sources. Kira's reason: research suggests more
+   complexity does not reliably give better results. Add a graph, embeddings
+   or another store only when the recall cases show misses that BM25 cannot
+   fix, such as paraphrases with no shared stem while citation cases pass.
+5. **Measure at every phase end.** The eval suite plus the new recall cases
+   runs live on Haiku at the end of every phase, compared automatically with
+   the last baseline (a new `bb eval --compare`). Opus runs occasionally. There
+   is no scheduled job.
+6. **relay-tui only.** Every slice lands in relay-tui. relay-macos is paused
+   and catches up later.
+7. **What blocks a phase: guarantees and papercuts.** A phase blocks only on a
+   threat-model guarantee (private data exposed, acting as Kira, egress, data
+   loss), a broken slice, or a UX papercut Kira would hit trying the phase. One
+   fix round. Everything else is filed to the inbox, and triage places it
+   "later" by default.
+8. **Autonomy and budget.** Verified, reviewed work lands on `main` in each
+   repo. Never push, deploy, or touch `~/Sync/relay`, `~/.config/relay`, the
+   brew service or launchd. Live evals and dogfood runs share a $25 cap for
+   the initiative, at up to about $2 a task without asking. Use the
+   `relay-anthropic` keychain key.
+
+## Constraints every agent follows
+
+- `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
+  imperative shell, writes through `relay.inbound`, rendering as data, no
+  environment variables for config, and README, `resources/AGENTS.md` and
+  `spec/relay.allium` updated when behaviour changes.
+- The threat model in relay's `AGENTS.md` decides every finding. A
+  security-relevant change gets one adversarial review round (a Codex round or
+  a fresh agent), and only in-scope defects that break a guarantee are fixed in
+  the phase.
+- Open standards first. Use A2UI's own components (TextField, ChoicePicker) and
+  check A2UI's current spec before adding anything. Build a relay component only
+  where primitives cannot do the job.
+- Role instructions and eval cases start from what the user says and never
+  name a surface, page, catalog or card kind.
+- TDD. Property tests for pure code (placement fold, config edits, recall
+  ranking with labels). Every bug gets a test that would have caught it.
+- Many sessions share this checkout. Work in your own jj workspace, take
+  `lockf` around `bb verify`, and file issues from the orchestrator's checkout
+  only. Never push. Kill processes only by a PID you started.
+- Test only with artificial data and an explicit `--data <dir>` on every relay
+  command.
+
+## Verification gate
+
+Tier 1 is `bb test` (factory.edn `:gate`): about 2.5 minutes on 2026-11-17.
+The full gate is `bb verify` (relay, agentloop, relay-tui, webtool, pentest).
+It runs before a phase is marked ready for review. relay has no `ci-gate.edn`
+or `ci-watch` yet, so the full gate is run by hand.
+
+## Invariants (property-test targets)
+
+- I1 Config is Kira's: for every tool in the tool table, every catalog function,
+  every card op and every press, no path reaches a settings write. Only the
+  operator-only settings method applies a change, and only over the operator's
+  connection.
+- I2 Placement folds: for any generated sequence of place, move and remove
+  events over existing and missing surfaces, the folded arrangement names only
+  live surfaces, each at most once per place, and folding is deterministic.
+- I3 Recall keeps labels: for any generated store and query, every hit carries
+  its source item's labels and sources. A wake's labels include the union of
+  the hits injected into its prompt, and a public role never receives a hit
+  that is not public.
+- I4 Form values: a submitted form becomes a memo to the page's owner that
+  carries the card's labels and sources (as relay#106 does), and the values
+  Kira typed add no outside label.
+- I5 Settings edits round-trip: applying a checked change to any valid
+  relay.edn yields a file that loads, equals the proposed config, and keeps
+  Kira's comments.
+- I6 No lost hand edits: apply refuses when relay.edn changed after the change
+  was checked.
+
+## Phases
+
+Each phase runs through the phase-loop workflow. User-facing phases pass
+`userFacing: true`, and the experience walk follows them.
+
+### P0 Questions for Kira, and the foundation (done 2026-11-17)
+- Decisions 1 to 8 above, asked in one sitting.
+- Baseline measured below.
+- Triage over the inbox, parking hardening per decision 7.
+
+### P1 Pages (slice, part one)
+- A placement for surfaces in relay: the log event, the fold, a `place`
+  argument for roles, and the protocol field clients read. The board becomes a
+  page relay places itself.
+- relay-tui: a PAGES section in the sidebar and a page drawn in the main area
+  at full width. The existing surface renderer draws it.
+- Steward guidance and one eval case, from the user's words.
+- Done when Kira asks for something to track and opens the page from the
+  sidebar.
+
+### P2 Forms on a page (slice, part two)
+- relay#107: TextField and ChoicePicker in the catalog, typing and choosing in
+  relay-tui, and a Button whose `event` carries the form's values to the
+  page's owner (I4).
+- The steward records the entry and updates the page.
+- Done when the slice above works end to end with the `try_it` commands.
+
+### P3 Recall and measurement (off-slice, may run beside P1 and P2)
+- A `recall` read tool over closed memos with outcomes, journals (the steward
+  may read other roles'), docs and facts, with BM25, labels and sources (I3).
+- The top few hits for the waking memo go into the wake prompt, cut short and
+  with refs, and their labels go into the wake's labels.
+- Four to six `:recall` eval cases, each where an earlier scripted wake leaves
+  something only in a closed memo, an old journal entry or a doc, plus foils
+  (asks Kira again; cites an invented ref).
+- `bb eval --compare` against the last baseline's summary.json. relay#90's lost
+  regression cases come back first, since the comparison needs a whole suite.
+
+### P4 First run in the app
+- relay-tui with no config starts relay's own first-run flow: a data
+  directory, the model, and the key pasted once and stored in the keychain by
+  relay. relay writes config.edn and relay.edn, adds the steward and the
+  scout, and starts the conversation.
+- Done when a newcomer on artificial data meets E4.
+
+### P5 Settings in the app
+- Operator-only `_relay/settings` methods to read, check and apply (I1, I5,
+  I6). Config that a program can edit: explicit on/off, not `;;`. Live reload
+  in serve for everything but the listener.
+- relay-drawn settings screens in relay-tui (E6), and a steward proposal that
+  opens relay's screen with the exact change (decision 3).
+- Done when Kira turns mail or the web on from the app without a restart (E5).
+
+### P6 Compose anywhere
+- More places, chosen by the agent: the home screen, inline in a conversation
+  (relay#111), the sidebar. relay#113's questions get answered by the
+  placement model, not a new one.
+- Scope set by what Kira finds using P1 to P5.
+
+Triage after each phase places banked findings: the architect looks for a
+shared cause, and product places the rest now, later, drop, or a question for
+Kira.
+
+## Baseline
+
+Measured 2026-11-17 on `main` @ 1d5aa250, before any change:
+
+| Suite | Result |
+|---|---|
+| `bb test` | 1279 tests, 10275 assertions, 0 failures, 2m 26s |
+| live evals | last recorded run in test/scenarios/BASELINES.md; four regression cases missing since B12b (relay#90) |
+
+Known flakes: the labels-test property on seed 1792892445485 (relay#80), the
+ready-view property on seed 6561552371814650667 (relay#122), and agentloop's
+TestGroupLeaderIsASentinel (relay#86).
+
+## Log
+
+One file per entry under `docs/plans/log/`, named `YYYY-MM-DD-<phase>.md`.
