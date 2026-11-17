@@ -8,6 +8,10 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
+| [216](216-show-a-card-on-a-page-when-relay-tui-runs-one-agent-without.md) | Show a card on a page when relay-tui runs one agent without the pages UI | bug | P2 |
+| [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P2 |
+| [218](218-carry-the-labels-of-a-page-s-latest-placing-into-its.md) | Carry the labels of a page's latest placing into its outsider mark and the cards reply | bug | P3 |
+| [219](219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md) | Stop a card ref drawing literal backslashes before markdown characters | bug | P3 |
 
 ### Ready
 

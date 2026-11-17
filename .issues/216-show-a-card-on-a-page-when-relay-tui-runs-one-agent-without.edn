@@ -1,0 +1,11 @@
+{:id 216
+ :title "Show a card on a page when relay-tui runs one agent without the pages UI"
+ :status :inbox
+ :type :bug
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "216-show-a-card-on-a-page-when-relay-tui-runs-one-agent-without.md"}

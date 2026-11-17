@@ -1,0 +1,11 @@
+{:id 219
+ :title "Stop a card ref drawing literal backslashes before markdown characters"
+ :status :inbox
+ :type :bug
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md"}
