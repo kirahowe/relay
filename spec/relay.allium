@@ -1139,6 +1139,22 @@ entity Card {
             + surface.labels
 }
 
+-- Where a surface is placed (relay.places). A place is a value, and the
+-- first kind of place is a page: a title and an order among the pages,
+-- listed in a client's sidebar and drawn in its main area. The
+-- arrangement is in the log, so every client draws the same app. The
+-- board is a page relay places itself, first of all, holding the active
+-- cards that are on no page. Later places (the home screen, inside a
+-- conversation, the sidebar) are new kinds of place, not a new model.
+entity Page {
+    -- The id is the seq of the place/added event that made it.
+    title: CardText
+    -- Its position among the pages.
+    order: Integer
+    -- The surface cards on it, in order. A page holds one for now.
+    cards: List<Card>
+}
+
 -- A screen a role lays out for the board, in A2UI v1.0: components from
 -- relay's catalog (Text, Row, Column, List, Card, Divider, CheckBox) and
 -- the data they read. A component reads the data through a path, a text
@@ -1349,6 +1365,8 @@ config {
 
     -- The board.
     max_active_cards: Integer = 30
+    max_pages: Integer = 12
+    max_page_title: Integer = 40
     card_line_length: Integer = 200
     card_note_length: Integer = 8000
     max_checklist_items: Integer = 100
@@ -4180,6 +4198,40 @@ rule AddCard {
         -- order given, and the numbers are written into the card/added
         -- event with the next free one of each, so folding the log never
         -- invents an id. Nothing a role chooses becomes an id.
+}
+
+-- A card added with a place is placed by the event that follows it
+-- (place/added), in the same command: when the place is refused, so is the
+-- card. Only an active surface is placed. A page is named by its title
+-- (a role) or its id (a client): a title that names a page finds it,
+-- spaces and case aside, and one that does not makes it. A page holds one
+-- surface, and there are at most config.max_pages pages. place, move and
+-- unplace write place/added, place/moved and place/removed. A page that
+-- holds no active surface is not in the arrangement, so archiving a
+-- page's surface takes its page away until the card is restored, and the
+-- arrangement names at most one card per page, the newest placed that is
+-- active, whatever the events say; the others are on the board. A page
+-- with no active surface does not count toward max_pages, and move's
+-- position counts the listed pages only. Folding the same events always gives the same arrangement.
+rule PlaceSurface {
+    when: PlaceRequested(caller, card, place, to)
+
+    requires: caller.is_operator or (caller.is_role and not caller.is_public)
+    requires: card.kind = surface and card.status = active
+    requires: is_page_title(place)   -- black box: relay.places/place-of; one line, up to config.max_page_title characters
+    requires: place.page != null implies place.page.cards.count = 0 or card in place.page.cards
+    requires: place.page != null or Pages.count < config.max_pages
+
+    ensures: card in place.page.cards
+
+    @guidance
+        -- A role says {"page": "A title"} in card_add or card_op; a
+        -- client says {"id": "page-41"} in _relay/pages/op, which moves
+        -- or removes a page and is the operator's with no labels. The
+        -- page's title keeps the labels of the event that wrote it, as a
+        -- card's title does, and a client is sent it made safe with them.
+        -- Removing a page puts its surface back on the board. Nothing a
+        -- placement does changes a card or what is in it.
 }
 
 rule ChangeCard {

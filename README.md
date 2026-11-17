@@ -1177,6 +1177,20 @@ one the client showed. A `seen` past the card's rev
 is refused too, since no client can have read it. Ticks and cell states go to
 whoever wrote last.
 
+A surface can also be placed on a page: a place of its own that clients
+list in their sidebar and draw in the main area, such as a page for grant
+applications. A role asks for it with `place` on `card_add`, `{"page":
+"Grants"}`, or with `card_op` and the ops `place`, `unplace` and `move`.
+The arrangement lives in the log (`place/added`, `place/moved` and
+`place/removed`), so every client draws the same app. The board is a page
+relay places itself, first of all. A page holds one surface for now, and a
+page whose surface is archived leaves the sidebar until it is restored.
+Clients read the arrangement as `pages` in `_relay/cards` and
+`_relay/cards/changed`, and the operator reorders or removes a page with
+`_relay/pages/op`. A page is the first kind of place; the home screen, a
+spot in a conversation and a sidebar slot are meant to be new kinds, not a
+new model.
+
 Each piece of a card's text (the title, an item, a row or column, the
 note) keeps the labels of whoever last wrote it. Reading a card adds
 private and the labels of the text it shows now, so removing a
@@ -1958,7 +1972,8 @@ and `_relay/resolve`) are about the conversation the request's
 belongs to the connection and needs no conversation: its methods refuse a `sessionId`,
 and each client that asks for the board is sent, as
 `_relay/cards/changed`, every card that changed since what that client
-was last sent. [docs/client-protocol.md](docs/client-protocol.md) lists
+was last sent, and the arrangement of pages when it changed (`pages`, with
+`_relay/pages/op` to reorder or remove one). [docs/client-protocol.md](docs/client-protocol.md) lists
 every method, notification and `_meta` key, with its scope, params,
 answer and errors.
 

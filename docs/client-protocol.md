@@ -80,8 +80,9 @@ command line instead.
 - Scope: connection.
 - Params: `{"archived": true}` to include archived cards, or `{}`.
   Anything else, `sessionId` included, is refused (-32602).
-- Answer: `{"rev": int, "cards": [Card]}`. `rev` is the seq of the log's
-  last event. Cards are in their wire form (below).
+- Answer: `{"rev": int, "cards": [Card], "pages": [Page]}`. `rev` is the
+  seq of the log's last event. Cards are in their wire form (below).
+  `pages` is the arrangement of the app, in order (see Pages below).
 - Errors: -32000 "relay has not read the board yet. Try again." just after
   start.
 - After it: the first call subscribes the connection to
@@ -122,6 +123,50 @@ command line instead.
 - relay-tui: every key that changes a card. It sends `seen` with every
   edit, waits for the answer before taking another op, and on a refusal
   shows relay's reason and reopens the input with what was typed.
+
+### Pages
+
+A page is a place a surface card is put, listed in the client's sidebar
+and drawn in its main area. The arrangement is in relay's log, so every
+client draws the same app. A Page is `{"id": string, "kind": "board" or
+"page", "title": {"text": string, "outsider": bool}, "cards": [int]}`.
+
+- The first Page is always `{"id": "board", "kind": "board"}`, which relay
+  places itself. Its `cards` are the active cards that are on no page: the
+  board a client already draws. The others follow in the order the operator
+  sees them, each `"kind": "page"` with an id such as `"page-41"` that stays
+  the same for the page's life, however pages are moved.
+- A page's `cards` are the ids of the surface cards on it, in order, all
+  active. A page that holds no active surface is not listed, and does not
+  count toward the most pages. A page holds one surface for now: if events
+  leave it several, the newest placed is the page's and the others are on
+  the board. The cards themselves come in
+  `cards` as every card does: a client finds each by id.
+- `title` is ready to show, as a card's text is: when `outsider` is true
+  its links are broken, and hidden characters and newlines are shown as
+  `\u{XXXX}`. A client shows it as it is.
+- `kind` is the kind of place. A client that does not know a kind skips
+  that page. Places other than pages come later as new kinds.
+- A card on a page is also in `cards` of the answer and of every change,
+  as before. A client draws it on its page and not on the board.
+- relay-tui: PAGES in the sidebar lists the pages in order, `enter` on
+  one opens it in the main area at full width with the card's surface
+  drawn as on the board, and it keeps the page by its id.
+
+### `_relay/pages/op`
+
+- Scope: connection.
+- Params: `{"op": "move" | "remove", "page": string, "to": int}`. `page`
+  is a Page's id (the board cannot be moved or removed). `to` is the
+  position among the pages after the board, from 0, and only `move` takes
+  it. Any other parameter is refused (-32602).
+- Answer: `{"pages": [Page], "changed": bool}`. `changed` is false when the
+  op would change nothing. A removed page's surface is not archived: it
+  goes back to the board.
+- Errors: -32602 for the params; -32000 for relay's refusal, such as a page
+  that does not exist.
+- The op is the operator's, with no labels. Every other subscribed connection
+  is sent the arrangement in `_relay/cards/changed`.
 
 ### `_relay/messages`
 
@@ -397,7 +442,7 @@ command line instead.
 | method | scope | params | relay-tui |
 |---|---|---|---|
 | `_relay/roles/changed` | connection | `{"roles": [Role]}`, the whole roster, sent when any of it changed since this connection was last sent it | replaces the roster whole |
-| `_relay/cards/changed` | connection | `{"rev", "cards": [Card]}`, every card whose rev is not the one this connection was last sent, archived cards included so the client can drop them, and every card whose `links` changed because a link became live or was dropped since, at the same rev | updates the one board, open conversation or not; a changed card brings the board into view unless the operator is busy in the pane |
+| `_relay/cards/changed` | connection | `{"rev", "cards": [Card], "pages": [Page]}`; `pages` is present only when the arrangement changed, and is all of it. `cards` is every card whose rev is not the one this connection was last sent, archived cards included so the client can drop them, and every card whose `links` changed because a link became live or was dropped since, at the same rev | updates the one board, open conversation or not; a changed card brings the board into view unless the operator is busy in the pane |
 | `_relay/messages/changed` | connection | `{"rev", "messages": [Message]}`, oldest first: every message made, or whose deliveries changed, since this connection was last sent messages, and every one whose `links` changed because a link became live or was dropped since | not used yet |
 | `_relay/ready/changed` | connection | `{"rev", "items": [Item], "gone": [id]}`: every item new or different from what this connection was last sent, and the ids of those that left (an event that ended, a card archived, an item that fell past the newest 60) | applies them to the view it holds, which is the same as asking again |
 | `_relay/links/changed` | connection | `{"rev", "live": [string], "links": [{"address", "shown"}], "gone": [string]}`: the links that became live, under `live` and with their shown forms under `links`, since this connection was last sent the set, and the ones that no longer are. It is sent before anything else made from the same state: any `_relay/cards/changed`, `_relay/messages/changed` or `_relay/ready/changed`, and the answer to a `_relay/cards/op` or a keep or drop | adds and removes them in the set it holds |
