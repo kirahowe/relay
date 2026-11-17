@@ -20,12 +20,16 @@
 
   Three events. `place/added` puts a card at a place, `place/moved`
   moves a card within its place or a page among the pages, and
-  `place/removed` takes a card from a place, or a whole page. Only
-  surface cards (relay.cards) are placed. Whatever the events say, the
-  arrangement names only live cards (active surfaces), each at most once
-  per place, and drops a page that holds none: the events are a record
-  of what was asked, and the arrangement is what is true now. The same
-  events always fold to the same arrangement.
+  `place/removed` takes a card from a place, or a whole page. Any card
+  (relay.cards) that is active may be placed: a checklist, a tracker, a
+  note or a surface. A page is one slot. It holds one card, and a card is
+  on one page: placing a card on a page replaces the page's card, which
+  goes back to the board, and takes the card off any page it was on.
+  Whatever the events say, the arrangement names only active cards, each
+  on one page, and drops a page whose card is archived until the card is
+  restored: the events are a record of what was asked, and the arrangement
+  is what is true now. The same events always fold to the same
+  arrangement.
 
   The board is a page relay places itself: it is first in the
   arrangement, it has no events, and it holds the cards that are on no
@@ -38,7 +42,7 @@
             [relay.cards :as cards]
             [relay.text :as text]))
 
-(def empty-places "No page, nothing placed." {:pages [] :entries []})
+(def empty-places "No page, nothing placed." {:pages []})
 
 (def board-id "The id of the board page, which relay places." "board")
 
@@ -66,18 +70,33 @@
     (parse-long n)))
 
 (defn- normal
-  "A title as pages are told apart by it: trimmed, runs of space as one,
-  lower case."
+  "A title as pages are told apart by it: hidden characters taken out,
+  compatibility forms folded (a fullwidth letter is its plain letter),
+  trimmed, runs of space as one, lower case. Two titles that draw the
+  same fold to the same text."
   [s]
-  (str/lower-case (str/replace (str/trim (str s)) #"\s+" " ")))
+  (str/lower-case
+   (str/replace (str/trim (java.text.Normalizer/normalize (text/without-hidden (str s)) java.text.Normalizer$Form/NFKC))
+                #"\s+" " ")))
 
 (defn- title! [s]
-  (let [t (str/replace (cards/line-text s "A page's title") #"\s+" " ")]
+  (let [t (str/replace (cards/line-text s "A page's title") #"\s+" " ")
+        folded (normal t)]
     (when (> (.codePointCount ^String t 0 (count t)) max-title)
       (refuse! (str "A page's title is at most " max-title " characters.")))
+    (when (empty? folded)
+      (refuse! "A page's title needs letters that show."))
+    (when (= folded "board")
+      (refuse! (str "\"Board\" is the name of relay's own first page. Title this page for what it keeps"
+                    " track of, such as \"Grants\".")))
+    (when (some :word (text/lookalike-findings t))
+      (refuse! "A page's title may not mix scripts in one word, such as Latin with Cyrillic. Write it in one script."))
     t))
 
-(def ^:private place-help "A place is {\"page\": \"a title\"}: the title of a page.")
+(def ^:private no-page-fix
+  " `cards` says which page each card is on; use that page's title as `place`.")
+
+(def ^:private place-help "A place is {\"page\": \"a title\"}: the title of a page, such as {\"page\": \"Grants\"}. Pass it as `place`.")
 
 (defn place-of
   "A place as a role or a client says it: {:title t} for a page named by
@@ -89,7 +108,7 @@
       "page" {:title (title! v)}
       "id" (if-let [n (parse-page-id v)]
              {:page n}
-             (refuse! "A page's id is the one a client was sent, such as page-41."))
+             (refuse! "A page's id is the one a client was sent, such as page-41. A role names a page by its title instead: {\"page\": \"Grants\"}."))
       (refuse! place-help))))
 
 (defn- find-page [{:keys [pages]} {:keys [page title]}]
@@ -100,24 +119,21 @@
 
 (defn- index-of [xs x] (.indexOf ^java.util.List xs x))
 
-(defn- live? [cards id]
+(defn- live?
+  "Whether card `id` is there and active, so it may be placed and drawn."
+  [cards id]
   (let [c (get cards id)]
-    (and (some? c) (= "surface" (:kind c)) (cards/active? c))))
+    (and (some? c) (cards/active? c))))
 
-(defn- on-page? [entry pid] (= pid (get-in entry [:place :page])))
-
-(defn- entries-of [{:keys [entries]} pid] (filterv #(on-page? % pid) entries))
+(defn- page-of-card [{:keys [pages]} card]
+  (first (filter #(= card (:card %)) pages)))
 
 ;; --- deciding
 
 (defn- shown?
-  "Does the page hold a live surface, so a client is shown it?"
-  [places cards page]
-  (boolean (some #(live? cards (:card %)) (entries-of places (:id page)))))
-
-(defn- page-of-card [places card]
-  (when-let [e (first (filter #(= card (:card %)) (:entries places)))]
-    (find-page places {:page (get-in e [:place :page])})))
+  "Does the page hold a live card, so a client is shown it?"
+  [cards page]
+  (live? cards (:card page)))
 
 (defn decide
   "What op `op` does to the placement, as [event-type data], nil when it
@@ -125,12 +141,12 @@
   \"unplace\" :card :place :to}, with the place as a role or a client says
   it (place-of).
 
-  place puts `card` at `place`; with `to` it also says where among the
-  page's cards. move puts a page at position `to` among the pages: the
-  page `place` names, or the page `card` is on. unplace takes `card` off
-  `place` (or the page it is on), and with no card takes the whole page
-  away. A page holds one screen for now, so placing a second screen on a
-  page is refused. `cards` are the cards there are now."
+  place puts `card`, any active card, at `place`. A page holds one card,
+  so a card already there goes back to the board, and a card that was on
+  another page leaves it. move puts a page at position `to` among the
+  pages: the page `place` names, or the page `card` is on. unplace takes
+  `card` off `place` (or the page it is on), and with no card takes the
+  whole page away. `cards` are the cards there are now."
   [places cards {:keys [op card place to]}]
   (when-not (ops op)
     (refuse! (str "A placement op is place, move or unplace, not " (pr-str op) ".")))
@@ -143,32 +159,30 @@
         to! (fn []
               (when-not (and (integer? to) (>= to 0))
                 (refuse! (str op " needs `to`, a position from 0.")))
-              to)
-        mine (when page (entries-of places (:id page)))]
+              to)]
     (case op
       "place"
       (do (when-not wanted (refuse! place-help))
           (when-not (integer? card) (refuse! "place needs a card, by number."))
           (when-not (live? cards card)
-            (refuse! :not-found (str "There is no card " card " that can be placed. Only a screen a role"
-                                     " lays out itself is placed, and not an archived one.")))
+            (refuse! :not-found (str "There is no card " card " that can be placed: it is archived or there is"
+                                     " no such number. Read `cards` for the numbers, and restore an archived card first.")))
           (cond
-            (some #(= card (:card %)) mine)
-            (when (some? to) ["place/moved" {:place place* :card card :to (to!)}])
-            (some #(live? cards (:card %)) mine)
-            (refuse! :conflict (str "A page holds one screen, and \"" (get-in page [:title :text]) "\" has one."
-                                    " Replace that screen's components, or use another title."))
-            (and (not page) (>= (count (filter #(shown? places cards %) (:pages places))) max-pages))
+            (= card (:card page)) nil
+            (and (not page)
+                 (>= (- (count (filter #(shown? cards %) (:pages places)))
+                        (if (some->> (page-of-card places card) (shown? cards)) 1 0))
+                     max-pages))
             (refuse! :conflict (str "There are at most " max-pages " pages. Remove one first."))
-            :else ["place/added" (cond-> {:card card :place place*} (some? to) (assoc :to (to!)))]))
+            :else ["place/added" {:card card :place place*}]))
 
       "move"
-      (do (when-not page (refuse! :not-found "There is no such page."))
+      (do (when-not page (refuse! :not-found (str "There is no such page." (when-not (:page wanted) no-page-fix))))
           ;; `to` counts the pages a client is shown, after the board. A
-          ;; page whose surfaces are archived is not among them, so the
+          ;; page whose card is archived is not among them, so the
           ;; event records the place in the whole list, next to the page
           ;; that is to follow or precede it.
-          (let [shown (mapv :id (filter #(shown? places cards %) (:pages places)))
+          (let [shown (mapv :id (filter #(shown? cards %) (:pages places)))
                 others (filterv #(not= (:id page) %) shown)
                 to (min (to!) (count others))
                 whole (filterv #(not= (:id page) %) (mapv :id (:pages places)))
@@ -179,9 +193,9 @@
               ["place/moved" {:place place* :to at}])))
 
       "unplace"
-      (do (when-not page (refuse! :not-found "There is no such page."))
-          (when (and (integer? card) (not-any? #(= card (:card %)) mine))
-            (refuse! :not-found "That card is not on that page."))
+      (do (when-not page (refuse! :not-found (str "There is no such page." (when-not (:page wanted) no-page-fix))))
+          (when (and (integer? card) (not= card (:card page)))
+            (refuse! :not-found "That card is not on that page. `cards` says which page it is on; name that page, or omit `place`."))
           ["place/removed" (cond-> {:place place*} (integer? card) (assoc :card card))]))))
 
 ;; --- folding
@@ -205,57 +219,37 @@
     page (:id (find-page places {:page page}))
     (string? title) (or (:id (find-page places {:title title})) n)))
 
+(defn- drop-page [places pid]
+  (update places :pages (fn [ps] (filterv #(not= pid (:id %)) ps))))
+
 (defn- added [places {n :seq :keys [labels data]}]
-  (let [{:keys [card place to]} data
+  (let [{:keys [card place]} data
         pid (page-ref places place n)]
     (if (or (nil? pid) (not (integer? card)))
       places
-      (let [places (if (find-page places {:page pid})
+      (let [;; the card leaves any page it was on; a page it leaves is empty
+            places (reduce drop-page places
+                           (keep #(when (and (= card (:card %)) (not= pid (:id %))) (:id %)) (:pages places)))
+            places (if (find-page places {:page pid})
                      places
-                     (update places :pages conj {:id pid :title {:text (:title place) :labels (union labels) :rev n}}))
-            es (:entries places)
-            mine (entries-of places pid)]
-        (if (some #(= card (:card %)) mine)
-          places
-          (let [at (if (integer? to) (min (max to 0) (count mine)) (count mine))
-                idx (cond (< at (count mine)) (index-of es (nth mine at))
-                          (seq mine) (inc (index-of es (peek mine)))
-                          :else (count es))
-                entry {:card card :place {:kind "page" :page pid}}]
-            (assoc places :entries (vec (concat (subvec es 0 idx) [entry] (subvec es idx))))))))))
+                     (update places :pages conj {:id pid :title {:text (:title place) :labels (union labels) :rev n}}))]
+        (update places :pages (fn [ps] (mapv #(if (= pid (:id %)) (assoc % :card card) %) ps)))))))
 
 (defn- moved [places {n :seq :keys [data]}]
-  (let [{:keys [card place to]} data
+  (let [{:keys [place to]} data
         pid (page-ref places place n)]
-    (cond
-      (or (nil? pid) (not (integer? to))) places
-      (integer? card)
-      (let [es (:entries places)
-            mine (entries-of places pid)
-            i (index-of mine (first (filter #(= card (:card %)) mine)))]
-        (if (neg? i)
-          places
-          (let [slots (keep-indexed (fn [k e] (when (on-page? e pid) k)) es)]
-            (assoc places :entries (reduce (fn [acc [slot e]] (assoc acc slot e))
-                                           es (map vector slots (move-to mine i to)))))))
-      :else
+    (if (or (nil? pid) (not (integer? to)))
+      places
       (let [i (index-of (mapv :id (:pages places)) pid)]
         (if (neg? i) places (update places :pages move-to i to))))))
 
 (defn- removed [places {n :seq :keys [data]}]
   (let [{:keys [card place]} data
         pid (page-ref places place n)
-        drop-page #(update % :pages (fn [ps] (filterv (fn [p] (not= pid (:id p))) ps)))]
-    (cond
-      (nil? pid) places
-      (integer? card)
-      (let [places (update places :entries
-                           (fn [es] (filterv #(not (and (= card (:card %)) (on-page? % pid))) es)))]
-        (if (seq (entries-of places pid)) places (drop-page places)))
-      :else
-      (-> places
-          (update :entries (fn [es] (filterv #(not (on-page? % pid)) es)))
-          drop-page))))
+        page (when pid (find-page places {:page pid}))]
+    (if (and page (or (not (integer? card)) (= card (:card page))))
+      (drop-page places pid)
+      places)))
 
 (defn fold
   "The placement once a place event is folded in. An event that names
@@ -271,16 +265,14 @@
 
 (defn arrangement
   "The pages as a client draws them, in order: the board, then each page
-  that holds a live surface among `cards`, as {:id :kind :title :cards}
-  with the id of its surface. A page holds one surface: when events leave
-  it several live ones (a card archived and restored after another was
-  placed), the newest placed is the page's and the rest go to the board. The board's :cards are the
-  active cards that are on no page."
+  whose card is active among `cards`, as {:id :kind :title :cards} with
+  the id of its card. A page is one slot, so :cards holds one id. The
+  board's :cards are the active cards that are on no page, a page's
+  archived card among them no more than any archived card is."
   [places cards]
-  (let [pages (for [{:keys [id title]} (:pages places)
-                    :let [ids (vec (take-last 1 (filter #(live? cards %) (map :card (entries-of places id)))))]
-                    :when (seq ids)]
-                {:id (page-id id) :kind "page" :title title :cards ids})
+  (let [pages (for [{:keys [id title card]} (:pages places)
+                    :when (live? cards card)]
+                {:id (page-id id) :kind "page" :title title :cards [card]})
         placed (set (mapcat :cards pages))
         on-board (vec (sort (filter #(and (cards/active? (get cards %)) (not (placed %))) (keys cards))))]
     (into [{:id board-id :kind "board" :title {:text "Board" :labels [] :rev 0} :cards on-board}] pages)))

@@ -48,8 +48,8 @@
             (gen/vector gen-event 0 40)))
 
 (defn- world
-  "Cards 1 to 3 are live surfaces; 4 is an archived surface, 5 a checklist,
-  and 6 to 8 are not there at all."
+  "Cards 1 to 3 are active surfaces; 4 is an archived surface, 5 an active
+  checklist, and 6 to 8 are not there at all."
   []
   (let [surface {:kind "surface" :status :active}]
     {1 surface 2 surface 3 surface
@@ -58,17 +58,19 @@
 
 (defn- folded [events] (reduce places/fold places/empty-places events))
 
-(deftest i2-the-arrangement-names-only-live-surfaces-each-once-per-place
+(deftest i2-the-arrangement-names-only-active-cards-each-on-one-page
   (check 400
          (prop/for-all [events gen-events]
            (let [cards (world)
-                 live (set (keep (fn [[id c]] (when (and (= "surface" (:kind c)) (= :active (:status c))) id)) cards))
+                 live (set (keep (fn [[id c]] (when (= :active (:status c)) id)) cards))
                  arr (places/arrangement (folded events) cards)
                  pages (rest arr)]
              (and (= "board" (:id (first arr)))
                   (every? (fn [p] (every? live (:cards p))) pages)
                   (every? (fn [p] (and (seq (:cards p)) (= (:cards p) (vec (distinct (:cards p)))))) pages)
                   (= (map :id pages) (distinct (map :id pages)))
+                  ;; a card is on one page
+                  (let [placed (mapcat :cards pages)] (= placed (distinct placed)))
                   ;; a card the board holds is on no page
                   (empty? (filter (set (mapcat :cards pages)) (:cards (first arr)))))))))
 
@@ -101,11 +103,11 @@
         (is (= [11 10] (map :id (:pages (mv 0)))))
         (is (= [10 11] (map :id (:pages (mv 1)))))
         (is (= [10 11] (map :id (:pages (mv 99)))))))
-    (testing "remove takes a card off, and the page goes with its last card"
+    (testing "remove takes a card off, and the page goes with it"
       (let [gone (reduce places/fold places
                          [{:seq 12 :type "place/removed" :labels [] :data {:place {:kind "page" :page 10} :card 1}}])]
         (is (= [11] (map :id (:pages gone))))
-        (is (= [2] (map :card (:entries gone))))))
+        (is (= [2] (map :card (:pages gone))))))
     (testing "a page's title keeps the labels of the event that wrote it"
       (is (= ["contaminated"]
              (get-in (folded [(assoc (add 10 1 "Grants") :labels ["contaminated"])]) [:pages 0 :title :labels]))))))
@@ -118,12 +120,14 @@
         d #(places/decide %1 cards %2)]
     (is (= ["place/added" {:card 2 :place {:kind "page" :title "Trips"}}]
            (d places {:op "place" :card 2 :place {"page" "Trips"}})))
-    (testing "a title that names a page finds it, spaces and case aside"
-      (is (str/includes? (refusal #(d places {:op "place" :card 2 :place {"page" " GRANTS "}})) "holds one screen")))
-    (testing "only a live surface is placed"
-      (is (str/includes? (refusal #(d places {:op "place" :card 5 :place {"page" "A"}})) "no card 5"))
-      (is (str/includes? (refusal #(d places {:op "place" :card 4 :place {"page" "A"}})) "no card 4"))
-      (is (str/includes? (refusal #(d places {:op "place" :card 99 :place {"page" "A"}})) "no card 99")))
+    (testing "a title that names a page finds it, spaces and case aside, and the new card takes the page"
+      (is (= ["place/added" {:card 2 :place {:kind "page" :page 10}}]
+             (d places {:op "place" :card 2 :place {"page" " GRANTS "}}))))
+    (testing "any active card is placed, and the refusal for the rest says what to do"
+      (is (= ["place/added" {:card 5 :place {:kind "page" :title "A"}}]
+             (d places {:op "place" :card 5 :place {"page" "A"}})))
+      (is (str/includes? (refusal #(d places {:op "place" :card 4 :place {"page" "A"}})) "restore an archived card"))
+      (is (str/includes? (refusal #(d places {:op "place" :card 99 :place {"page" "A"}})) "Read `cards`")))
     (testing "placing where it already is changes nothing"
       (is (nil? (d places {:op "place" :card 1 :place {"page" "Grants"}}))))
     (testing "a place is a title or an id, and nothing else"
@@ -140,8 +144,11 @@
     (testing "at most max-pages pages"
       (let [many (folded (for [i (range places/max-pages)]
                            {:seq (+ 10 i) :type "place/added" :labels []
-                            :data {:card 1 :place {:kind "page" :title (str "P" i)}}}))]
-        (is (str/includes? (refusal #(d many {:op "place" :card 2 :place {"page" "One more"}})) "at most"))))))
+                            :data {:card (+ 20 i) :place {:kind "page" :title (str "P" i)}}}))
+            all (into cards (for [i (range places/max-pages)] [(+ 20 i) {:kind "note" :status :active}]))]
+        (is (str/includes? (refusal #(places/decide many all {:op "place" :card 2 :place {"page" "One more"}})) "at most"))
+        (is (some? (places/decide many all {:op "place" :card 20 :place {"page" "P1"}}))
+            "an existing page is not a new one")))))
 
 ;; --- through relay.core
 
@@ -167,7 +174,7 @@
 (deftest a-card-refused-for-its-place-is-not-added
   (let [state (seeded)]
     (is (some? (refusal #(run state "hub" :card/add (assoc packing :place {"home" true})))))
-    (is (some? (refusal #(run state "hub" :card/add {:kind "note" :title "n" :text "x" :place {"page" "N"}}))))
+    (is (some? (refusal #(run state "hub" :card/add {:kind "note" :title "n" :text "x" :place {"page" "Board"}}))))
     (is (empty? (:cards state)))))
 
 (deftest a-role-places-moves-and-unplaces-with-card-op
@@ -281,23 +288,62 @@
                               (empty? (filter (set placed) (:cards (first arr)))))))
                      steps)))))
 
-(deftest a-restored-card-does-not-share-a-page
-  (let [add (fn [seq card] {:seq seq :type "place/added" :labels [] :data {:card card :place {:kind "page" :title "A"}}})
+(deftest a-page-is-one-slot
+  (let [add (fn [seq card title] {:seq seq :type "place/added" :labels [] :data {:card card :place {:kind "page" :title title}}})
         archived (assoc-in (world) [1 :status] :archived)
-        places (folded [(add 10 1) (add 11 2)])]
-    (is (= [[2]] (map :cards (rest (places/arrangement places archived)))))
-    (is (= [[2]] (map :cards (rest (places/arrangement places (world)))))
-        "restoring card 1 leaves the newest on the page")
-    (is (some #{1} (:cards (first (places/arrangement places (world))))) "card 1 is back on the board")))
+        places (folded [(add 10 1 "A") (add 11 2 "A")])
+        pages #(map :cards (rest (places/arrangement places %)))]
+    (testing "placing a second card replaces the first, which goes back to the board"
+      (is (= [[2]] (pages (world))))
+      (is (some #{1} (:cards (first (places/arrangement places (world)))))))
+    (testing "restoring the replaced card does not bring it back to the page"
+      (is (= [[2]] (pages archived)))
+      (is (= [[2]] (pages (world)))))
+    (testing "a card is on one page: placing it elsewhere empties the page it left"
+      (let [moved (folded [(add 10 1 "A") (add 11 2 "B") (add 12 1 "B")])]
+        (is (= [11] (map :id (:pages moved))) "A is gone, and B, made first, holds card 1")
+        (is (= [[1]] (map :cards (rest (places/arrangement moved (world))))))
+        (is (some #{2} (:cards (first (places/arrangement moved (world))))))))
+    (testing "an archived card leaves its page hidden, and restoring brings it back while it is the slot's"
+      (let [one (folded [(add 10 1 "A")])]
+        (is (= ["board"] (map :id (places/arrangement one archived))))
+        (is (= ["board" "page-10"] (map :id (places/arrangement one (world)))))))
+    (testing "a place with to places the same, since a page has one slot"
+      (is (= ["place/added" {:card 2 :place {:kind "page" :page 10}}]
+             (places/decide (folded [(add 10 1 "A")]) (world) {:op "place" :card 2 :place {"page" "A"} :to 0}))))
+    (testing "a card already on the page changes nothing"
+      (is (nil? (places/decide (folded [(add 10 1 "A")]) (world) {:op "place" :card 1 :place {"page" "A"}}))))))
+
+(deftest page-titles-are-folded-and-board-is-reserved
+  (let [zw (str (char 0x200B))
+        full (str (char 0xFF27) "rants")
+        cyr (str "Gr" (char 0x0430) "nts")
+        places (folded [{:seq 10 :type "place/added" :labels [] :data {:card 1 :place {:kind "page" :title "Grants"}}}])
+        d #(places/decide places (world) {:op "place" :card 2 :place {"page" %}})]
+    (testing "a lookalike title finds the page that is there"
+      (doseq [t [(str "Gr" zw "ants") full (str "GRANTS" zw) (str "  " zw "grants ")]]
+        (is (= ["place/added" {:card 2 :place {:kind "page" :page 10}}] (d t)) (pr-str t))))
+    (testing "a title in another script's lookalike letters is refused"
+      (is (str/includes? (refusal #(d cyr)) "mix scripts")))
+    (testing "Board is relay's own, whatever it is dressed in"
+      (doseq [t ["Board" "board" " BOARD " (str "Bo" zw "ard") (str (char 0xFF22) "oard")]]
+        (is (str/includes? (refusal #(d t)) "relay's own first page") (pr-str t))))
+    (testing "a title with nothing that shows is refused"
+      (is (some? (refusal #(d zw)))))
+    (testing "folding finds one page whatever the events spell"
+      (is (= [10] (map :id (:pages (folded [{:seq 10 :type "place/added" :labels [] :data {:card 1 :place {:kind "page" :title "Grants"}}}
+                                            {:seq 11 :type "place/added" :labels [] :data {:card 2 :place {:kind "page" :title full}}}]))))))))
 
 (deftest pages-with-no-live-surface-neither-count-nor-take-a-position
   (let [cards (world)
         add (fn [seq card title] {:seq seq :type "place/added" :labels [] :data {:card card :place {:kind "page" :title title}}})
         archived (assoc-in cards [1 :status] :archived)]
     (testing "twelve archived pages do not block a new one"
-      (let [many (folded (for [i (range places/max-pages)] (add (+ 10 i) 1 (str "P" i))))]
-        (is (some? (places/decide many archived {:op "place" :card 2 :place {"page" "New"}})))
-        (is (str/includes? (refusal #(places/decide many cards {:op "place" :card 2 :place {"page" "New"}})) "at most"))))
+      (let [many (folded (for [i (range places/max-pages)] (add (+ 10 i) (+ 20 i) (str "P" i))))
+            live (into cards (for [i (range places/max-pages)] [(+ 20 i) {:kind "note" :status :active}]))
+            gone (into cards (for [i (range places/max-pages)] [(+ 20 i) {:kind "note" :status :archived}]))]
+        (is (some? (places/decide many gone {:op "place" :card 2 :place {"page" "New"}})))
+        (is (str/includes? (refusal #(places/decide many live {:op "place" :card 2 :place {"page" "New"}})) "at most"))))
     (testing "move counts only the pages a client is shown"
       ;; pages: H (card 1, archived below), A (2), B (3)
       (let [pl (folded [(add 10 1 "H") (add 11 2 "A") (add 12 3 "B")])

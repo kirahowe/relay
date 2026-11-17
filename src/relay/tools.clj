@@ -828,7 +828,7 @@
                       " in groups under headings or text beside the boxes, lay the"
                       " card out yourself as a surface (`components`, `data`): read `cards` with `catalog`"
                       " first, which says what a surface may hold. A surface the operator will come back to is"
-                      " best on a page of its own (`place`). Keep a card current with card_op and"
+                      " best on a page of its own (`place`), and that goes for a checklist, a tracker or a note too. Keep a card current with card_op and"
                       " archive it when it is finished.")
     :parameters (obj {:kind {:type "string" :enum cards/kinds}
                       :title {:type "string" :description "One line."}
@@ -839,9 +839,9 @@
                       :components {:type "array" :items {:type "object"}
                                    :description "A surface's components, a flat list, one with the id root."}
                       :data {:type "object" :description "The JSON a surface's components read."}
-                      :place {:type "object" :description (str "Where the operator finds a surface: {\"page\": \"A title\"} puts it on"
-                                                              " the page of that name, listed beside the others, and makes the page"
-                                                              " if there is none. A page holds one surface.")}}
+                      :place {:type "object" :description (str "Where the operator finds this card: {\"page\": \"A title\"} puts it on"
+                                                              " the page of that name in their sidebar, and makes the page if there"
+                                                              " is none. A page holds one card, and a card is on one page.")}}
                      "kind" "title")
     :run (fn [sys actor labels args]
            (let [e (first (submit sys actor labels :card/add args))]
@@ -859,7 +859,7 @@
                       " rename_column, remove_row, remove_column (a tracker); write (a note). `text` is the"
                       " new text. On a surface: data writes `value` at `path` of its data (null removes it),"
                       " components replaces every component, and input ticks or unticks a box as the operator"
-                      " would. place puts a surface on a page (`place`: {\"page\": \"A title\"}), unplace takes it off, and"
+                      " would. place puts a card on a page (`place`: {\"page\": \"A title\"}), unplace takes it off, and"
                       " move puts the page it is on at position `to` among the pages (0 first). Give `seen`, the card's rev when you last read it (the header shows"
                       " it as \"rev N\"), with an edit so that you do not overwrite a newer one. A surface's"
                       " ops need it, and each answer gives the new rev.")
