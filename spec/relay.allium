@@ -1151,8 +1151,11 @@ entity Page {
     title: CardText
     -- Its position among the pages.
     order: Integer
-    -- The surface cards on it, in order. A page holds one for now.
-    cards: List<Card>
+    -- The active card on it, of any kind. A page is one slot: placing a
+    -- card replaces it (the old one goes back to the board) and takes the
+    -- card off any other page. An archived card leaves the page hidden
+    -- until it is restored.
+    card: Card
 }
 
 -- A screen a role lays out for the board, in A2UI v1.0: components from
@@ -4202,27 +4205,29 @@ rule AddCard {
 
 -- A card added with a place is placed by the event that follows it
 -- (place/added), in the same command: when the place is refused, so is the
--- card. Only an active surface is placed. A page is named by its title
--- (a role) or its id (a client): a title that names a page finds it,
--- spaces and case aside, and one that does not makes it. A page holds one
--- surface, and there are at most config.max_pages pages. place, move and
--- unplace write place/added, place/moved and place/removed. A page that
--- holds no active surface is not in the arrangement, so archiving a
--- page's surface takes its page away until the card is restored, and the
--- arrangement names at most one card per page, the newest placed that is
--- active, whatever the events say; the others are on the board. A page
--- with no active surface does not count toward max_pages, and move's
--- position counts the listed pages only. Folding the same events always gives the same arrangement.
-rule PlaceSurface {
+-- card. Any active card is placed, whatever its kind. A page is named by
+-- its title (a role) or its id (a client): a title that names a page finds
+-- it, with hidden characters and lookalike forms folded away, spaces and
+-- case aside, and one that does not makes it. "Board" is relay's own
+-- title and is refused, as is a title with a mixed-script word. A page is
+-- one slot: placing a card sets the page's card, the card it replaced goes
+-- back to the board, and the card leaves any other page; there are at most
+-- config.max_pages pages. place, move and unplace write place/added,
+-- place/moved and place/removed. A page whose card is archived is not in
+-- the arrangement, so archiving a page's card takes its page away until
+-- the card is restored, while the slot still names it. A page with no
+-- active card does not count toward max_pages, and move's position counts
+-- the listed pages only. Folding the same events always gives the same
+-- arrangement.
+rule PlaceCard {
     when: PlaceRequested(caller, card, place, to)
 
     requires: caller.is_operator or (caller.is_role and not caller.is_public)
-    requires: card.kind = surface and card.status = active
-    requires: is_page_title(place)   -- black box: relay.places/place-of; one line, up to config.max_page_title characters
-    requires: place.page != null implies place.page.cards.count = 0 or card in place.page.cards
+    requires: card.status = active
+    requires: is_page_title(place)   -- black box: relay.places/place-of; one line, up to config.max_page_title characters, not "Board" once folded
     requires: place.page != null or Pages.count < config.max_pages
 
-    ensures: card in place.page.cards
+    ensures: place.page.card = card
 
     @guidance
         -- A role says {"page": "A title"} in card_add or card_op; a
@@ -4230,8 +4235,9 @@ rule PlaceSurface {
         -- or removes a page and is the operator's with no labels. The
         -- page's title keeps the labels of the event that wrote it, as a
         -- card's title does, and a client is sent it made safe with them.
-        -- Removing a page puts its surface back on the board. Nothing a
-        -- placement does changes a card or what is in it.
+        -- Removing a page puts its card back on the board. Nothing a
+        -- placement does changes a card or what is in it. A refusal says
+        -- what to change.
 }
 
 rule ChangeCard {

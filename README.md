@@ -1177,14 +1177,19 @@ one the client showed. A `seen` past the card's rev
 is refused too, since no client can have read it. Ticks and cell states go to
 whoever wrote last.
 
-A surface can also be placed on a page: a place of its own that clients
+Any active card can also be placed on a page: a place of its own that clients
 list in their sidebar and draw in the main area, such as a page for grant
-applications. A role asks for it with `place` on `card_add`, `{"page":
+applications. The steward does this whenever you ask it to keep track of
+something, and says where to look. A role asks for it with `place` on `card_add`, `{"page":
 "Grants"}`, or with `card_op` and the ops `place`, `unplace` and `move`.
 The arrangement lives in the log (`place/added`, `place/moved` and
 `place/removed`), so every client draws the same app. The board is a page
-relay places itself, first of all. A page holds one surface for now, and a
-page whose surface is archived leaves the sidebar until it is restored.
+relay places itself, first of all. A page is one slot: it holds one card, and a card is on one page.
+Placing a card on a page replaces the page's card, which goes back to the
+board, and takes the card off the page it was on. A page whose card is
+archived leaves the sidebar until the card is restored. The title "Board"
+is relay's own, and titles that differ only by hidden or lookalike
+characters name the same page.
 Clients read the arrangement as `pages` in `_relay/cards` and
 `_relay/cards/changed`, and the operator reorders or removes a page with
 `_relay/pages/op`. A page is the first kind of place; the home screen, a

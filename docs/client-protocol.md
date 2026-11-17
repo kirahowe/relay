@@ -126,7 +126,7 @@ command line instead.
 
 ### Pages
 
-A page is a place a surface card is put, listed in the client's sidebar
+A page is a place a card of any kind is put, listed in the client's sidebar
 and drawn in its main area. The arrangement is in relay's log, so every
 client draws the same app. A Page is `{"id": string, "kind": "board" or
 "page", "title": {"text": string, "outsider": bool}, "cards": [int]}`.
@@ -136,11 +136,10 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
   board a client already draws. The others follow in the order the operator
   sees them, each `"kind": "page"` with an id such as `"page-41"` that stays
   the same for the page's life, however pages are moved.
-- A page's `cards` are the ids of the surface cards on it, in order, all
-  active. A page that holds no active surface is not listed, and does not
-  count toward the most pages. A page holds one surface for now: if events
-  leave it several, the newest placed is the page's and the others are on
-  the board. The cards themselves come in
+- A page's `cards` are the ids of the cards on it, all active: one, since
+  a page is one slot and a card is on one page. A page whose card is
+  archived is not listed, and does not count toward the most pages. The
+  cards themselves come in
   `cards` as every card does: a client finds each by id.
 - `title` is ready to show, as a card's text is: when `outsider` is true
   its links are broken, and hidden characters and newlines are shown as
@@ -150,8 +149,8 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
 - A card on a page is also in `cards` of the answer and of every change,
   as before. A client draws it on its page and not on the board.
 - relay-tui: PAGES in the sidebar lists the pages in order, `enter` on
-  one opens it in the main area at full width with the card's surface
-  drawn as on the board, and it keeps the page by its id.
+  one opens it in the main area at full width with the card (a checklist,
+  tracker, note or surface) drawn as on the board, and it keeps the page by its id.
 
 ### `_relay/pages/op`
 
@@ -161,7 +160,7 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
   position among the pages after the board, from 0, and only `move` takes
   it. Any other parameter is refused (-32602).
 - Answer: `{"pages": [Page], "changed": bool}`. `changed` is false when the
-  op would change nothing. A removed page's surface is not archived: it
+  op would change nothing. A removed page's card is not archived: it
   goes back to the board.
 - Errors: -32602 for the params; -32000 for relay's refusal, such as a page
   that does not exist.
