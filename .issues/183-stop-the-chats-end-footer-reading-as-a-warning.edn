@@ -1,0 +1,11 @@
+{:id 183
+ :title "Stop the chats-end footer reading as a warning"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "183-stop-the-chats-end-footer-reading-as-a-warning.md"}

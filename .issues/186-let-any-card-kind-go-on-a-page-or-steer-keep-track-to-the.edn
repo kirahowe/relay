@@ -1,0 +1,11 @@
+{:id 186
+ :title "Let any card kind go on a page, or steer keep-track to the one kind that can"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#102" "relay#165" "relay#174" "relay#177" "relay#178" "relay#179" "relay#181"}
+ :details "186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md"}

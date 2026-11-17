@@ -39,3 +39,8 @@ A first draft, for whoever builds this to tighten.
 Needs relay#106.
 
 ## Log
+
+## Seen again
+
+- 2026-11-17, phase P1 (kind: stumble): The reply says 'I'll add a row for each' and asks for grant details in chat, so Kira would be retyping the data she meant to enter on a page.
+

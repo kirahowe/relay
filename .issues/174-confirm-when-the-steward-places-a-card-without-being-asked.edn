@@ -1,0 +1,11 @@
+{:id 174
+ :title "Confirm when the steward places a card without being asked"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "174-confirm-when-the-steward-places-a-card-without-being-asked.md"}

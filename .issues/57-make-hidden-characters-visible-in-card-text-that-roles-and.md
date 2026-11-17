@@ -47,3 +47,8 @@ lists a card only when its labels are already within the session's.
       `\u{XXXX}` for every kind.
 
 ## Log
+
+## Seen again
+
+- 2026-11-17, phase P1 (kind: tests, file: test/relay/places_test.clj): The new test `a-page-title-reaches-a-client-made-safe` (line 315) kills the safe-text mutant: in an isolated copy, both its zero-width and link assertions failed. It covers only part of the suggested fix, though. Nothing checks that the hidden character is shown visibly rather than silently dropped. And `pages-over-relay-acp` in cards_acp_test.clj still uses only the plain title "Grants", so the safety check does not run end to end over relay-acp. Fix: Assert that the shown text contains the visible marker safe-text produces for U+200B, using a literal expected string rather than a call to safe-text. Add a contaminated title with a zero-width character and a URL to `pages-over-relay-acp`, and assert the same independent facts on the wire.
+

@@ -67,3 +67,8 @@ which is what relay#109 and #132 do.
 Related: relay#141, relay#110, relay#100, relay#146.
 
 ## Log
+
+## Seen again
+
+- 2026-11-17, phase P1 (kind: deferred): Per-line key targeting inside an open card is still by line number (relay#151 is unchanged); only page selection is by id.
+

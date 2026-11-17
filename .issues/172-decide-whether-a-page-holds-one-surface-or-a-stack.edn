@@ -1,0 +1,11 @@
+{:id 172
+ :title "Decide whether a page holds one surface or a stack"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#185"}
+ :details "172-decide-whether-a-page-holds-one-surface-or-a-stack.md"}

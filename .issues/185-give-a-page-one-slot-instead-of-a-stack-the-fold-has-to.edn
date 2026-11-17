@@ -1,0 +1,11 @@
+{:id 185
+ :title "Give a page one slot instead of a stack the fold has to pick from"
+ :status :inbox
+ :type :chore
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#159" "relay#162" "relay#163" "relay#172" "relay#175" "relay#176"}
+ :details "185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md"}

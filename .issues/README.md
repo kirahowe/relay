@@ -8,6 +8,10 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [119](119-decide-whether-a-link-in-text-no-outsider-shaped-is-left-as.md) | Decide whether a link in text no outsider shaped is left as written | feature | P2 |
+| [172](172-decide-whether-a-page-holds-one-surface-or-a-stack.md) | Decide whether a page holds one surface or a stack | feature | P2 |
+| [175](175-decide-what-archiving-a-card-does-to-its-page-places.md) | Decide what archiving a card does to its page places | feature | P2 |
+| [176](176-decide-whether-a-card-may-sit-on-two-pages-at-once.md) | Decide whether a card may sit on two pages at once | feature | P2 |
+| [185](185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md) | Give a page one slot instead of a stack the fold has to pick from | chore | P2 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
 
 ### Ready
@@ -18,6 +22,10 @@
 | [148](148-keep-a-button-label-holding-from-reading-as-two-buttons.md) | Keep a button label holding ] [ from reading as two buttons | bug | P1 |
 | [152](152-make-shown-text-safe-in-one-place-and-carry-every.md) | Make shown text safe in one place, and carry every followable address as data | chore | P1 |
 | [153](153-read-every-json-number-exactly-in-the-log-and-in-tool.md) | Read every JSON number exactly, in the log and in tool results | chore | P1 |
+| [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
+| [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
+| [186](186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md) | Let any card kind go on a page, or steer keep-track to the one kind that can | chore | P1 |
+| [187](187-make-relay-tui-read-what-a-page-shows-from-the-arrangement.md) | Make relay-tui read what a page shows from the arrangement, not from every card | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -29,6 +37,12 @@
 | [121](121-decide-how-far-outside-text-is-broken-file-names-that-are.md) | Decide how far outside text is broken: file names that are also hosts, and schemes that are not web addresses | feature | P2 |
 | [151](151-make-a-relay-tui-key-act-on-the-target-the-operator-saw-not.md) | Make a relay-tui key act on the target the operator saw, not a cursor position | chore | P2 |
 | [154](154-settle-the-waking-memo-with-one-call-relay-checks-not-a.md) | Settle the waking memo with one call relay checks, not a sequence the model remembers | chore | P2 |
+| [164](164-assert-the-open-page-s-selection-in-the-rapid-property-test.md) | Assert the open page's selection in the rapid property test | feature | P2 |
+| [166](166-add-relay-tui-keys-to-reorder-or-remove-a-page.md) | Add relay-tui keys to reorder or remove a page | feature | P2 |
+| [167](167-show-a-card-s-page-in-the-cards-read-tool-and-card-header.md) | Show a card's page in the cards read tool and card header | feature | P2 |
+| [180](180-render-the-card-reference-in-a-reply-as-a-link-not-raw.md) | Render the card reference in a reply as a link, not raw markup | feature | P2 |
+| [181](181-make-a-tracker-card-s-rows-agree-with-what-the-steward.md) | Make a tracker card's rows agree with what the steward describes | feature | P2 |
+| [182](182-make-the-path-to-pages-discoverable-from-the-roles-focus.md) | Make the path to Pages discoverable from the Roles focus | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -54,11 +68,17 @@
 | [147](147-teach-relay-macos-the-button-of-relay-106.md) | Teach relay-macos the Button of relay#106 | feature | P3 |
 | [149](149-list-every-prepend-character-in-relay-tui-s-test-judge.md) | List every Prepend character in relay-tui's test judge | chore | P3 |
 | [155](155-build-a-message-s-wire-form-once-whichever-method-sends-it.md) | Build a message's wire form once, whichever method sends it | chore | P3 |
+| [157](157-split-placing-and-card-ops-out-of-the-tools-run-fn.md) | Split placing and card ops out of the tools run fn | feature | P3 |
+| [158](158-sort-the-relay-places-requires-and-wrap-empty-state-s-line.md) | Sort the relay.places requires and wrap empty-state's line | feature | P3 |
+| [160](160-compute-the-page-arrangement-once-per-state-for-cards.md) | Compute the page arrangement once per state for cards-changed | feature | P3 |
+| [183](183-stop-the-chats-end-footer-reading-as-a-warning.md) | Stop the chats-end footer reading as a warning | feature | P3 |
+| [184](184-keep-typed-letters-from-acting-as-commands-after-pressing-3.md) | Keep typed letters from acting as commands after pressing 3 | feature | P3 |
 
 ### Blocked
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
+| [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
 | [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P2 |
@@ -66,6 +86,12 @@
 | [109](109-tell-the-operator-a-card-s-line-has-gone-even-while-a.md) | Tell the operator a card's line has gone even while a refusal is showing | bug | P2 |
 | [117](117-carry-a-live-link-in-a-push-as-an-action-and-check-the.md) | Check what Proton Mail on the phone follows in relay's mail | feature | P2 |
 | [126](126-break-a-link-whose-scheme-has-no-double-slash.md) | Break a link whose scheme has no double slash | bug | P2 |
+| [161](161-count-only-board-cards-in-relay-tui-s-board-hint.md) | Count only board cards in relay-tui's board hint | feature | P2 |
+| [162](162-pick-the-newest-placed-surface-on-a-page-not-the-last-in.md) | Pick the newest placed surface on a page, not the last in order | feature | P2 |
+| [163](163-refuse-a-page-place-that-another-live-surface-outranks.md) | Refuse a page place that another live surface outranks | feature | P2 |
+| [177](177-give-a-keep-track-request-a-page-the-newcomer-can-open.md) | Give a keep-track request a page the newcomer can open | feature | P2 |
+| [178](178-make-the-steward-s-page-placement-agree-with-what-the-tool.md) | Make the steward's page placement agree with what the tool accepts | feature | P2 |
+| [179](179-tell-the-newcomer-which-page-a-kept-track-thing-is-on.md) | Tell the newcomer which page a kept-track thing is on | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [131](131-keys-held-while-connecting-are-replayed-onto-a-restored.md) | Keys held while connecting are replayed onto a restored card and act on it | bug | P3 |
@@ -179,6 +205,12 @@
 | [76](76-fix-the-s5-acp-disconnect-and-s5-acp-wrong-request-id.md) | Fix the s5-acp-disconnect and s5-acp-wrong-request-id pentest scenarios | bug | P2 |
 | [113](113-decide-how-tabs-pages-and-placement-work-above-the-board.md) | Decide how tabs, pages and placement work above the board | feature | P2 |
 | [150](150-revise-how-relay-s-agent-sessions-work-so-a-phase-takes.md) | Revise how relay's agent sessions run a phase | chore | P2 |
+| [159](159-make-a-page-move-s-position-match-the-arrangement-the.md) | Make a page move's position match the arrangement the client sees | feature | P2 |
+| [169](169-carry-the-page-change-into-relay-macos-once-relay-152.md) | Carry the page change into relay-macos once relay#152 settles | feature | P2 |
+| [170](170-commit-the-page-work-in-both-workspaces-at-the-commit-stage.md) | Commit the page work in both workspaces at the Commit stage | feature | P2 |
+| [171](171-run-the-steward-guidance-wording-through-the-humanizer-skill.md) | Run the steward guidance wording through the humanizer skill | feature | P2 |
+| [173](173-decide-whether-the-board-row-stays-first-under-pages-and.md) | Decide whether the Board row stays first under Pages and unmovable | feature | P2 |
+| [174](174-confirm-when-the-steward-places-a-card-without-being-asked.md) | Confirm when the steward places a card without being asked | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

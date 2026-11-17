@@ -1,0 +1,11 @@
+{:id 175
+ :title "Decide what archiving a card does to its page places"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#185"}
+ :details "175-decide-what-archiving-a-card-does-to-its-page-places.md"}

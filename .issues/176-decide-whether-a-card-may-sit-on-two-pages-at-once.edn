@@ -1,0 +1,11 @@
+{:id 176
+ :title "Decide whether a card may sit on two pages at once"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#185"}
+ :details "176-decide-whether-a-card-may-sit-on-two-pages-at-once.md"}

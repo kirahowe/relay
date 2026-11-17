@@ -1,0 +1,11 @@
+{:id 180
+ :title "Render the card reference in a reply as a link, not raw markup"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "180-render-the-card-reference-in-a-reply-as-a-link-not-raw.md"}

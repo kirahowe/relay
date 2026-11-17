@@ -1,0 +1,11 @@
+{:id 177
+ :title "Give a keep-track request a page the newcomer can open"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{186}
+ :related #{"relay#186"}
+ :details "177-give-a-keep-track-request-a-page-the-newcomer-can-open.md"}

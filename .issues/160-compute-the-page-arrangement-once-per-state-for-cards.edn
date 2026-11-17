@@ -1,0 +1,11 @@
+{:id 160
+ :title "Compute the page arrangement once per state for cards-changed"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "160-compute-the-page-arrangement-once-per-state-for-cards.md"}

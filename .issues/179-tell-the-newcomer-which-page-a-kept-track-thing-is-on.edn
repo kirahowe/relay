@@ -1,0 +1,11 @@
+{:id 179
+ :title "Tell the newcomer which page a kept-track thing is on"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{186}
+ :related #{"relay#186"}
+ :details "179-tell-the-newcomer-which-page-a-kept-track-thing-is-on.md"}

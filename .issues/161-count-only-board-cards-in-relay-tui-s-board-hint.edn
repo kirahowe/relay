@@ -1,0 +1,11 @@
+{:id 161
+ :title "Count only board cards in relay-tui's board hint"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{187}
+ :related #{"relay#187"}
+ :details "161-count-only-board-cards-in-relay-tui-s-board-hint.md"}

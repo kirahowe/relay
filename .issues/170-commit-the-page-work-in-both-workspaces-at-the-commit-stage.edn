@@ -1,0 +1,11 @@
+{:id 170
+ :title "Commit the page work in both workspaces at the Commit stage"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "170-commit-the-page-work-in-both-workspaces-at-the-commit-stage.md"}

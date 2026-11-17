@@ -1,0 +1,11 @@
+{:id 159
+ :title "Make a page move's position match the arrangement the client sees"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#185"}
+ :details "159-make-a-page-move-s-position-match-the-arrangement-the.md"}

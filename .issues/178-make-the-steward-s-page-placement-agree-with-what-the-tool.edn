@@ -1,0 +1,11 @@
+{:id 178
+ :title "Make the steward's page placement agree with what the tool accepts"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{186}
+ :related #{"relay#186"}
+ :details "178-make-the-steward-s-page-placement-agree-with-what-the-tool.md"}

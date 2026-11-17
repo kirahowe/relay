@@ -1,0 +1,11 @@
+{:id 164
+ :title "Assert the open page's selection in the rapid property test"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-17"
+ :updated "2026-11-17"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#187"}
+ :details "164-assert-the-open-page-s-selection-in-the-rapid-property-test.md"}
