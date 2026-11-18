@@ -27,3 +27,7 @@ close with nothing to do. Keeping the arm means doing both.
 ## Triage after P2d (2026-11-18, product)
 
 For Kira, left in the inbox. Recommend the Enter route (a '+ add item' line, Enter on an item to rename): it matches decision 9 (Enter goes in or starts typing), leaves no armed mode, and closes relay#297 and #301 with nothing to do. Keeping arming means doing #297 and #301 now; switching later throws them away and changes the board's keys a second time.
+
+## Kira, 2026-11-18
+
+The Enter route: "+ add item" lines and Enter to edit replace a, A, e and E (decision 11). Planned as P2e.

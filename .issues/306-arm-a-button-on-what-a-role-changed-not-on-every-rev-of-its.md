@@ -57,3 +57,7 @@ client does not work it out from its screen. Each option keeps that.
 ## Triage after P2d (2026-11-18, product)
 
 For Kira, left in the inbox. Recommend option 1 (relay sends the rev of the last role change; clients arm and keep Seen on it), placed now at P1 once she says yes. The press right after a save that does nothing hits the grants walk on every entry (E2). Option 3 costs less now but leaves the wait, and relay#112 brings it back. Choosing option 2 or 3 first and moving to 1 later throws that work away.
+
+## Kira, 2026-11-18
+
+Option 1. A button waits only after a role changes its card (decision 11). Planned as P2e.
