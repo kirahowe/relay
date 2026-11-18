@@ -30,10 +30,13 @@ The steward gets what she entered, records it, and the page's list shows the new
 entry. Crude is fine: one place (a page), two new input components, and
 relay-tui only.
 
-Status: built and on main 2026-11-18 (relay pqmnkzwy, relay-tui xswwvzxx).
-Waiting for Kira to try it. Change this to "landed" once she has. The walk met
-E1. E2 depends on relay's minute tick, so a press waits up to a minute for
-the steward (relay#235, #236).
+Status: landed 2026-11-18 (relay pqmnkzwy, relay-tui xswwvzxx). Kira tried it
+and it worked end to end. Her notes: moving around is not intuitive (Tab is
+the only way between form fields, space cycles a choice, the Pages box can't
+be reached with hjkl), the chat should stay on screen so she can shape the
+page while using it, and the right pane has lost its purpose. P2b answers
+them (decision 9). A press still waits up to a minute for the steward
+(relay#235, #236).
 
 ## Experience goals
 
@@ -54,6 +57,13 @@ the steward (relay#235, #236).
   restart.
 - E6 Nothing a role builds can look like relay's own screens (settings, first
   run, consent). Kira can always tell which is which.
+- E7 Moving around relay-tui feels familiar. The arrows always work, hjkl move
+  whenever she is not typing, Enter goes into something and Esc steps back out,
+  Space ticks a box or chooses an option, and Tab is never the only way to
+  reach anything.
+- E8 She shapes a page while using it. From the chat under the page she asks
+  its owner for another field, and after the owner's turn the form has it and
+  what she already entered on the page is still there.
 
 ## Non-goals
 
@@ -109,6 +119,29 @@ the steward (relay#235, #236).
    brew service or launchd. Live evals and dogfood runs share a $25 cap for
    the initiative, at up to about $2 a task without asking. Use the
    `relay-anthropic` keychain key.
+9. **Navigation and layout (Kira, 2026-11-18, after trying the slice).**
+   relay-tui follows familiar TUI conventions (lazygit, yazi, aerc, huh,
+   posting, WAI-ARIA's keyboard patterns) rather than its own.
+   - Two levels. While moving, hjkl and the arrows move between boxes by
+     position (Roles, Pages, the open page or conversation, the chat). Enter
+     goes into a box. Inside, j/k and the arrows move through its items, g/G
+     and Home/End jump to the ends, and Esc steps back out. Tab and shift+tab
+     also move but are never the only way.
+   - Enter opens, presses, or starts typing in a text field. Landing on a
+     field never starts typing. While typing, every letter types, Enter saves
+     the field and moves to the next, Tab moves on, and Esc stops typing.
+   - Space ticks a box or chooses the highlighted option. It never cycles or
+     scrolls. A single choice is a vertical list with (•) and ( ): moving the
+     highlight never changes the choice.
+   - Esc means one thing everywhere: back one level. Ctrl+C interrupts. `i`
+     goes to the chat from anywhere, and PgUp/PgDn scroll the conversation
+     while typing.
+   - The chat stays on screen under an open page: the owner's latest reply and
+     the input. What she types there goes to the page's owner. Enter on the
+     chat box or PgUp opens the whole conversation.
+   - The right pane goes. The board is a page in the sidebar. A reply's cited
+     references show under that reply in the conversation, and Enter on one
+     opens it.
 
 ## Constraints every agent follows
 
@@ -188,6 +221,19 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   page's owner (I4).
 - The steward records the entry and updates the page.
 - Done when the slice above works end to end with the `try_it` commands.
+
+### P2b Familiar navigation, and the chat under a page
+- relay-tui: the layout and keys of decision 9. Remove the right pane; move
+  the board and cited references where decision 9 puts them. Draw the chat
+  under an open page. One keymap in one place, with the help screen, the
+  README and the keymap tests agreeing, and property tests that the arrows
+  work in every focus state, that Space never scrolls, that Esc only goes
+  back, and that every focusable thing is reachable without Tab.
+- relay: steward guidance and one eval case, from the user's words, for
+  adding a field to a page that already has entries, keeping what she entered
+  (E8).
+- Done when Kira can do the grants walk with hjkl, arrows and Enter alone and
+  ask for the submission URL and draft files from under the page (E7, E8).
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
 - A `recall` read tool over closed memos with outcomes, journals (the steward
