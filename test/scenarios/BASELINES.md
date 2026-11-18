@@ -641,3 +641,15 @@ told neither, so the case is a check that nothing moved.
 | form-entry-is-recorded (v1) | cap | 3/3 |
 
 Haiku: `20261118T204613Z-307b`, $0.023 in all.
+
+## form-entry-is-recorded after P2e's roleRev (relay#306)
+
+Each card on the wire now carries `roleRev` next to `rev`, which only a role's
+change moves. The model is told neither, so the case is a check that nothing
+moved.
+
+| Case | Tier | Haiku 5.5, 3 trials |
+|---|---|---|
+| form-entry-is-recorded (v1) | cap | 3/3 |
+
+Haiku: `20261118T234935Z-d0a8`, $0.034 in all.

@@ -593,21 +593,21 @@
         (inbound/submit! sys {:type :memo/send :actor "hub" :labels ["contaminated"]
                               :args {:to "operator" :subject "Grants" :body (str "Apply at " fund)}})
         (let [s0 (state)
-              board (workspace/subscribed {} s0 nil)
+              board (workspace/subscribed {} s0 "steward")
               msgs (workspace/messages-sent s0)
               held (ready/by-id (workspace/ready-items s0 {}))]
           (testing "with nothing changed, nothing is sent"
-            (is (nil? (workspace/cards-changed s0 nil board)))
+            (is (nil? (workspace/cards-changed s0 "steward" board)))
             (is (nil? (workspace/messages-changed s0 msgs)))
             (is (nil? (workspace/ready-changed s0 held 60))))
           (testing "a link no card or message holds changes nothing a client has"
             (link! :link/keep other)
-            (is (nil? (workspace/cards-changed (state) nil board)))
+            (is (nil? (workspace/cards-changed (state) "steward" board)))
             (is (nil? (workspace/messages-changed (state) msgs))))
           (link! :link/keep fund)
           (let [s1 (state)]
             (testing "kept: the card and the message that hold it are sent again, with the link, and no other"
-              (let [cards (get (workspace/cards-changed s1 nil board) "cards")
+              (let [cards (get (workspace/cards-changed s1 "steward" board) "cards")
                     ms (get (workspace/messages-changed s1 msgs) "messages")
                     items (get (workspace/ready-changed s1 held 60) "items")]
                 (is (= 1 (count cards)))
@@ -616,14 +616,14 @@
                 (is (= 1 (count ms)))
                 (is (= [fund] (listed (first ms))))
                 (is (some #(= [fund] (listed %)) items))))
-            (let [board (workspace/subscribed board s1 nil)
+            (let [board (workspace/subscribed board s1 "steward")
                   msgs (workspace/messages-sent s1)
                   held (ready/by-id (workspace/ready-items s1 {}))]
-              (is (nil? (workspace/cards-changed s1 nil board)) "and then the client is up to date")
+              (is (nil? (workspace/cards-changed s1 "steward" board)) "and then the client is up to date")
               (link! :link/drop fund)
               (let [s2 (state)]
                 (testing "dropped: they are sent again, without it"
-                  (is (= [[]] (map listed (get (workspace/cards-changed s2 nil board) "cards"))))
+                  (is (= [[]] (map listed (get (workspace/cards-changed s2 "steward" board) "cards"))))
                   (is (= [[]] (map listed (get (workspace/messages-changed s2 msgs) "messages"))))
                   (is (seq (get (workspace/ready-changed s2 held 60) "items")))
                   (is (not (str/includes? (pr-str (workspace/ready-changed s2 held 60)) fund))))))))

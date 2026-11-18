@@ -165,7 +165,7 @@
 
 (deftest a-card-added-for-a-page-is-placed-by-the-next-event
   (let [[state events] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}))
-        arr (core/arrangement state nil)]
+        arr (core/arrangement state "steward")]
     (is (= ["card/added" "place/added"] (map :type events)))
     (is (= [["board" []] ["page-" [(:seq (first events))]]]
            (map (fn [p] [(str/replace (:id p) #"\d+" "") (:cards p)]) arr)))
@@ -181,14 +181,14 @@
   (let [[state e1] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}))
         id (:seq (first e1))
         [state] (run state "hub" :card/add (assoc packing :title "Trips" :place {"page" "Trips"}))
-        ids #(map :id (rest (core/arrangement % nil)))
+        ids #(map :id (rest (core/arrangement % "steward")))
         [moved] (run state "hub" :place/op {:op "move" :card (+ id 2) :to 0})
         [off] (run moved "hub" :place/op {:op "unplace" :card id :place {"page" "Grants"}})]
     (is (= 2 (count (ids state))))
     (is (= (reverse (ids state)) (ids moved)))
     (is (= 1 (count (ids off))))
     (testing "an unplaced card is on the board again"
-      (is (= [id] (:cards (first (core/arrangement off nil))))))))
+      (is (= [id] (:cards (first (core/arrangement off "steward"))))))))
 
 (defn- with-relay
   "Calls (f sys) with a relay on artificial data: hub, and scout, a public role."
@@ -217,7 +217,7 @@
         (is (every? (set (get-in tools/builtin ["card_op" :parameters :properties :op :enum])) places/ops)))
       (let [added (tools/call! sys "hub" "card_add" (assoc packing :place {:page "Grants"}) [])
             id (parse-long (second (re-find #"Added card (\d+)" (:ok added))))
-            pages #(core/arrangement (inbound/current-state sys) nil)]
+            pages #(core/arrangement (inbound/current-state sys) "steward")]
         (is (= ["board" "page"] (map #(str/replace (:kind %) #"\d+" "") (pages))))
         (is (= [id] (:cards (second (pages)))))
         (testing "a role puts a second screen on another page, and moves its page first"
@@ -248,19 +248,19 @@
 (deftest the-arrangement-reaches-a-client
   (let [[state e1] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}) ["contaminated"])
         id (:seq (first e1))
-        answer (workspace/cards-answer state nil {})]
+        answer (workspace/cards-answer state "steward" {})]
     (testing "the answer lists the board first, then each page, its title made safe"
       (is (= [{"id" "board" "kind" "board" "title" {"text" "Board" "outsider" false} "cards" []}
               {"id" (str "page-" (inc id)) "kind" "page" "title" {"text" "Grants" "outsider" true} "cards" [id]
                "owner" "hub"}]
              (get answer "pages"))))
     (testing "a change to the arrangement alone is sent, whole"
-      (let [conv (workspace/subscribed {} state nil)
+      (let [conv (workspace/subscribed {} state "steward")
             [state2] (run state "operator" :place/op {:op "unplace" :place {"id" (str "page-" (inc id))}})
-            params (workspace/cards-changed state2 nil conv)]
+            params (workspace/cards-changed state2 "steward" conv)]
         (is (= [] (get params "cards")))
         (is (= ["board"] (map #(get % "id") (get params "pages"))))
-        (is (nil? (workspace/cards-changed state nil (workspace/subscribed {} state nil))))))
+        (is (nil? (workspace/cards-changed state "steward" (workspace/subscribed {} state "steward"))))))
     (testing "a move of a page by a client is the operator's"
       (is (= {:type :place/op :actor "operator" :labels [] :public false
               :args {:op "move" :place {"id" "page-3"} :to 0}}
@@ -363,7 +363,7 @@
   (let [zw (str (char 0x200B))
         title (str "Grants" zw " https://x.example/?q=1")
         [state e1] (run (seeded) "hub" :card/add (assoc packing :place {"page" title}) ["contaminated"])
-        shown (get (second (get (workspace/cards-answer state nil {}) "pages")) "title")]
+        shown (get (second (get (workspace/cards-answer state "steward" {}) "pages")) "title")]
     (is (not (str/includes? (get shown "text") zw)) "the hidden character is not sent as it is")
     (is (not (str/includes? (get shown "text") "https://x.example/?q=1")) "the link is broken")
     (is (str/includes? (get shown "text") "Grants"))
@@ -381,18 +381,18 @@
 (deftest a-page-says-who-keeps-it
   (testing "the role that owns the page's card is the page's owner, and the board has none"
     (let [[state] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}))
-          [board page] (get (workspace/cards-answer state nil {}) "pages")]
+          [board page] (get (workspace/cards-answer state "steward" {}) "pages")]
       (is (not (contains? board "owner")))
       (is (= "hub" (get page "owner")))))
   (testing "the board never takes the owner of the cards on it"
     (let [[state] (run (seeded) "hub" :card/add packing)
-          board (first (get (workspace/cards-answer state nil {}) "pages"))]
+          board (first (get (workspace/cards-answer state "steward" {}) "pages"))]
       (is (not (contains? board "owner")))))
   (testing "a card the operator wrote has no one to tell, and a role that has gone is not named"
     (let [[state] (run (seeded) "operator" :card/add (assoc packing :place {"page" "Mine"}))
-          [_ page] (get (workspace/cards-answer state nil {}) "pages")]
+          [_ page] (get (workspace/cards-answer state "steward" {}) "pages")]
       (is (not (contains? page "owner"))))
     (let [[state] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}))
           [gone] (run state "operator" :role/remove {:id "hub"})
-          [_ page] (get (workspace/cards-answer gone nil {}) "pages")]
+          [_ page] (get (workspace/cards-answer gone "steward" {}) "pages")]
       (is (not (contains? page "owner"))))))

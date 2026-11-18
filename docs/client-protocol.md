@@ -655,7 +655,7 @@ links).
 
 ```json
 {"id": 1840, "kind": "tracker", "status": "active", "complete": false,
- "rev": 1842, "owner": "steward", "addedAt": "2026-10-20T15:03:00Z",
+ "rev": 1842, "roleRev": 1840, "owner": "steward", "addedAt": "2026-10-20T15:03:00Z",
  "title": {"text": "Catch up monthly financials", "outsider": false, "rev": 1840},
  "progress": {"done": 6, "total": 24},
  "labels": ["private"],
@@ -665,6 +665,18 @@ links).
  "links": [], "linksLeftOut": 0,
  "text": "Card 1840: ..."}
 ```
+
+A card has two numbers. `rev` is the seq of the last event that changed
+it, whoever wrote it, and is what `seen` is checked against. `roleRev` is
+the seq of the last change that was not the operator's own: the event that
+added the card, or a role's op of any kind, on its components, its data or
+anything else. The operator's field save, tick, edit or archive, and the
+clearing of a form that a press makes, move `rev` and leave `roleRev` where
+it was, so `roleRev <= rev`. A client that makes a button wait before a key
+can press it (relay#98) times the wait from `roleRev`, and keeps what the
+operator last saw of a card against it: her own saves never start the wait,
+and a role's change always does. It never works the difference out for
+itself. Ops still carry `rev` as `seen`.
 
 A checklist has `"items": [{"id", "text", "done", "outsider", "rev"}]`
 and a note `"note": {"text", "outsider", "rev"}`. Only cells that are not
@@ -680,7 +692,7 @@ fields every card has, no `progress`, and `surface`, which carries
 
 ```json
 {"id": 1840, "kind": "surface", "status": "active", "complete": false,
- "rev": 1852, "owner": "steward", "addedAt": "2026-11-14T15:03:00Z",
+ "rev": 1852, "roleRev": 1840, "owner": "steward", "addedAt": "2026-11-14T15:03:00Z",
  "title": {"text": "Pack for the lake weekend", "outsider": false, "rev": 1840},
  "labels": ["private"],
  "links": [], "linksLeftOut": 0,

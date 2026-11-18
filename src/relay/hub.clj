@@ -87,6 +87,7 @@
   does not take."
   (:require [clojure.string :as str]
             [relay.acp :as acp]
+            [relay.config :as config]
             [relay.core :as core]
             [relay.inert :as inert]
             [relay.json :as strict]
@@ -116,10 +117,12 @@
   :max-pending; :max-per-conversation; :timezone, the zone name a
   _relay/ready answer gives (relay.ready/zone-name of relay.edn's);
   :main-role, the id of the main role (relay.config/main-role), which owns
-  the board a client is sent (relay#258, #274)."
+  the board a client is sent (relay#258, #274). Left out, it is relay's
+  default main role, never nil: a hub never sends a board nobody owns."
   [{:keys [mode replay-cap max-pending max-per-conversation timezone main-role]
     :or {replay-cap default-replay-cap max-pending default-max-pending
-         max-per-conversation default-max-per-conversation}}]
+         max-per-conversation default-max-per-conversation
+         main-role (config/main-role {})}}]
   (when-not (#{:service :embedded} mode)
     (throw (ex-info "A hub's mode is :service or :embedded." {:mode mode})))
   {:mode mode :replay-cap replay-cap :max-pending max-pending :max-per-conversation max-per-conversation

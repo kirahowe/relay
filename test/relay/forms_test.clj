@@ -429,7 +429,7 @@
       (is (= {:card id :component "add" :to "steward" :state :sent} (select-keys pending [:card :component :to :state])))
       (is (some? (:since pending)))
       (testing "the page that holds the card is sent it, and so is the board when the card is on it"
-        (is (= [pending] (:presses (first (core/arrangement state nil))))))
+        (is (= [pending] (:presses (first (core/arrangement state "steward"))))))
       (testing "taken up when the owner's wake starts with the memo"
         (let [[state _] (run state "dispatcher" :wake/start {:role "steward" :dispatched true})]
           (is (= [:working] (map :state (core/pending-presses state))))
@@ -439,16 +439,16 @@
               (is (empty? (core/pending-presses state)))
               (testing "but not done while the wake that holds the memo still runs"
                 (is (= [:working] (map :state (core/press-states state))))
-                (is (= [:working] (map :state (:presses (first (core/arrangement state nil)))))))
+                (is (= [:working] (map :state (:presses (first (core/arrangement state "steward")))))))
               (let [[state _] (run state "dispatcher" :wake/end {:wake wake :outcome "ran" :exit 0 :said "end"})]
               (is (= [{:card id :component "add" :to "steward" :state :done}]
-                     (map #(select-keys % [:card :component :to :state]) (:presses (first (core/arrangement state nil))))))
+                     (map #(select-keys % [:card :component :to :state]) (:presses (first (core/arrangement state "steward"))))))
               (testing "until the button is pressed again, which is sent, not done"
                 (let [state (fill state id "Second" [] "")
                       [state _] (press state id)]
-                  (is (= [:sent] (map :state (:presses (first (core/arrangement state nil))))))))
+                  (is (= [:sent] (map :state (:presses (first (core/arrangement state "steward"))))))))
               (testing "and the wire says done"
-                (is (= ["done"] (map #(get % "state") (get (first (places/wire (core/arrangement state nil))) "presses")))))))))))))
+                (is (= ["done"] (map #(get % "state") (get (first (places/wire (core/arrangement state "steward"))) "presses")))))))))))))
 
 (deftest a-press-whose-memo-died-is-not-done
   (let [[state id] (with-card)
@@ -456,7 +456,7 @@
         mid (:seq (first events))
         state (assoc-in state [:memos mid :status] :dead)]
     (is (empty? (core/pending-presses state)))
-    (is (nil? (:presses (first (core/arrangement state nil)))))))
+    (is (nil? (:presses (first (core/arrangement state "steward")))))))
 
 (deftest a-press-closed-then-pressed-again-and-dead-is-not-done
   (let [[state id] (with-card)
@@ -515,7 +515,7 @@
 (deftest a-press-goes-to-the-wire-with-the-arrangement
   (let [[state id] (with-card)
         [state _] (press (fill state id "x" [] "") id)
-        wire (places/wire (core/arrangement state nil))
+        wire (places/wire (core/arrangement state "steward"))
         board (first wire)]
     (is (= [{"card" id "component" "add" "to" "steward" "since" (str t0) "state" "sent"}]
            (get board "presses")))))
@@ -524,7 +524,9 @@
   ;; relay#274: the main role is passed to the arrangement, and a state the log
   ;; folds to alone (nothing added from the config) names the same owner.
   (let [[state _] (with-card)]
-    (is (nil? (:owner (first (core/arrangement state nil)))) "no main role passed, no owner")
+    (is (thrown? clojure.lang.ExceptionInfo (core/arrangement state nil)) "a caller with no main role is refused")
+    (is (= (map #(dissoc % :owner) (rest (core/arrangement state "steward"))) (core/pages state))
+        "pages reads the pages alone, with no board to leave without an owner")
     (is (= "steward" (:owner (first (core/arrangement state "steward")))))
     (is (nil? (:owner (first (core/arrangement state "ghost")))) "not a role that is gone or never was")
     (is (= "steward" (get (first (places/wire (core/arrangement state "steward"))) "owner")))))
@@ -535,7 +537,7 @@
     (is (= "steward" (owner (workspace/pages-wire state "steward"))))
     (is (= "steward" (owner (get (workspace/cards-answer state "steward" {}) "pages"))))
     (is (= "steward" (owner (get (workspace/pages-op-answer state "steward" false) "pages"))))
-    (let [conv (workspace/subscribed {} state nil)
+    (let [conv (update (workspace/subscribed {} state "steward") :pages #(mapv (fn [pg] (dissoc pg "owner")) %))
           params (workspace/cards-changed state "steward" conv)]
       (is (= "steward" (owner (get params "pages"))) "a client told the board had no owner is told it has one"))
     (is (= "steward" (owner (:pages (workspace/subscribed {} state "steward")))))))
@@ -591,3 +593,67 @@
                    (recur state* (rest steps) open* running*))
                  true)))))]
     (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))
+
+;; --- the number a client times a button's wait from (relay#306)
+
+(defn- role-rev [state id] (:role-rev (core/card state id)))
+
+(deftest a-cards-role-rev-moves-only-for-what-a-role-or-a-component-changed
+  ;; relay#306: for any run of the operator's saves, presses and ticks and a
+  ;; role's writes, the card's role-rev is the seq of the role's latest event
+  ;; on it, and never moves for the operator's own. The rev moves for both.
+  (let [result
+        (tc/quick-check
+         60
+         (prop/for-all [steps (gen/vector (gen/elements [:save :choose :press :data :components :data-scout :components-scout :archive-restore])
+                                          1 16)]
+           (let [[state id] (with-card)
+                 ;; a second role, so "any role" is not only the card's owner
+                 state (first (run state "operator" :role/add {:id "scout" :title "Scout" :instructions "Look."}))]
+             (loop [state state, steps steps, expected (role-rev state id)]
+               (if-let [step (first steps)]
+                 (let [rev #(:rev (core/card % id))
+                       op (fn [st actor m] (let [r (run st actor :card/op (assoc m :card id :seen (rev st)))]
+                                             (if (vector? r) (first r) st)))
+                       state* (case step
+                                :save (op state "operator" {:op "input" :path "/form/name" :value (str "n" (count steps))})
+                                :choose (op state "operator" {:op "input" :path "/form/status" :value ["sent"]})
+                                :press (op (op state "operator" {:op "input" :path "/form/name" :value "x"})
+                                           "operator" {:op "press" :component "add"})
+                                :data (op state "steward" {:op "data" :path "/applications/-"
+                                                           :value {"name" "Old" "status" "sent" "due" "May"}})
+                                :components (op state "steward" {:op "components"
+                                                                  :components (components-with "intro" #(assoc % "text" (str "Changed by a role " (count steps))))})
+                                :data-scout (op state "scout" {:op "data" :path "/applications/-"
+                                                               :value {"name" "Old" "status" "sent" "due" "May"}})
+                                :components-scout (op state "scout" {:op "components"
+                                                                      :components (components-with "intro" #(assoc % "text" (str "Changed by a scout " (count steps))))})
+                                :archive-restore (-> state (op "operator" {:op "archive"}) (op "operator" {:op "restore"})))
+                       roles? (#{:data :components :data-scout :components-scout} step)
+                       expected* (if (and roles? (not= (rev state*) (rev state))) (rev state*) expected)]
+                   ;; a role's write must be accepted, or the step proves nothing
+                   (if (and (or (not roles?) (not= (rev state*) (rev state)))
+                            (= expected* (role-rev state* id))
+                            (>= (rev state*) (role-rev state* id))
+                            (or roles? (= (role-rev state id) (role-rev state* id))))
+                     (recur state* (rest steps) expected*)
+                     false))
+                 true)))))]
+    (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))
+
+(deftest the-operators-save-and-a-presss-clearing-leave-the-role-rev-and-a-roles-write-moves-it
+  (let [[state id] (with-card)
+        added (role-rev state id)
+        state (fill state id "Harbor Fund" ["sent"] "May")
+        [state events] (press state id)]
+    (is (= added (role-rev state id)) "her saves and the press's clearing never move it")
+    (is (> (:rev (core/card state id)) added) "but the rev moved")
+    (let [[state2 _] (run state "steward" :card/op {:card id :op "components"
+                                                     :components (components-with "intro" #(assoc % "text" "Changed by a role."))
+                                                     :seen (:rev (core/card state id))})]
+      (is (= (:rev (core/card state2 id)) (role-rev state2 id)) "a role's change to the components moves it"))
+    (testing "and the wire carries it next to rev"
+      (let [w (workspace/card-wire state (core/card state id))]
+        (is (= added (get w "roleRev")))
+        (is (not= (get w "rev") (get w "roleRev")))))
+    (is (seq events))))

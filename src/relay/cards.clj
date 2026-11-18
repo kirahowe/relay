@@ -43,6 +43,10 @@
             [relay.text :as text])
   (:import (java.time Instant)))
 
+(def operator
+  "The actor of everything the operator does. relay.core's operator is this."
+  "operator")
+
 (def kinds
   "The kinds of card, a closed set. A kind's meaning never changes once
   shipped; a new one needs its own checks, ops, text form and wire form.
@@ -501,7 +505,7 @@
   (let [{:keys [card-kind title items rows columns text next components]} data
         el #(written event (select-keys % [:id :text]))]
     (assoc cards seq
-           (cond-> {:id seq :kind card-kind :owner actor :added-at (Instant/parse at) :rev seq
+           (cond-> {:id seq :kind card-kind :owner actor :added-at (Instant/parse at) :rev seq :role-rev seq
                     :status :active :title (written event {:text title}) :next next
                     :sources (event-sources event)}
              (= "checklist" card-kind) (assoc :items (mapv #(assoc (el %) :done false) items))
@@ -579,10 +583,21 @@
 (defn change
   "The cards once a card/changed event is folded in. A card keeps the
   sources of every event that wrote it, as a move does: an edit shaped by
-  a page makes the card shaped by it too."
-  [cards {:keys [seq data] :as event}]
+  a page makes the card shaped by it too.
+
+  A card has two numbers. :rev is the seq of the last event that changed
+  it, whoever wrote it, and is what a stale edit is checked against.
+  :role-rev is the seq of the last change that was not the operator's
+  own: a role's op, whether on its components, its data or anything else
+  (relay#306). The operator's field save, tick, edit and archive, and the
+  clearing of a form that a press makes, are the operator's and leave it
+  where it was. A client times the wait before a button can be pressed
+  (relay#98) from it, so only a change that may have put another button
+  under the operator's key starts the wait."
+  [cards {:keys [seq actor data] :as event}]
   (update cards (:card data) #(-> (apply-op % (:op data) event)
                                   (assoc :rev seq)
+                                  (cond-> (not= operator actor) (assoc :role-rev seq))
                                   (update :sources (fn [ss] (provenance/sources (concat ss (event-sources event))))))))
 
 ;; --- the text form
@@ -693,11 +708,11 @@
   link in outside text is broken. The live links that text holds travel
   beside it, under links (relay.text/listed), for a card handed over
   with relay's live links under :live (relay.core/with-live)."
-  [{:keys [id kind status rev owner added-at title items rows columns cells note surface] :as card} labels]
+  [{:keys [id kind status rev role-rev owner added-at title items rows columns cells note surface] :as card} labels]
   (let [p (progress card)]
     (cond-> (merge (text/listed (links card))
                    {"id" id "kind" kind "status" (name status) "complete" (complete? card)
-             "rev" rev "owner" owner "addedAt" (str added-at)
+             "rev" rev "roleRev" role-rev "owner" owner "addedAt" (str added-at)
              "title" (wire-element title)
              "labels" (vec labels)
              "text" (text-form card {:mark (fn [ls s] (text/visible (text/for-operator ls s)))

@@ -33,7 +33,7 @@
   (:import (java.time Duration Instant LocalDate LocalDateTime ZoneId)
            (java.time.format DateTimeFormatter)))
 
-(def operator "operator")
+(def operator cards/operator)
 (def dispatcher "dispatcher")
 (def reserved-ids config/reserved-role-ids)
 
@@ -790,13 +790,9 @@
                   :state (if (in-wake (:id m)) :working :done)})]
     (vec (sort-by (juxt :since :card :component) (concat pending closed)))))
 
-(defn arrangement
-  "The pages the app is arranged in, as relay.places/arrangement says: the
-  board first, then the pages that hold a live surface. `main-role` is the
-  id of the main role (relay.config/main-role): the board's owner, when
-  that role is active (relay#258). The log does not name it, so each caller
-  passes it, and a state built by `replay` alone sends the same owner as
-  any other (relay#274). Pass nil where only the pages are read."
+(defn- arranged
+  "The arrangement as arrangement says it, with `main-role` as the board's
+  owner."
   [state main-role]
   (let [presses (press-states state)]
     (mapv (fn [pg]
@@ -815,6 +811,26 @@
                 ;; The presses waiting on this page's cards.
                 (seq mine) (assoc :presses mine))))
           (places/arrangement (:places state) (:cards state)))))
+
+(defn arrangement
+  "The pages the app is arranged in, as relay.places/arrangement says: the
+  board first, then the pages that hold a live surface. `main-role` is the
+  id of the main role (relay.config/main-role), a string: the board's
+  owner, when that role is active (relay#258). The log does not name it,
+  so each caller passes it, and a caller with none is refused rather than
+  sending a board nobody owns (relay#274). A caller that reads only the
+  pages calls `pages`."
+  [state main-role]
+  (when-not (string? main-role)
+    (throw (ex-info "The arrangement needs the main role, the board's owner. Call pages to read only the pages."
+                    {:main-role main-role})))
+  (arranged state main-role))
+
+(defn pages
+  "The arrangement's pages without the board, so with no owner to say:
+  what a caller that only reads the pages uses (relay#274)."
+  [state]
+  (rest (arranged state nil)))
 
 (defn board
   "The cards on the board, oldest first: the active ones, and with
@@ -944,7 +960,7 @@
   for a public role, which has no board."
   [state config role]
   (when-not (public-role? config role)
-    (let [by-card (into {} (for [pg (rest (arrangement state nil)) id (:cards pg)] [id pg]))]
+    (let [by-card (into {} (for [pg (pages state) id (:cards pg)] [id pg]))]
       {:cards (mapv (fn [c]
                       (let [pg (get by-card (:id c))]
                         (cond-> {:id (:id c) :title (get-in c [:title :text]) :kind (:kind c)

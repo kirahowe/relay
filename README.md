@@ -123,8 +123,11 @@ Linux).
    Every command takes the data directory from `--data <dir>`, or else
    from `:data` in `~/.config/relay/config.edn`. A leading `~` is
    expanded, here and in the paths you write in `relay.edn` (`:house
-   :mounts` and `:files`). With neither, relay says so and stops. There
-   are no environment variables.
+   :mounts` and `:files`). With neither, relay says so and stops. A
+   `--data` that is empty or blank is refused, never read as missing, so
+   a shell variable that is unset in one terminal cannot send a command
+   to the data directory in the config file. There are no environment
+   variables.
 
    The data directory is plain files, so a file-sync tool can back it up,
    as long as this Mac is its only writer. Avoid iCloud Drive, which
@@ -1175,7 +1178,12 @@ stale edit cannot overwrite a newer one, and an archive of a card that
 changed in any way after `seen` is refused, so the card archived is the
 one the client showed. A `seen` past the card's rev
 is refused too, since no client can have read it. Ticks and cell states go to
-whoever wrote last.
+whoever wrote last. A card has a second number, `roleRev`, that a client is
+sent next to `rev` (the cards wire form in docs/client-protocol.md): the rev of
+the last change a role made. The operator's own saves, ticks and edits, and the
+clearing of a form that a press makes, move `rev` and leave it alone, so a
+client can wait before it lets a key press a button only after a role has
+changed the card.
 
 Any active card can also be placed on a page: a place of its own that clients
 list in their sidebar and draw in the main area, such as a page for grant

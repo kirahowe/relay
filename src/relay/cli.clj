@@ -260,11 +260,26 @@ id public too.")
           (str/starts-with? path "~/") (str (fs/path home (subs path 2)))
           :else path)))
 
+(defn blank-data-error
+  "Why a --data that is there but empty, blank or without a value is
+  refused, or nil when --data is absent or names something (relay#239).
+  Only a missing flag falls back to the config file: a shell variable that
+  was set in one terminal and not in another turns --data \"$d\" into
+  --data \"\", and that must never reach the operator's own data."
+  [opts]
+  (let [d (:data opts)]
+    (when (and (some? d) (not (and (string? d) (not (str/blank? d)))))
+      (str "--data needs a directory, and was given "
+           (if (string? d) (pr-str d) "no value")
+           ". Name the data directory, or leave --data out to use the one in the per-user config file."))))
+
 (defn data-dir
   "The data directory: --data, else :data in the per-user config file, with
-  a leading ~ expanded."
+  a leading ~ expanded. A --data that is blank is refused, never read as
+  absent (blank-data-error)."
   [opts]
-  (if-not (str/blank? (:data opts))
+  (when-let [why (blank-data-error opts)] (fail! why))
+  (if (some? (:data opts))
     ;; The file is not even read when --data is given, so a command run
     ;; with --data can never be steered by it.
     (:data opts)
@@ -1283,6 +1298,10 @@ id public too.")
   [args]
   (let [{:keys [cmd more opts]} (parse-line args)]
     (cond
+      ;; Before anything reads a file, help included: help looks in the data
+      ;; directory for the main role's name.
+      (blank-data-error opts)
+      (fail! (blank-data-error opts))
       (and (= "help" cmd) (= "all" (first more)))
       (apply result 0 (str/split-lines usage))
       (or (nil? cmd) (#{"help" "-h" "--help"} cmd))

@@ -293,6 +293,44 @@
       ;; Regression: the file was read before --data was looked at.
       (is (= "/elsewhere" (resolve {:data "/elsewhere"}))))))
 
+(deftest a-blank-data-is-refused-and-never-reads-the-config-file
+  ;; relay#239: --data "" used to read as no --data, and fall back to the
+  ;; operator's config file. The config file here is a stand-in that names a
+  ;; directory; the refusal must come before it is read, so a file that would
+  ;; throw if read is as good as one that does not.
+  (let [file (str *dir* "/config.edn")
+        _ (spit file (pr-str {:data (str *dir* "/the-live-data")}))
+        read-it (atom false)
+        refused (fn [args]
+                  (binding [cli/*config-file* file]
+                    (with-redefs [slurp (fn [& _] (reset! read-it true) "{}")]
+                      (try (cli/execute args) nil
+                           (catch clojure.lang.ExceptionInfo e (ex-message e))))))
+        blank (gen/fmap #(apply str %) (gen/vector (gen/elements [\space \tab \newline]) 0 6))
+        commands [["memo" "hub"] ["help"] ["roles"] ["tick"] ["acp"] ["serve"] ["run"] ["init"] ["log"]]]
+    (testing "every command refuses an empty or blank --data, before reading anything"
+      (let [result (tc/quick-check
+                    60
+                    (prop/for-all [b blank
+                                   cmd (gen/elements commands)
+                                   before? gen/boolean]
+                      (let [args (if before? (into ["--data" b] cmd) (into (vec cmd) ["--data" b]))
+                            why (refused args)]
+                        (and (string? why) (str/includes? why "--data needs a directory")
+                             (not @read-it)))))]
+        (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))
+    (testing "data-dir itself refuses, and names what was given"
+      (doseq [b ["" " " "\t"]]
+        (binding [cli/*config-file* file]
+          (let [e (try (cli/data-dir {:data b}) (catch clojure.lang.ExceptionInfo e e))]
+            (is (str/includes? (ex-message e) (pr-str b)))))))
+    (testing "a flag with no value is refused as well, by the parser"
+      (is (str/includes? (str (refused ["memo" "hub" "--data"])) "--data"))
+      (is (not @read-it)))
+    (testing "a missing --data still falls back to the config file, which is the only way in"
+      (binding [cli/*config-file* file]
+        (is (= (str *dir* "/the-live-data") (cli/data-dir {})))))))
+
 (deftest the-tests-never-see-the-real-config-file
   (is (not (fs/exists? (cli/config-file))))
   (is (not= (str (fs/path (System/getProperty "user.home") ".config" "relay" "config.edn"))

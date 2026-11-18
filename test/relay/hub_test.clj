@@ -584,9 +584,11 @@
     (let [[_ fx] (run h {:event :log-changed :roster roster :state steward})
           [moved] (filter #(= "_relay/cards/changed" (get % "method")) (writes fx 1))]
       (is (= "steward" (owner (get moved "params"))) "the notification names it once it is"))
-    (let [h (-> (live) (assoc :state steward :main-role nil))
-          [_ fx] (say h 1 (req 5 "_relay/cards" {}))]
-      (is (nil? (owner (get (first (writes fx 1)) "result"))) "no main role, no owner"))
+    (testing "a hub given no main role holds relay's default, so it still names an owner"
+      (is (= "steward" (:main-role (hub/hub {:mode :service}))))
+      (let [h (-> (live) (assoc :state steward))
+            [_ fx] (say h 1 (req 5 "_relay/cards" {}))]
+        (is (= "steward" (owner (get (first (writes fx 1)) "result"))))))
     (let [h (-> (live) (assoc :state steward :main-role "steward"))
           [_ fx] (say h 1 (req 5 "_relay/cards" {}))]
       (is (= "steward" (owner (get (first (writes fx 1)) "result")))))))

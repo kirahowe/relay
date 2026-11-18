@@ -1111,6 +1111,12 @@ entity Card {
     added_at: Timestamp
     -- The seq of the last event that changed it.
     rev: Integer
+    -- The seq of the last event a role wrote to it, or the one that added
+    -- it. The operator's own changes (a field saved, a box ticked, a card
+    -- archived, the form a press clears) move rev and leave this alone. A
+    -- client times the wait before a button can be pressed from it, so
+    -- only a role's change starts that wait (relay#306).
+    role_rev: Integer
     status: CardStatus
 
     items: List<CardItem> when kind = checklist
@@ -4279,6 +4285,7 @@ rule ChangeCard {
     requires: op.changes(card)
 
     ensures: card.rev = now_seq
+    ensures: if not caller.is_operator: card.role_rev = now_seq
 
     @guidance
         -- retitle, archive, restore: any card. add, tick, untick, edit,
@@ -4324,6 +4331,7 @@ rule ChangeSurface {
     requires: op.changes(card)
 
     ensures: card.rev = now_seq
+    ensures: if not caller.is_operator: card.role_rev = now_seq
     ensures:
         if op.name = components:
             card.surface.component_labels = caller.session_labels
