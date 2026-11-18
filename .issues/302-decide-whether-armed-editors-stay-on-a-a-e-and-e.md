@@ -31,3 +31,7 @@ For Kira, left in the inbox. Recommend the Enter route (a '+ add item' line, Ent
 ## Kira, 2026-11-18
 
 The Enter route: "+ add item" lines and Enter to edit replace a, A, e and E (decision 11). Planned as P2e.
+
+## Triage after P2e (2026-11-18, product)
+
+Placed now (P1). Kira chose the Enter route (decision 11), and it is P2e's scope, which has not converged. It closes relay#297 and #301 and finishes relay#271.

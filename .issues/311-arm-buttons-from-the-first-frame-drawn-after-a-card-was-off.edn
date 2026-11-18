@@ -1,0 +1,11 @@
+{:id 311
+ :title "Arm buttons from the first frame drawn after a card was off screen"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{315}
+ :related #{"relay#312" "relay#315" "relay#98"}
+ :details "311-arm-buttons-from-the-first-frame-drawn-after-a-card-was-off.md"}

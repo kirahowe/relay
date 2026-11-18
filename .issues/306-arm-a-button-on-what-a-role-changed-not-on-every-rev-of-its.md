@@ -61,3 +61,12 @@ For Kira, left in the inbox. Recommend option 1 (relay sends the rev of the last
 ## Kira, 2026-11-18
 
 Option 1. A button waits only after a role changes its card (decision 11). Planned as P2e.
+
+## Seen again
+
+- 2026-11-18 (from phase P2e, decision): Arming now runs from when the card came on screen as a role left it, not from the cursor reaching the button. This is what lets a press right after an Enter-save go through, but it also means moving onto a button with j/Tab on a page that has been up a while is pressable at once. Conservative alternative: exempt only the Enter-save landing. I chose the general reading of decision 11.
+
+
+## Triage after P2e (2026-11-18, product)
+
+Placed now (P1). Kira chose option 1 (decision 11), and it is P2e's scope. The arming half now goes through relay#315's option 1; the ArmRev on the wire stays as built.

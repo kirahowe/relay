@@ -68,3 +68,6 @@ Later. Dead code and names Kira never sees, and relay-tui works without the swee
 ## Seen again
 
 - 2026-11-18, from phase P2d (kind: deferred): The pane's own hint strings in render/board.go (pr.keys, such as 'e retitle' and 'a add') are unreachable whenever a page is open, which is always in the hub. relay#294 owns that dead-code sweep. The core tests still use the Single harness that relay#294 will remove.
+
+- 2026-11-18 (from phase P2e, deferred): render/board.go pr.keys strings still name e/a/E (dead in the hub, live only in single-pane goldens): relay#294 sweep.
+

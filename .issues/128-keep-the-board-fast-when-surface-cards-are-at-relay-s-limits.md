@@ -44,3 +44,8 @@ A first draft, for whoever builds this to tighten.
 ## Plan
 
 ## Log
+
+## Seen again
+
+- 2026-11-18 (from phase P2e, deferred): The fix reaches a visible-line rendering cost: `buttonRows` draws the surface once per button on every frame of an open surface card. This is fine for the current small surfaces, but could be cached if a surface ever has many buttons. File it if the architecture lens flags it.
+
