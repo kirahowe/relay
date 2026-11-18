@@ -181,6 +181,16 @@ them (decision 9). A press still waits up to a minute for the steward
       reply names the page by its sidebar title and says in plain words what
       is on it (relay#205).
 
+11. **After P2d (Kira, 2026-11-18).** Her answers to P2d's triage:
+    - A button's wait (relay#98) follows only a role's change to its card.
+      relay sends each card a second number that only a role's or a
+      component's change bumps, and clients time the wait and Seen from it.
+      Her own saves and the clearing after a press never start the wait
+      (relay#306, option 1).
+    - The board's a, A, e and E go. Each list gets a "+ add item" line, and
+      Enter on an item or a title edits it. No letter opens an editor or gets
+      one ready (relay#302).
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -301,6 +311,22 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   #246. j/k never leave a box. relay's press state is drawn next to the
   button. A button that isn't ready yet says so. Fields get a cursor
   (relay#277). The board's owner is passed explicitly (relay#274).
+- Landed 2026-11-18 (relay unklqnqy and ytutxsmt, relay-tui utnwzlqn) after
+  one fix round and the full verify. A press now shows sent, working and
+  done beside its button. The wait after a save and the board's armed
+  letters are left for P2e, under decision 11.
+
+### P2e One wait rule, and Enter for every edit
+- relay#306 option 1 with decision 11: a per-card rev that only a role's or
+  a component's change bumps. Clients arm and keep Seen on it. A property:
+  operator-only writes never change it.
+- relay#302 with decision 11: "+ add item" lines and Enter to edit replace
+  a, A, e and E, which closes #297 and #301 and finishes relay#271 (#290,
+  #246, #278).
+- relay#239: refuse a blank `--data`. relay#274's two nil callers.
+  relay#148: a role's button label holding "] [" draws as one button.
+- Done when a press right after saving the last field goes through, and
+  the walk meets E2 and E7.
 
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
