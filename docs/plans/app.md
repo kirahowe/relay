@@ -327,6 +327,12 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   relay#148: a role's button label holding "] [" draws as one button.
 - Done when a press right after saving the last field goes through, and
   the walk meets E2 and E7.
+- Landed 2026-11-18 (relay qvuoqozr and wrrynpnu, relay-tui oqyqpkxr) after
+  a second run for relay#315: a button arms from since when its whole label
+  has been in every drawn frame, so the wait follows only a role's change
+  without letting a button press before it is seen. Left for later: the
+  phase loop's gate step returning before its run ends (relay#324), and
+  buttons clipped sideways in a row (relay#325).
 
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
