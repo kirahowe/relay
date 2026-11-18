@@ -1,0 +1,11 @@
+{:id 239
+ :title "Refuse a blank --data rather than falling back to the live data directory"
+ :status :inbox
+ :type :bug
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{"safety"}
+ :blocked-by #{}
+ :related #{}
+ :details "239-refuse-a-blank-data-rather-than-falling-back-to-the-live.md"}

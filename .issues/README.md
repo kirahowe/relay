@@ -12,6 +12,7 @@
 | [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
 | [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P2 |
 | [237](237-draw-a-form-field-s-prompt-in-relay-s-own-words-with-the.md) | Draw a form field's prompt in relay's own words with the label quoted and marked | bug | P2 |
+| [239](239-refuse-a-blank-data-rather-than-falling-back-to-the-live.md) | Refuse a blank --data rather than falling back to the live data directory | bug | P2 |
 | [238](238-keep-the-rev-an-input-was-typed-against-when-it-is-resent.md) | Keep the rev an input was typed against when it is resent after a refusal | bug | P3 |
 
 ### Ready
