@@ -4,8 +4,8 @@
  :type :chore
  :priority :p2
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-18"
  :tags #{"architecture"}
  :blocked-by #{}
- :related #{"relay#100" "relay#109" "relay#110" "relay#131" "relay#132" "relay#141" "relay#146"}
+ :related #{"relay#100" "relay#109" "relay#110" "relay#131" "relay#132" "relay#141" "relay#146" "relay#238"}
  :details "151-make-a-relay-tui-key-act-on-the-target-the-operator-saw-not.md"}

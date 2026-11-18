@@ -18,3 +18,7 @@ the steward read after she typed. The window is a whole wake. The reviewer's
 fix: clear the context fields in the same transaction as the press (the memo
 already holds the values). This argues for relay clearing the form, which is
 the other answer to this question.
+
+## Triage after P2b (2026-11-18, product)
+
+Now (P1), still blocked on relay#268. It loses what Kira types during a wake (recoverable from the log). Asked of Kira again with relay#268: the recommendation is now that relay clears the fields in the press's own step.

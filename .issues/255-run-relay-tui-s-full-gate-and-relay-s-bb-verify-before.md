@@ -1,0 +1,7 @@
+Filed from phase P2b (2026-11-18). Kind: deferred.
+
+The relay-side full gate `bb verify --relay-tui-dir /Users/kira/code/projects/relay-tui.p2b` and relay-tui `make check` (race plus the deep TestSurfaceRules at 1000 checks) were not run. Only tier-1 `bb test` and `go test ./...` were. Run both before review.
+
+## Triage after P2b (2026-11-18, product)
+
+Now (P1). P2b cannot be marked ready for review without the full gate, as with relay#232 after P2 and the memory note that #64 slipped past on bb test alone.

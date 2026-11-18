@@ -7,13 +7,12 @@
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
-| [235](235-start-the-owner-s-turn-as-soon-as-the-operator-presses-a.md) | Start the owner's turn as soon as the operator presses a form's button | feature | P1 |
-| [236](236-say-a-press-was-sent-and-to-whom-until-the-owner-takes-it-up.md) | Say a press was sent, and to whom, until the owner takes it up | bug | P1 |
 | [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
-| [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P2 |
-| [237](237-draw-a-form-field-s-prompt-in-relay-s-own-words-with-the.md) | Draw a form field's prompt in relay's own words with the label quoted and marked | bug | P2 |
-| [239](239-refuse-a-blank-data-rather-than-falling-back-to-the-live.md) | Refuse a blank --data rather than falling back to the live data directory | bug | P2 |
-| [238](238-keep-the-rev-an-input-was-typed-against-when-it-is-resent.md) | Keep the rev an input was typed against when it is resent after a refusal | bug | P3 |
+| [258](258-decide-whether-the-board-page-names-the-steward-as-its-owner.md) | Decide whether the board page names the steward as its owner | feature | P2 |
+| [259](259-decide-whether-space-may-scroll-a-control-back-into-view.md) | Decide whether Space may scroll a control back into view | feature | P2 |
+| [260](260-decide-whether-h-steps-out-of-a-page-of-controls.md) | Decide whether h steps out of a page of controls | feature | P2 |
+| [261](261-decide-whether-opening-a-role-from-roles-lands-in-typing.md) | Decide whether opening a role from Roles lands in typing | feature | P2 |
+| [270](270-give-single-agent-mode-the-hub-s-layout-and-keymap-or-drop.md) | Give single-agent mode the hub's layout and keymap, or drop it | chore | P2 |
 
 ### Ready
 
@@ -36,6 +35,15 @@
 | [228](228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md) | Commit the P2 fix round in both workspaces and integrate it | feature | P1 |
 | [232](232-re-run-the-gate-to-a-finished-result-and-read-gate-log.md) | Re-run the gate to a finished result and read gate.log before judging P2 green | feature | P1 |
 | [233](233-mark-role-written-titles-in-relay-tui-s-chrome-instead-of.md) | Mark role-written titles in relay-tui's chrome instead of refusing names one by one | chore | P1 |
+| [239](239-refuse-a-blank-data-rather-than-falling-back-to-the-live.md) | Refuse a blank --data rather than falling back to the live data directory | bug | P1 |
+| [244](244-remember-the-page-when-pgup-opens-the-conversation-from-it.md) | Remember the page when PgUp opens the conversation from it | bug | P1 |
+| [247](247-make-moving-between-boxes-reversible-by-position.md) | Make moving between boxes reversible by position | bug | P1 |
+| [255](255-run-relay-tui-s-full-gate-and-relay-s-bb-verify-before.md) | Run relay-tui's full gate and relay's bb verify before review | chore | P1 |
+| [257](257-read-the-transcripts-of-live-run-20261118t165624z-fc27.md) | Read the transcripts of live run 20261118T165624Z-fc27 | chore | P1 |
+| [266](266-stop-esc-followed-by-a-letter-acting-as-an-alt-shortcut.md) | Stop Esc followed by a letter acting as an alt shortcut | bug | P1 |
+| [268](268-make-a-press-one-relay-step-with-a-state-every-client-is.md) | Make a press one relay step with a state every client is sent | chore | P1 |
+| [269](269-key-what-relay-attaches-to-a-reply-by-the-reply-s-message-id.md) | Key what relay attaches to a reply by the reply's message id | chore | P1 |
+| [271](271-make-typing-start-and-stop-only-when-the-operator-asks-and.md) | Make typing start and stop only when the operator asks, and show which it is | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -57,6 +65,10 @@
 | [207](207-make-the-pages-count-match-the-pages-listed.md) | Make the Pages count match the pages listed | feature | P2 |
 | [209](209-stop-the-steward-adding-a-row-a-page-already-holds.md) | Stop the steward adding a row a page already holds | feature | P2 |
 | [234](234-define-each-form-input-kind-once-for-every-reader-in.md) | Define each form input kind once, for every reader in surfaces and cards | chore | P2 |
+| [243](243-pin-in-a-test-that-a-page-owner-missing-from-the-roles-gets.md) | Pin in a test that a page owner missing from the roles gets no chat | chore | P2 |
+| [249](249-test-that-a-press-on-a-button-after-saving-a-field-re-arms.md) | Test that a press on a button after saving a field re-arms | bug | P2 |
+| [264](264-reopen-the-page-the-operator-left-open-on-relaunch.md) | Reopen the page the operator left open on relaunch | bug | P2 |
+| [267](267-show-what-a-role-built-in-its-first-reply-not-only-thought.md) | Show what a role built in its first reply, not only thought lines | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -86,7 +98,6 @@
 | [158](158-sort-the-relay-places-requires-and-wrap-empty-state-s-line.md) | Sort the relay.places requires and wrap empty-state's line | feature | P3 |
 | [160](160-compute-the-page-arrangement-once-per-state-for-cards.md) | Compute the page arrangement once per state for cards-changed | feature | P3 |
 | [183](183-stop-the-chats-end-footer-reading-as-a-warning.md) | Stop the chats-end footer reading as a warning | feature | P3 |
-| [184](184-keep-typed-letters-from-acting-as-commands-after-pressing-3.md) | Keep typed letters from acting as commands after pressing 3 | feature | P3 |
 | [189](189-move-recall-out-of-core-clj-into-its-own-namespace.md) | Move recall out of core.clj into its own namespace | chore | P3 |
 | [193](193-give-compare-a-baseline-that-can-merge-several-runs.md) | Give --compare a baseline that can merge several runs | chore | P3 |
 | [194](194-run-opus-on-the-full-eval-suite-and-the-recall-cases.md) | Run Opus on the full eval suite and the recall cases | chore | P3 |
@@ -95,6 +106,10 @@
 | [203](203-unit-test-the-fresh-new-page-map-in-core.md) | Unit-test the Fresh new-page map in core | feature | P3 |
 | [212](212-name-the-required-shape-of-relay-edn-client-before-startup.md) | Name the required shape of relay.edn :client before startup | feature | P3 |
 | [227](227-decide-whether-multipleselection-and-longtext-join-the.md) | Decide whether multipleSelection and longText join the catalog | feature | P3 |
+| [240](240-delete-the-hub-pane-s-dead-render-and-keymap-functions.md) | Delete the hub pane's dead render and keymap functions | feature | P3 |
+| [242](242-split-boxkey-by-state-and-move-command-deltas-into-core.md) | Split boxKey by state and move command deltas into core | chore | P3 |
+| [254](254-let-the-help-overlay-scroll-on-a-short-terminal.md) | Let the help overlay scroll on a short terminal | feature | P3 |
+| [256](256-add-open-item-state-to-the-core-esc-property-generator.md) | Add open-item state to the core Esc property generator | chore | P3 |
 
 ### Blocked
 
@@ -103,6 +118,12 @@
 | [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P1 |
 | [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
+| [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P1 |
+| [235](235-start-the-owner-s-turn-as-soon-as-the-operator-presses-a.md) | Start the owner's turn as soon as the operator presses a form's button | feature | P1 |
+| [236](236-say-a-press-was-sent-and-to-whom-until-the-owner-takes-it-up.md) | Say a press was sent, and to whom, until the owner takes it up | bug | P1 |
+| [237](237-draw-a-form-field-s-prompt-in-relay-s-own-words-with-the.md) | Draw a form field's prompt in relay's own words with the label quoted and marked | bug | P1 |
+| [246](246-make-the-chat-box-hint-follow-the-typing-state-under-a-page.md) | Make the chat box hint follow the typing state under a page | bug | P1 |
+| [251](251-have-relay-say-which-display-belongs-to-which-reply.md) | Have relay say which display belongs to which reply | feature | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
 | [82](82-read-the-log-s-decimals-exactly.md) | Read the log's decimals exactly | bug | P2 |
@@ -130,6 +151,14 @@
 | [223](223-split-the-surface-resolver-into-per-component-functions.md) | Split the surface resolver into per-component functions | feature | P2 |
 | [225](225-check-whether-boxboundto-still-has-callers-and-inline-it-if.md) | Check whether boxBoundTo still has callers and inline it if not | feature | P2 |
 | [226](226-stop-cards-calling-the-private-surfaces-path-text.md) | Stop cards calling the private surfaces path-text | feature | P2 |
+| [241](241-move-single-agent-and-ready-state-keys-into-core-keymap-go.md) | Move single-agent and ready-state keys into core/keymap.go | chore | P2 |
+| [245](245-drop-the-workspace-chip-from-the-board-header-in-hub-mode.md) | Drop the workspace chip from the Board header in hub mode | bug | P2 |
+| [248](248-reset-the-ref-tail-when-a-new-agent-message-starts.md) | Reset the ref tail when a new agent message starts | bug | P2 |
+| [250](250-remove-the-side-workspace-pane-in-single-agent-mode.md) | Remove the side workspace pane in single-agent mode | feature | P2 |
+| [252](252-bundle-citation-titles-and-status-with-relay-refs.md) | Bundle citation titles and status with relay/refs | feature | P2 |
+| [253](253-remove-dead-side-pane-code-once-single-mode-loses-the-pane.md) | Remove dead side-pane code once single mode loses the pane | chore | P2 |
+| [263](263-make-moving-around-feel-familiar-to-a-newcomer-e7.md) | Make moving around feel familiar to a newcomer (E7) | bug | P2 |
+| [265](265-stop-a-key-sent-to-a-role-on-enter-in-roles-starting-a-chat.md) | Stop a key sent to a role on Enter in Roles starting a chat | bug | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -143,7 +172,9 @@
 | [143](143-say-in-a-message-s-wire-form-whether-it-can-be-answered.md) | Say in a message's wire form whether it can be answered | feature | P3 |
 | [144](144-state-the-shape-of-a-message-item-s-link.md) | State the shape of a message item's link | chore | P3 |
 | [146](146-review-relay-tui-s-80-by-24-least-size-and-sticky-tracker.md) | Review relay-tui's 80 by 24 least size and sticky tracker header | chore | P3 |
+| [184](184-keep-typed-letters-from-acting-as-commands-after-pressing-3.md) | Keep typed letters from acting as commands after pressing 3 | feature | P3 |
 | [219](219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md) | Stop a card ref drawing literal backslashes before markdown characters | bug | P3 |
+| [238](238-keep-the-rev-an-input-was-typed-against-when-it-is-resent.md) | Keep the rev an input was typed against when it is resent after a refusal | bug | P3 |
 
 ## Done
 
@@ -263,6 +294,7 @@
 | [224](224-fold-the-roles-and-pages-row-filters-in-hub-go-into-one.md) | Fold the roles and pages row filters in hub.go into one helper | feature | P2 |
 | [229](229-decide-whether-a-form-button-s-context-takes-literal-values.md) | Decide whether a form button's context takes literal values | feature | P2 |
 | [231](231-decide-the-key-pair-for-choosing-an-option-in-a-relay-tui.md) | Decide the key pair for choosing an option in a relay-tui ChoicePicker | feature | P2 |
+| [262](262-decide-whether-x-stays-an-alias-on-boards-and-forms.md) | Decide whether x stays an alias on boards and forms | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

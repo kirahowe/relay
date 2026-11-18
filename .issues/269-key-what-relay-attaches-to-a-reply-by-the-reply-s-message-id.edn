@@ -1,0 +1,11 @@
+{:id 269
+ :title "Key what relay attaches to a reply by the reply's message id"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#152" "relay#180" "relay#199" "relay#248" "relay#251" "relay#252"}
+ :details "269-key-what-relay-attaches-to-a-reply-by-the-reply-s-message-id.md"}

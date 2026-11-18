@@ -1,0 +1,11 @@
+{:id 270
+ :title "Give single-agent mode the hub's layout and keymap, or drop it"
+ :status :inbox
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#141" "relay#240" "relay#241" "relay#242" "relay#245" "relay#250" "relay#253"}
+ :details "270-give-single-agent-mode-the-hub-s-layout-and-keymap-or-drop.md"}

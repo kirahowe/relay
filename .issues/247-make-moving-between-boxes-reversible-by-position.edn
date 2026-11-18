@@ -1,0 +1,11 @@
+{:id 247
+ :title "Make moving between boxes reversible by position"
+ :status :ready
+ :type :bug
+ :priority :p1
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "247-make-moving-between-boxes-reversible-by-position.md"}

@@ -1,0 +1,11 @@
+{:id 249
+ :title "Test that a press on a button after saving a field re-arms"
+ :status :ready
+ :type :bug
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "249-test-that-a-press-on-a-button-after-saving-a-field-re-arms.md"}

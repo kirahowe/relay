@@ -26,3 +26,7 @@ rrnwtulr pins a tracker grid's header row in cardDraw
 ## Plan
 
 ## Log
+
+## Seen again
+
+- 2026-11-18: 2026-11-18, phase P2b (kind: deferred): The narrow-field render was not checked at 80x24 or 59/79 columns specifically.

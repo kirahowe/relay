@@ -1,0 +1,11 @@
+{:id 253
+ :title "Remove dead side-pane code once single mode loses the pane"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{270}
+ :related #{}
+ :details "253-remove-dead-side-pane-code-once-single-mode-loses-the-pane.md"}

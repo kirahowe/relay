@@ -18,3 +18,7 @@ Replies name the card kind ("I've set up Grants in your sidebar with a tracker")
 ## Triage after P2 (2026-11-18, product)
 
 Still a question for Kira (unchanged since P1 triage). relay#214 option 1, now at P1, makes the recommended answer the default.
+
+## Triage after P2b (2026-11-18, product)
+
+Still a question for Kira, asked a third time. Recommendation unchanged: name a placed thing by its sidebar title and say what is on it in plain words, never relay's kind names. relay#267 (a first reply that says nothing of what was built) is the other side of the same guidance.

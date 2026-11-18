@@ -1,11 +1,11 @@
 {:id 184
  :title "Keep typed letters from acting as commands after pressing 3"
- :status :ready
+ :status :blocked
  :type :feature
  :priority :p3
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-18"
  :tags #{}
- :blocked-by #{}
+ :blocked-by #{271}
  :related #{}
  :details "184-keep-typed-letters-from-acting-as-commands-after-pressing-3.md"}

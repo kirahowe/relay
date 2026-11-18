@@ -44,6 +44,8 @@ Needs relay#106.
 
 - 2026-11-17, phase P1 (kind: stumble): The reply says 'I'll add a row for each' and asks for grant details in chat, so Kira would be retyping the data she meant to enter on a page.
 
+- 2026-11-18: 2026-11-18, phase P2b (stumble): The status choice starts with nothing chosen. The list entry gave 'Wellcome FundWellcome Trust' with no way to edit it. Entries are not editable on the page, yet the steward's reply said 'type it into the entry once it's added', which can't be done.
+
 
 ## P2 adversarial review fix (2026-11-18)
 

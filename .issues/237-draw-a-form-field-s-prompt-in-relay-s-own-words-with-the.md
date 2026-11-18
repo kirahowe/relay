@@ -6,3 +6,7 @@ hard-coded false there, and relay-tui's own link breaking is skipped. A label
 like "title" or "Reply to steward" reads as relay's input. Fix: put relay's own
 word in the prompt ("field" plus the label in quotes), and pass
 c.Surface.Outsider. Related to relay#233.
+
+## Triage after P2b (2026-11-18, product)
+
+Now (P1), still blocked on relay#233. It breaks E6 and the lookalike clause.
