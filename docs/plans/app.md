@@ -153,6 +153,13 @@ them (decision 9). A press still waits up to a minute for the steward
      press sends, and what happens to a form after a press. A client never
      works these out from what is on its screen, and nothing in relay knows
      about keys.
+   - relay-tui began as acp-tui, and the principle stands. It speaks ACP plus
+     relay's small `_relay/` extensions. Those extensions carry data and
+     relay's answers, not relay's internals, so a new client implements each
+     once and never copies relay logic that would drift. relay-tui need not
+     be a generic ACP client, but it must not couple to relay's engine. The
+     experience should be as alike as each platform reasonably allows across
+     relay-tui and the native apps: the same pages, forms, flows and words.
 
 ## Constraints every agent follows
 
