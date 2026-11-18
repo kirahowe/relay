@@ -5,3 +5,7 @@ The relay-side full gate `bb verify --relay-tui-dir /Users/kira/code/projects/re
 ## Triage after P2b (2026-11-18, product)
 
 Now (P1). P2b cannot be marked ready for review without the full gate, as with relay#232 after P2 and the memory note that #64 slipped past on bb test alone.
+
+## Seen again
+
+- 2026-11-18 (from phase P2c, deferred): `bb verify --relay-tui-dir` and the live Haiku evals (form-entry-is-recorded, add-a-field-keeps-the-entries) were not rerun this round.

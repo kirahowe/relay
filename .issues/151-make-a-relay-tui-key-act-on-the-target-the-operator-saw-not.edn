@@ -7,5 +7,5 @@
  :updated "2026-11-18"
  :tags #{"architecture"}
  :blocked-by #{}
- :related #{"relay#100" "relay#109" "relay#110" "relay#131" "relay#132" "relay#141" "relay#146" "relay#238"}
+ :related #{"relay#100" "relay#109" "relay#110" "relay#131" "relay#132" "relay#141" "relay#146" "relay#238" "relay#286" "relay#289"}
  :details "151-make-a-relay-tui-key-act-on-the-target-the-operator-saw-not.md"}

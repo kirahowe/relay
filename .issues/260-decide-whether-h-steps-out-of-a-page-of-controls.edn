@@ -1,6 +1,6 @@
 {:id 260
  :title "Decide whether h steps out of a page of controls"
- :status :inbox
+ :status :dropped
  :type :feature
  :priority :p2
  :created "2026-11-18"

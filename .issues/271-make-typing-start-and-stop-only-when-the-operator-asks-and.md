@@ -61,3 +61,14 @@ Each option keeps it.
 ## Triage after P2b (2026-11-18, product)
 
 Now (P1), option 1. It holds relay#263, a missed experience goal (E7), and relay#265, where stray letters reach a role as messages. One transition, Enter on a role, waits on Kira's answer to relay#261; the rest can be built now.
+
+## Seen again
+
+- 2026-11-18, triage after P2c (architect): relay#290 is this cause. On a
+  page, `e` on the title line opens a retitle editor filled with the
+  title (`startEdit` in internal/core/board.go, `opOn("retitle")`), and
+  `a`, `A` and `E` open editors too (`KeysPage` in
+  internal/core/keymap.go). After k moved the cursor to the page's title,
+  the "e" in "Second" opened the editor and "cond" went into it, giving
+  "Grant applicationscond". P2c's typing rule covers fields and the chat
+  but not these board editors, so a single letter still starts typing.

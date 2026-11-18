@@ -1,8 +1,8 @@
 {:id 258
  :title "Decide whether the board page names the steward as its owner"
- :status :inbox
+ :status :ready
  :type :feature
- :priority :p2
+ :priority :p1
  :created "2026-11-18"
  :updated "2026-11-18"
  :tags #{}

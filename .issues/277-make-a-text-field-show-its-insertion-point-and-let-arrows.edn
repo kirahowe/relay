@@ -1,0 +1,11 @@
+{:id 277
+ :title "Make a text field show its insertion point and let arrows move in it"
+ :status :ready
+ :type :bug
+ :priority :p1
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "277-make-a-text-field-show-its-insertion-point-and-let-arrows.md"}

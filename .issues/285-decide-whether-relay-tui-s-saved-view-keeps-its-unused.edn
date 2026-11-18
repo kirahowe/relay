@@ -1,0 +1,11 @@
+{:id 285
+ :title "Decide whether relay-tui's saved view keeps its unused items field"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{294}
+ :related #{}
+ :details "285-decide-whether-relay-tui-s-saved-view-keeps-its-unused.md"}

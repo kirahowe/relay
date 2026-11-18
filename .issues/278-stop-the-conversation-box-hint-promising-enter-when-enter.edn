@@ -1,0 +1,11 @@
+{:id 278
+ :title "Stop the conversation box hint promising enter when Enter types"
+ :status :blocked
+ :type :bug
+ :priority :p1
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{271}
+ :related #{"relay#246"}
+ :details "278-stop-the-conversation-box-hint-promising-enter-when-enter.md"}

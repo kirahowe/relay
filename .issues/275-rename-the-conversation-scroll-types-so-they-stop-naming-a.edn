@@ -1,0 +1,11 @@
+{:id 275
+ :title "Rename the conversation scroll types so they stop naming a removed overlay"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{294}
+ :related #{}
+ :details "275-rename-the-conversation-scroll-types-so-they-stop-naming-a.md"}

@@ -1,6 +1,6 @@
 {:id 259
  :title "Decide whether Space may scroll a control back into view"
- :status :inbox
+ :status :dropped
  :type :feature
  :priority :p2
  :created "2026-11-18"

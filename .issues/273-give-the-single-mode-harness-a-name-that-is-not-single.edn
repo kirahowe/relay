@@ -1,0 +1,11 @@
+{:id 273
+ :title "Give the single-mode harness a name that is not Single"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{294}
+ :related #{}
+ :details "273-give-the-single-mode-harness-a-name-that-is-not-single.md"}

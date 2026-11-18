@@ -14,3 +14,4 @@ memo is taken up. The refusal names the same thing.
 ## Triage after P2b (2026-11-18, product)
 
 Now (P1), still blocked on relay#268. Under decision 9 the pending state has to come from relay, not be worked out by the client.
+- 2026-11-18 (from phase P2c, stumble): The promised 'Sent to Steward' then 'Steward is working on it' text never appeared in the chat box in any capture (polled every 0.5-1s after a press). The chat box is 3 lines tall and kept showing the steward's last reply, so a press gave no visible acknowledgement except the form clearing. Also seen once at the bottom of the page after the Contacts press: 'The card's boxes changed; select one again.' That is jargon from the old card model and means nothing to a newcomer.

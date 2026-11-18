@@ -1,0 +1,11 @@
+{:id 294
+ :title "Finish removing single-agent mode, with a dead-code check that sees exported names"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#240" "relay#270" "relay#272" "relay#273" "relay#275" "relay#281" "relay#282" "relay#285"}
+ :details "294-finish-removing-single-agent-mode-with-a-dead-code-check.md"}

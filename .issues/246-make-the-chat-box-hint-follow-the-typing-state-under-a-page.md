@@ -8,3 +8,17 @@ Fix: Under a page, pick the chat-box hint from the typing state, as the conversa
 ## Triage after P2b (2026-11-18, product)
 
 Now (P1), blocked on relay#271. The hint contradicting the mode is a papercut Kira hits under every page. relay#271's option 1 has every hint read one mode value, which fixes this.
+
+## Seen again
+
+- 2026-11-18 (from phase P2c, minor): The conversation box hint reads 'Conversation: jk scroll • enter open', but Enter there starts typing. After a page is opened, or after the boxes-changed reset, the hint says 'enter act' while no control is focused and Enter does nothing.
+
+## Triage after P2c (2026-11-18, architect)
+
+relay#278 is this issue seen again after P2c's work on relay#271. The
+hints are fixed strings on keymap rows, one per box (`Hinted("enter
+open")` and `Hinted("enter act")` in internal/core/keymap.go). Enter's
+intent in the conversation and on a page depends on state: a reference
+chosen or not, a control focused or not. So relay#271's mode value alone
+does not fix it. The hint needs to come from the intent Classify gives
+Enter in the current state.

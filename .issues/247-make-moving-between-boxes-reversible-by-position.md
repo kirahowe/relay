@@ -8,3 +8,8 @@ Fix: In Step, choose the neighbour that overlaps vertically: Pages→right shoul
 ## Triage after P2b (2026-11-18, product)
 
 Now (P1). E7: moving by position has to be reversible, or hjkl stop feeling familiar. Kira would hit it within a minute of trying P2b.
+
+## Seen again
+
+- 2026-11-18 (from phase P2c, stumble): k at the top of a page silently leaves the page and moves focus to another box. In that state Enter opened the Clerk chat and then typed text in it, so 'Gamma' was sent to the Clerk, an unintended and unrelated role.
+- 2026-11-18 (from phase P2c, stumble): Esc then h lands in different boxes depending on where you came from: Pages once, Roles another time, with the Conversation box in between. Getting back to the Pages list took trial and error, and a newcomer has no map of the boxes.

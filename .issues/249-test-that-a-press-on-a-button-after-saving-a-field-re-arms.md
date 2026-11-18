@@ -14,3 +14,4 @@ Fix: Add a ui test in hub_forms_test.go: type into the field before the button, 
 ## Triage after P2b (2026-11-18, product)
 
 Later (P2). By reading the code the path is safe; the test only pins it. Run it with relay#268, which changes how a press re-arms.
+- 2026-11-18 (from phase P2c, stumble): A press made about 0.5s after saving the last field did nothing, with no message. A second Enter fired it. The step 4 'pause a moment' hint suggests this is known; a newcomer would assume the button is broken.

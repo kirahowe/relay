@@ -55,3 +55,7 @@ relay#242 (boxKey split by state), relay#141 (hit-testing in both modes).
 ## Triage after P2b (2026-11-18, product)
 
 Question for Kira. Recommendation: option 2, drop single-agent mode. Decision 9 says relay-tui need not be a generic ACP client, and it removes the second keymap and the pane code (relay#241, #245, #250, #253) in the smallest change. Changing course later means rebuilding single-agent mode on decision 9's layout (option 1), roughly the cost option 1 has now. Its four symptoms stay at P2 until she answers.
+
+## Triage after P2c (2026-11-18, product)
+
+Now. Kira answered in decision 10: option 2, drop single-agent mode (one layout, one keymap). P2c deleted the mode; relay#294 takes the leftovers. Move to review when P2c lands.

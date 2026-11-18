@@ -74,3 +74,12 @@ Related: relay#141, relay#110, relay#100, relay#146.
 
 
 - 2026-11-18, phase P2 (kind: deferred): relay#151 is only partly done: form ops name their target by path and rev, but a key still resolves its line from the cursor position in the open card.
+
+- 2026-11-18, triage after P2c (architect): relay#286 and #289 are this
+  cause. P2c faced the choice between two rules for where the cursor goes
+  after a role changes a card: send it to the title on any change
+  (strict), or keep it when everything down to the focused line is
+  unchanged (relaxed). A cursor held as a position forces that choice.
+  With option 1 the cursor holds the focused item's id, so it stays on
+  that item whatever a role adds around it, and goes to the title only
+  when the item is gone. Both are blocked on this issue.

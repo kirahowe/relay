@@ -3,17 +3,6 @@
 
 ## Open
 
-### Inbox
-
-| ID | Title | Type | Priority |
-| --- | --- | --- | --- |
-| [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
-| [258](258-decide-whether-the-board-page-names-the-steward-as-its-owner.md) | Decide whether the board page names the steward as its owner | feature | P2 |
-| [259](259-decide-whether-space-may-scroll-a-control-back-into-view.md) | Decide whether Space may scroll a control back into view | feature | P2 |
-| [260](260-decide-whether-h-steps-out-of-a-page-of-controls.md) | Decide whether h steps out of a page of controls | feature | P2 |
-| [261](261-decide-whether-opening-a-role-from-roles-lands-in-typing.md) | Decide whether opening a role from Roles lands in typing | feature | P2 |
-| [270](270-give-single-agent-mode-the-hub-s-layout-and-keymap-or-drop.md) | Give single-agent mode the hub's layout and keymap, or drop it | chore | P2 |
-
 ### Ready
 
 | ID | Title | Type | Priority |
@@ -40,10 +29,17 @@
 | [247](247-make-moving-between-boxes-reversible-by-position.md) | Make moving between boxes reversible by position | bug | P1 |
 | [255](255-run-relay-tui-s-full-gate-and-relay-s-bb-verify-before.md) | Run relay-tui's full gate and relay's bb verify before review | chore | P1 |
 | [257](257-read-the-transcripts-of-live-run-20261118t165624z-fc27.md) | Read the transcripts of live run 20261118T165624Z-fc27 | chore | P1 |
+| [258](258-decide-whether-the-board-page-names-the-steward-as-its-owner.md) | Decide whether the board page names the steward as its owner | feature | P1 |
+| [261](261-decide-whether-opening-a-role-from-roles-lands-in-typing.md) | Decide whether opening a role from Roles lands in typing | feature | P1 |
 | [266](266-stop-esc-followed-by-a-letter-acting-as-an-alt-shortcut.md) | Stop Esc followed by a letter acting as an alt shortcut | bug | P1 |
 | [268](268-make-a-press-one-relay-step-with-a-state-every-client-is.md) | Make a press one relay step with a state every client is sent | chore | P1 |
 | [269](269-key-what-relay-attaches-to-a-reply-by-the-reply-s-message-id.md) | Key what relay attaches to a reply by the reply's message id | chore | P1 |
+| [270](270-give-single-agent-mode-the-hub-s-layout-and-keymap-or-drop.md) | Give single-agent mode the hub's layout and keymap, or drop it | chore | P1 |
 | [271](271-make-typing-start-and-stop-only-when-the-operator-asks-and.md) | Make typing start and stop only when the operator asks, and show which it is | chore | P1 |
+| [274](274-pass-the-main-role-to-core-arrangement-explicitly.md) | Pass the main role to core arrangement explicitly | chore | P1 |
+| [276](276-point-the-p2c-try-it-step-at-a-fresh-staging-directory.md) | Point the P2c try_it step at a fresh staging directory | bug | P1 |
+| [277](277-make-a-text-field-show-its-insertion-point-and-let-arrows.md) | Make a text field show its insertion point and let arrows move in it | bug | P1 |
+| [283](283-run-the-relay-bb-integrate-step-for-phase-p2c.md) | Run the relay bb integrate step for phase P2c | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -62,6 +58,7 @@
 | [197](197-recover-cites-the-facts-on-concert-email-drafted-never-sent.md) | Find why cites-the-facts slipped on concert-email-drafted-never-sent | bug | P2 |
 | [198](198-build-a-wake-s-prompt-sections-once-and-read-its-labels-off.md) | Build a wake's prompt sections once, and read its labels off them | chore | P2 |
 | [199](199-render-card-references-in-the-inline-view-and-ctrl-t.md) | Render card references in the inline view and Ctrl+T transcript | feature | P2 |
+| [205](205-decide-whether-replies-may-name-the-card-kind.md) | Decide whether replies may name the card kind | feature | P2 |
 | [207](207-make-the-pages-count-match-the-pages-listed.md) | Make the Pages count match the pages listed | feature | P2 |
 | [209](209-stop-the-steward-adding-a-row-a-page-already-holds.md) | Stop the steward adding a row a page already holds | feature | P2 |
 | [234](234-define-each-form-input-kind-once-for-every-reader-in.md) | Define each form input kind once, for every reader in surfaces and cards | chore | P2 |
@@ -69,6 +66,7 @@
 | [249](249-test-that-a-press-on-a-button-after-saving-a-field-re-arms.md) | Test that a press on a button after saving a field re-arms | bug | P2 |
 | [264](264-reopen-the-page-the-operator-left-open-on-relaunch.md) | Reopen the page the operator left open on relaunch | bug | P2 |
 | [267](267-show-what-a-role-built-in-its-first-reply-not-only-thought.md) | Show what a role built in its first reply, not only thought lines | feature | P2 |
+| [293](293-explain-the-steward-s-working-status-and-the-sidebar-dot.md) | Explain the steward's working status and the sidebar dot | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -110,6 +108,12 @@
 | [242](242-split-boxkey-by-state-and-move-command-deltas-into-core.md) | Split boxKey by state and move command deltas into core | chore | P3 |
 | [254](254-let-the-help-overlay-scroll-on-a-short-terminal.md) | Let the help overlay scroll on a short terminal | feature | P3 |
 | [256](256-add-open-item-state-to-the-core-esc-property-generator.md) | Add open-item state to the core Esc property generator | chore | P3 |
+| [279](279-give-relay-tui-s-card-press-cli-the-same-wake-as-the-hub.md) | Give relay-tui's card press CLI the same wake as the hub path | bug | P3 |
+| [281](281-clear-old-conversation-and-pane-wording-from-relay-tui-s.md) | Clear old conversation and pane wording from relay-tui's README | chore | P3 |
+| [284](284-stop-stale-or-duplicate-wake-spawns-between-wake-now-and.md) | Stop stale or duplicate wake spawns between wake-now and registration | bug | P3 |
+| [287](287-decide-whether-a-press-refused-while-the-last-save-is-in.md) | Decide whether a press refused while the last save is in flight is right | feature | P3 |
+| [292](292-make-relay-status-read-correctly-on-a-staging-run.md) | Make relay status read correctly on a staging run | bug | P3 |
+| [294](294-finish-removing-single-agent-mode-with-a-dead-code-check.md) | Finish removing single-agent mode, with a dead-code check that sees exported names | chore | P3 |
 
 ### Blocked
 
@@ -124,6 +128,8 @@
 | [237](237-draw-a-form-field-s-prompt-in-relay-s-own-words-with-the.md) | Draw a form field's prompt in relay's own words with the label quoted and marked | bug | P1 |
 | [246](246-make-the-chat-box-hint-follow-the-typing-state-under-a-page.md) | Make the chat box hint follow the typing state under a page | bug | P1 |
 | [251](251-have-relay-say-which-display-belongs-to-which-reply.md) | Have relay say which display belongs to which reply | feature | P1 |
+| [278](278-stop-the-conversation-box-hint-promising-enter-when-enter.md) | Stop the conversation box hint promising enter when Enter types | bug | P1 |
+| [290](290-find-how-stray-typing-edited-a-page-title.md) | Find how stray typing edited a page title | bug | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
 | [82](82-read-the-log-s-decimals-exactly.md) | Read the log's decimals exactly | bug | P2 |
@@ -159,6 +165,13 @@
 | [253](253-remove-dead-side-pane-code-once-single-mode-loses-the-pane.md) | Remove dead side-pane code once single mode loses the pane | chore | P2 |
 | [263](263-make-moving-around-feel-familiar-to-a-newcomer-e7.md) | Make moving around feel familiar to a newcomer (E7) | bug | P2 |
 | [265](265-stop-a-key-sent-to-a-role-on-enter-in-roles-starting-a-chat.md) | Stop a key sent to a role on Enter in Roles starting a chat | bug | P2 |
+| [272](272-stop-the-keep-typing-comment-naming-the-deleted-reducesingle.md) | Stop the keep-typing comment naming the deleted ReduceSingle | chore | P2 |
+| [273](273-give-the-single-mode-harness-a-name-that-is-not-single.md) | Give the single-mode harness a name that is not Single | chore | P2 |
+| [275](275-rename-the-conversation-scroll-types-so-they-stop-naming-a.md) | Rename the conversation scroll types so they stop naming a removed overlay | chore | P2 |
+| [282](282-remove-single-mode-scrollback-leftovers-from-relay-tui-core.md) | Remove single-mode scrollback leftovers from relay-tui core | chore | P2 |
+| [285](285-decide-whether-relay-tui-s-saved-view-keeps-its-unused.md) | Decide whether relay-tui's saved view keeps its unused items field | chore | P2 |
+| [286](286-decide-whether-the-strict-cursor-rule-stays-for-role-edited.md) | Decide whether the strict cursor rule stays for role-edited cards | feature | P2 |
+| [289](289-confirm-the-relaxed-cursor-stays-rule-for-rapid-card-changes.md) | Confirm the relaxed cursor-stays rule for rapid card changes | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -294,7 +307,12 @@
 | [224](224-fold-the-roles-and-pages-row-filters-in-hub-go-into-one.md) | Fold the roles and pages row filters in hub.go into one helper | feature | P2 |
 | [229](229-decide-whether-a-form-button-s-context-takes-literal-values.md) | Decide whether a form button's context takes literal values | feature | P2 |
 | [231](231-decide-the-key-pair-for-choosing-an-option-in-a-relay-tui.md) | Decide the key pair for choosing an option in a relay-tui ChoicePicker | feature | P2 |
+| [259](259-decide-whether-space-may-scroll-a-control-back-into-view.md) | Decide whether Space may scroll a control back into view | feature | P2 |
+| [260](260-decide-whether-h-steps-out-of-a-page-of-controls.md) | Decide whether h steps out of a page of controls | feature | P2 |
 | [262](262-decide-whether-x-stays-an-alias-on-boards-and-forms.md) | Decide whether x stays an alias on boards and forms | feature | P2 |
+| [280](280-walk-relay-tui-interactively-with-a-live-model.md) | Walk relay-tui interactively with a live model | chore | P2 |
+| [288](288-decide-where-enter-stops-wrapping-through-a-form-s-fields.md) | Decide where Enter stops wrapping through a form's fields | feature | P2 |
+| [291](291-reproduce-the-stuck-press-scenario-under-relay-acp.md) | Reproduce the stuck-press scenario under relay acp | chore | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

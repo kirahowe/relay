@@ -1,0 +1,11 @@
+{:id 281
+ :title "Clear old conversation and pane wording from relay-tui's README"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "281-clear-old-conversation-and-pane-wording-from-relay-tui-s.md"}
