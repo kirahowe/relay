@@ -142,6 +142,17 @@ them (decision 9). A press still waits up to a minute for the steward
    - The right pane goes. The board is a page in the sidebar. A reply's cited
      references show under that reply in the conversation, and Enter on one
      opens it.
+   - relay-tui is strictly presentation and navigation. relay's primitives,
+     data model and engine power every client (relay-tui now, relay-macos
+     and an iOS app later), and each builds its own UI on the same ones. So
+     relay-tui's key handling only turns
+     a key into an intent (move, go in, back, tick, choose, type, press, send).
+     Pure client state applies the intent. Decisions about data belong to
+     relay and its protocol, so every client gets the same answers. That
+     covers who owns a page, where a message from under a page goes, what a
+     press sends, and what happens to a form after a press. A client never
+     works these out from what is on its screen, and nothing in relay knows
+     about keys.
 
 ## Constraints every agent follows
 
