@@ -11,6 +11,7 @@
             [relay.core :as core]
             [relay.core-test :as ct]
             [relay.hub-test :as ht]
+            [relay.refs :as refs]
             [relay.text :as text]))
 
 (def fund "https://grants.example.org/fund?year=2027")
@@ -321,3 +322,46 @@
             [h ws] (feed (live ["contaminated"]) (update-line u))
             sent (concat ws (replayed h) (ended h))]
         (every? #(not (str/includes? % "evil.test")) (mapcat strings-outside-kept sent))))))
+
+(deftest the-references-a-message-cites-travel-beside-its-text
+  (let [[h ws] (feed (live [])
+                     (text-chunk "agent_thought_chunk" "thinking of [[fact:3]] ")
+                     (text-chunk "agent_message_chunk" "Per [[doc:grants/notes.md]] and [[fact:12]], ")
+                     (text-chunk "agent_message_chunk" "see [[fact:12]] again, and [[bogus:1]]. "))
+        msgs (filter #(= "agent_message_chunk" (get % "sessionUpdate")) ws)
+        cited (keep #(get-in % ["_meta" "relay/refs"]) msgs)]
+    (is (= [["[[doc:grants/notes.md]]" "[[fact:12]]"] ["[[fact:12]]"]] cited))
+    (is (not-any? #(get-in % ["_meta" "relay/refs"]) (remove #(= "agent_message_chunk" (get % "sessionUpdate")) ws))
+        "a thought lists none")
+    (testing "the replay lists them again"
+      (let [[h] (ht/say h 2 (ht/req 9 "initialize" {:protocolVersion 1 :clientCapabilities {}}))
+            h (ht/opened h 2)
+            [_ fx] (ht/say h 2 (ht/req 10 "session/load" {:sessionId "s1" :cwd "/w" :mcpServers []}))
+            replayed (keep #(get-in % ["params" "update"]) (ht/writes fx 2))]
+        (is (= (distinct (apply concat cited))
+               (distinct (apply concat (keep #(get-in % ["_meta" "relay/refs"]) replayed)))))))))
+
+(defn- cut-at
+  "`s` cut into chunks at the (sorted, distinct) offsets `cuts`."
+  [s cuts]
+  (let [pts (distinct (sort (filter #(< 0 % (count s)) cuts)))]
+    (map (fn [[a b]] (subs s a b)) (partition 2 1 (concat [0] pts [(count s)])))))
+
+(defspec a-reference-is-listed-however-the-chunks-split-it 300
+  (let [piece (gen/elements ["Per " "[[fact:12]]" "[[card:13]]" "[[doc:grants/notes@3]]" "[[bogus:1]]"
+                             "[" "]]" "[[" " " "and " "the board, " "[[note:hub/x]]"])]
+    (prop/for-all [pieces (gen/vector piece 1 12)
+                   cuts (gen/vector (gen/choose 0 120) 0 8)
+                   labels (gen/elements [[] ["contaminated"]])]
+      (let [whole (apply str pieces)
+            chunks (cut-at whole cuts)
+            [h ws] (apply feed (live labels) (map #(text-chunk "agent_message_chunk" %) chunks))
+            expected (set (map :ref (refs/parse whole)))
+            listed #(set (apply concat (keep (fn [u] (get-in u ["_meta" "relay/refs"]))
+                                             (filter (fn [u] (= "agent_message_chunk" (get u "sessionUpdate"))) %))))
+            after (concat ws (ended h))
+            ;; The same words with a space after them, which lets a held
+            ;; word go, then loaded by a second connection.
+            [h2] (apply feed (live labels) (map #(text-chunk "agent_message_chunk" %) (concat chunks [" "])))]
+        (and (= expected (listed after))
+             (= expected (listed (replayed h2))))))))

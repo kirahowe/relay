@@ -129,8 +129,15 @@ command line instead.
 A page is a place a card of any kind is put, listed in the client's sidebar
 and drawn in its main area. The arrangement is in relay's log, so every
 client draws the same app. A Page is `{"id": string, "kind": "board" or
-"page", "title": {"text": string, "outsider": bool}, "cards": [int]}`.
+"page", "title": {"text": string, "outsider": bool}, "cards": [int],
+"owner": string}`.
 
+- A page's `owner` is the role that keeps it: the role that owns its card,
+  when that role is still there to be told. It is absent on the board, on
+  a page whose card the operator wrote, and on a page whose role has been
+  removed. It is where a client sends what the operator types under the
+  page: the owner's conversation. A client works the owner out of nothing
+  it draws, and a page with no `owner` has no one to talk to under it.
 - The first Page is always `{"id": "board", "kind": "board"}`, which relay
   places itself. Its `cards` are the active cards that are on no page: the
   board a client already draws. The others follow in the order the operator
@@ -489,6 +496,15 @@ relay was told none (relay#104). `initialize`'s `_meta` says
   so a client reads any nonzero value in a message as "some links were
   left out" rather than adding them up. Thought chunks, calls and plans
   never carry `relay/links`.
+- A message chunk whose text cites references (`[[kind:id]]`, as
+  relay.refs reads them: a known kind and an id on one line) carries
+  `_meta` `"relay/refs": [string]`, each reference as written, once in
+  the chunk, in order, and the key is absent when it cites none. A client
+  keeps the union for the message it is building and never reads the
+  words of a reply for references: which references a reply cites is
+  relay's to say. A reference that a chunk boundary splits is listed on
+  the chunk that completes it, and only on that one. Thought chunks, calls and plans never carry
+  `relay/refs`.
 - The replay holds the same text the live stream did, and lists links
   by the set as it is when the replay is sent.
 - Text from a session whose labels are clean, and relay's own mirror of

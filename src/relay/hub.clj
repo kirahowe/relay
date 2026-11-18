@@ -89,6 +89,7 @@
             [relay.inert :as inert]
             [relay.json :as strict]
             [relay.ready :as ready]
+            [relay.refs :as refs]
             [relay.roster :as roster]
             [relay.text :as text]
             [relay.workspace :as workspace]))
@@ -437,7 +438,7 @@
         (answer h rid (workspace/pages-op-answer state changed))
         (board-changes h)))))
 
-(declare with-links finish-turn)
+(declare link-line finish-turn)
 
 ;; --- the replay buffer
 
@@ -536,7 +537,10 @@
   (let [{:keys [session replay labels usage]} (get-in h [:convs role])
         h (if labels (write h cid (labels-line session labels)) h)
         h (if usage (write h cid usage) h)
-        h (reduce #(write %1 cid (with-links %1 %2)) h (:entries replay))]
+        h (:h (reduce (fn [{:keys [h tail]} line]
+                        (let [[tail sent] (link-line h tail line)]
+                          {:h (write h cid sent) :tail tail}))
+                      {:h h :tail ""} (:entries replay)))]
     (write h cid (workspace/notification-line "_relay/replayed" {"sessionId" session
                                                                  "truncated" (boolean (:dropped replay))}))))
 
@@ -1185,29 +1189,56 @@
               u (inert-update u)]
           [h (conj before (strict/generate (with-update msg u)))])))))
 
-(defn- with-links
+(def ^:private tail-cap 300)
+
+(defn- open-tail
+  "What of a message's text so far may yet become a reference: from the
+  last `[[` that has no `]]` after it (or a lone `[` ending the text),
+  nothing once a line break or `tail-cap` characters rule it out."
+  [text]
+  (let [i (str/last-index-of text "[[")
+        start (cond
+                (and i (not (str/includes? (subs text i) "]]"))) i
+                (str/ends-with? text "[") (dec (count text))
+                :else nil)
+        tail (if start (subs text start) "")]
+    (if (or (str/includes? tail "\n") (> (count tail) tail-cap)) "" tail)))
+
+(defn- link-line
   "A line as written to a client: a message chunk's text with the live
   links it shows listed under _meta, relay/links and
-  relay/linksLeftOut (relay.text/listed). Every other line as it is."
-  [h line]
+  relay/linksLeftOut (relay.text/listed), and the references it cites
+  (the [[kind:id]] strings, as written, once each) under relay/refs, so
+  no client reads references out of the words itself. A reference a chunk
+  boundary splits is listed on the chunk that completes it: `tail` is the
+  open end of the message so far. Returns [the new tail, the line]. Every
+  other line as it is, and it ends the tail."
+  [h tail line]
   (let [msg (acp/message line)
         u (get-in msg ["params" "update"])
         t (get-in u ["content" "text"])]
-    (if (and (= "agent_message_chunk" (get u "sessionUpdate")) (string? t) (str/includes? t "hxxp"))
-      (let [{:strs [links linksLeftOut]} (text/listed (text/shown-links (core/live-links (:state h)) t))]
-        (if (empty? links)
-          line
-          (strict/generate (update-in msg ["params" "update" "_meta"]
-                                      #(assoc (if (map? %) % {}) "relay/links" links "relay/linksLeftOut" linksLeftOut)))))
-      line)))
+    (if (and (= "agent_message_chunk" (get u "sessionUpdate")) (string? t))
+      (let [whole (str tail t)
+            {:strs [links linksLeftOut]} (when (str/includes? t "hxxp")
+                                           (text/listed (text/shown-links (core/live-links (:state h)) t)))
+            cited (vec (distinct (map :ref (filter #(> (:end %) (count tail)) (refs/parse whole)))))
+            meta' (cond-> {}
+                    (seq links) (assoc "relay/links" links "relay/linksLeftOut" linksLeftOut)
+                    (seq cited) (assoc "relay/refs" cited))]
+        [(open-tail whole)
+         (if (empty? meta')
+           line
+           (strict/generate (update-in msg ["params" "update" "_meta"]
+                                       #(into (if (map? %) % {}) meta'))))])
+      [(if (= "session/update" (get msg "method")) tail "") line])))
 
 (defn- emit-lines
   "Keeps each line for the replay and writes it, with its links, to every
   connection attached to the conversation."
   [h role lines]
   (reduce (fn [h line]
-            (let [sent (with-links h line)
-                  h (cond-> (remember h role line)
+            (let [[tail sent] (link-line h (get-in h [:convs role :ref-tail] "") line)
+                  h (cond-> (assoc-in (remember h role line) [:convs role :ref-tail] tail)
                       (usage-line? line) (assoc-in [:convs role :usage] line))]
               (reduce #(write %1 %2 sent) h (attached h role))))
           h lines))

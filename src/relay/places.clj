@@ -279,12 +279,15 @@
 
 (defn wire
   "The arrangement as a client is sent it: a list of {\"id\" \"kind\"
-  \"title\" \"cards\"}. A title is made safe as a card's text is, with
-  \"outsider\" beside it when an outsider may have shaped it."
+  \"title\" \"cards\"}, with \"owner\" on a page whose role is there to be
+  told (relay.core/arrangement). A title is made safe as a card's text is,
+  with \"outsider\" beside it when an outsider may have shaped it."
   [arrangement]
-  (mapv (fn [{:keys [id kind title cards]}]
-          {"id" id "kind" kind
-           "title" {"text" (text/safe-text (:labels title) (:text title))
-                    "outsider" (text/contaminated? (:labels title))}
-           "cards" (vec cards)})
+  (mapv (fn [{:keys [id kind title cards owner]}]
+          (cond-> {"id" id "kind" kind
+                   "title" {"text" (text/safe-text (:labels title) (:text title))
+                            "outsider" (text/contaminated? (:labels title))}
+                   "cards" (vec cards)}
+            ;; The role a client talks to from under the page.
+            owner (assoc "owner" owner)))
         arrangement))

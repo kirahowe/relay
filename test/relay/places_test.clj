@@ -251,7 +251,8 @@
         answer (workspace/cards-answer state {})]
     (testing "the answer lists the board first, then each page, its title made safe"
       (is (= [{"id" "board" "kind" "board" "title" {"text" "Board" "outsider" false} "cards" []}
-              {"id" (str "page-" (inc id)) "kind" "page" "title" {"text" "Grants" "outsider" true} "cards" [id]}]
+              {"id" (str "page-" (inc id)) "kind" "page" "title" {"text" "Grants" "outsider" true} "cards" [id]
+               "owner" "hub"}]
              (get answer "pages"))))
     (testing "a change to the arrangement alone is sent, whole"
       (let [conv (workspace/subscribed {} state)
@@ -376,3 +377,22 @@
             out (:ok (tools/call! sys "hub" "cards" {} []))]
         (is (str/includes? out (str "On the page Grants (page-")))
         (is (str/includes? out (str "Card " id)) "it is the card's own entry")))))
+
+(deftest a-page-says-who-keeps-it
+  (testing "the role that owns the page's card is the page's owner, and the board has none"
+    (let [[state] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}))
+          [board page] (get (workspace/cards-answer state {}) "pages")]
+      (is (not (contains? board "owner")))
+      (is (= "hub" (get page "owner")))))
+  (testing "the board never takes the owner of the cards on it"
+    (let [[state] (run (seeded) "hub" :card/add packing)
+          board (first (get (workspace/cards-answer state {}) "pages"))]
+      (is (not (contains? board "owner")))))
+  (testing "a card the operator wrote has no one to tell, and a role that has gone is not named"
+    (let [[state] (run (seeded) "operator" :card/add (assoc packing :place {"page" "Mine"}))
+          [_ page] (get (workspace/cards-answer state {}) "pages")]
+      (is (not (contains? page "owner"))))
+    (let [[state] (run (seeded) "hub" :card/add (assoc packing :place {"page" "Grants"}))
+          [gone] (run state "operator" :role/remove {:id "hub"})
+          [_ page] (get (workspace/cards-answer gone {}) "pages")]
+      (is (not (contains? page "owner"))))))

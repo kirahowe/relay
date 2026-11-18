@@ -753,7 +753,15 @@
   "The pages the app is arranged in, as relay.places/arrangement says: the
   board first, then the pages that hold a live surface."
   [state]
-  (places/arrangement (:places state) (:cards state)))
+  (mapv (fn [pg]
+          ;; Who keeps a page: the role that owns its card, when that role
+          ;; is still there to be told. A client sends what the operator
+          ;; types under a page to this role and works nothing out itself.
+          (let [owner (some->> (:cards pg) first (get (:cards state)) :owner)]
+            (cond-> pg
+              (and (= "page" (:kind pg)) owner (not= owner operator) (active-role? state owner))
+              (assoc :owner owner))))
+        (places/arrangement (:places state) (:cards state))))
 
 (defn board
   "The cards on the board, oldest first: the active ones, and with

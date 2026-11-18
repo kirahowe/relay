@@ -1156,6 +1156,11 @@ entity Page {
     -- card off any other page. An archived card leaves the page hidden
     -- until it is restored.
     card: Card
+    -- The role that keeps the page, as a client is sent it: the owner of
+    -- its card when that role is still there to be told, else none. A
+    -- client sends what the operator types under the page to this role's
+    -- conversation, and works the owner out of nothing it draws.
+    owner: Role?
 }
 
 -- A screen a role lays out for the board, in A2UI v1.0: components from
