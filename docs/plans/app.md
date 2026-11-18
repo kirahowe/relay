@@ -291,6 +291,16 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
 - relay#270: drop single-agent mode, with its pane and its old keymap and
   their dead code.
 - Done when the walk meets E7 and E2 with no wait after a press.
+- Landed 2026-11-18 (relay rwktqyqu, relay-tui oquqpkxx). The walk met E2 and
+  E7, with papercuts: the press state was out of sight, a stray `e` could
+  retitle a page, k off the top of a page left it, and a press just after a
+  save did nothing. P2d takes them.
+
+### P2d Papercuts from P2c
+- relay#271 widened (no letter ever opens an editor) with #290, #278 and
+  #246. j/k never leave a box. relay's press state is drawn next to the
+  button. A button that isn't ready yet says so. Fields get a cursor
+  (relay#277). The board's owner is passed explicitly (relay#274).
 
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
