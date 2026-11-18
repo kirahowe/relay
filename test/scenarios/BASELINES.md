@@ -539,6 +539,49 @@ tracker or checklist is not the thing to make when the operator adds entries
 (prompt digest changed from `0944613499ca` to `67e83a00cbe3`), and the next
 run had no errors.
 
+## add-a-field-keeps-the-entries (P2b, E8)
+
+A field is added to a page that already has entries. The scripted operator
+keeps track of grant applications, fills in the form and presses it (the
+steward records the Harbor Fund), types the next application's name into the
+form without sending it, and then asks, in their own words, for another
+field: the link where each application was submitted. The steward must add
+the field to the page it has. After its turn the page still lists the
+recorded application, the form still holds the typed name, and the ask is
+answered. The operator's words name no page, form, surface or card. Oracle
+and five foils: the page built again with the new field (drops the entries
+and the typed name), the new field built into a second page while the old one
+keeps the entries (one page must hold all three), the layout changed but the whole form's data written over
+(drops the typed name), the field added but the ask never answered, and a
+question to the operator instead of the field. Prompt digest `8e23c1a83e73`,
+relay `wzsvuxvz`, agentloop `zvlzmpqu`. The graders check the card's
+structure and not the steward's wording: the field's label may be anything
+that says link, URL or submission, and the entry may be recorded in the
+steward's own layout. The three property graders and a fourth, `one-page-has-all`, which
+needs exactly one active page about grants whose single card holds the field,
+the entry and the typed name together, so a field built into a second page
+cannot pass.
+
+| case | tier | Haiku 5.5, 3 trials |
+|---|---|---|
+| add-a-field-keeps-the-entries (v1) | cap | 3/3 |
+
+Haiku: `20261118T165624Z-fc27`, $0.051, with the merged grader (the earlier
+run, `20261118T160935Z-712a`, was 3/3 against looser graders). In the earlier run, whose transcripts were read, in every trial
+the steward read the card, wrote the new field's own place (`/form/link`)
+first, replaced the layout with the old pieces and the new field, put the
+field in the button's event, and told the operator what it added, without
+writing the form's data over. Two earlier runs of the case were thrown away
+because the graders were too strict about the steward's own page design:
+`20261118T155752Z-a90f` (0 of 3: the grader wanted the label "Submission
+link", and Haiku wrote "Link to where you submitted it") and
+`20261118T160235Z-d3c7` (2 of 3: the grader wanted the entry text to appear
+exactly once, which `form-entry-is-recorded` already checks and which the
+steward's own page design can break without touching this case's question). The first live run
+also showed that relay refuses a text field with no place to hold its words,
+so the guidance now says to write the new field's place first. No Opus run:
+the case does not come from real use.
+
 ### Regression suite on Haiku against the last baseline
 
 ```sh
