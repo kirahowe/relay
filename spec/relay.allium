@@ -1159,8 +1159,22 @@ entity Page {
     -- The role that keeps the page, as a client is sent it: the owner of
     -- its card when that role is still there to be told, else none. A
     -- client sends what the operator types under the page to this role's
-    -- conversation, and works the owner out of nothing it draws.
+    -- conversation, and works the owner out of nothing it draws. The
+    -- board's is the main role when it is active (relay#258).
     owner: Role?
+    -- What the presses of its card's buttons have come to, as a client is
+    -- sent it (relay#268): each one the owner has not finished, sent while
+    -- its memo waits, working once a wake of the owner has taken it up.
+    -- It is derived from the memos and the wakes, never held by a client.
+    presses: Set<PendingPress>
+}
+
+value PendingPress {
+    card: Card
+    component: String
+    recipient: Role
+    since: Timestamp
+    state: sent | working
 }
 
 -- A screen a role lays out for the board, in A2UI v1.0: components from
@@ -4357,6 +4371,15 @@ rule PressButton {
                 status: unread,
                 attempts: 0
             )
+            -- The same step clears what the button's form held (relay#268):
+            -- a TextField to "", a ChoicePicker to [] and a CheckBox to
+            -- false, as the operator's own input with no labels, in those
+            -- fields of this card only. The memo holds the values.
+            card.surface.data = cleared_fields(card.surface.data, button.fields)   -- black box
+            -- The shell then starts the owner's dispatched wake now, not at
+            -- the next tick, under relay acp as under relay run: the wake
+            -- the tick would start, when the role has work waiting and is
+            -- not busy (relay.serve, a hub :wake effect).
 
     @guidance
         -- A press that tells the role carries the card's labels and keeps
@@ -4364,8 +4387,9 @@ rule PressButton {
         -- shows where the card's text came from, and what the operator typed
         -- in a form's fields adds none (invariant I4). Its owner must be an
         -- active role, and a second press of the same button is refused
-        -- while the memo of the last one is unread. A role's card_op is
-        -- not offered press.
+        -- while the memo of the last one is unread, which is also the
+        -- pending press a client is sent (Page.presses). A role's card_op
+        -- is not offered press, and a role never clears a form.
 }
 
 rule ReadCard {

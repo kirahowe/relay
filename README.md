@@ -1284,10 +1284,20 @@ A form is a surface with inputs and a button whose event names them in its
 `context`, such as `{"name": {"@path": "/form/name"}}`. When you press it,
 the memo lists what each field held, quoted, so you never retype it in the
 conversation. The labels on the memo are the card's, and what you typed adds
-none. Asked to keep track of something you add to one entry at a time, the
-steward builds a page with such a form and a list. It adds what you entered
-to the list, clears the form, and checks the list first so an entry is not
-added twice.
+none. A press is one step in relay: it records the memo, clears the form's
+fields, marks the press as waiting, and wakes the role at once, with
+`relay run` or `relay acp` alone, without waiting for the next tick. If the
+role is busy when you press, the connection asks again each time the log
+changes and every few seconds, so the press is taken up once the role is
+free. Every
+client is sent the press's state with the page: sent to the role, then the
+role working on it, then gone when the role closes the memo. The role never
+clears the form, so text you start typing for the next entry while it works
+is not erased. Asked to keep track of something you add to one entry at a
+time, the steward builds a page with such a form and a list. It adds what
+you entered to the list, and checks the list first so an entry is not added
+twice. The board is a page too, and its conversation is with the main role
+(the steward by default).
 
 `input`, `data`, `components` and `press` each need `seen` and are refused
 unless it is the card's rev now. A path into a list is a position, and

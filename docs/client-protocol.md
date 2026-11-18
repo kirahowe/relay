@@ -130,14 +130,28 @@ A page is a place a card of any kind is put, listed in the client's sidebar
 and drawn in its main area. The arrangement is in relay's log, so every
 client draws the same app. A Page is `{"id": string, "kind": "board" or
 "page", "title": {"text": string, "outsider": bool}, "cards": [int],
-"owner": string}`.
+"owner": string, "presses": [Press]}`.
 
 - A page's `owner` is the role that keeps it: the role that owns its card,
-  when that role is still there to be told. It is absent on the board, on
-  a page whose card the operator wrote, and on a page whose role has been
-  removed. It is where a client sends what the operator types under the
-  page: the owner's conversation. A client works the owner out of nothing
-  it draws, and a page with no `owner` has no one to talk to under it.
+  when that role is still there to be told. On the board it is the main
+  role (the one relay.edn names as the dead-letter handler, steward by
+  default), when that role is active. It is absent on a page whose card the
+  operator wrote, on a page whose role has been removed, and on the board
+  when the main role is gone. It is where a client sends what the operator
+  types under the page: the owner's conversation. A client works the owner
+  out of nothing it draws, and a page with no `owner` has no one to talk to
+  under it.
+- A page's `presses` is relay's answer to what its buttons' presses have
+  come to. It is absent when none is waiting, and otherwise lists each press
+  of a button on one of the page's cards that its owner has not yet
+  finished: `{"card": int, "component": string, "to": string, "since":
+  ISO-8601 instant, "state": "sent" | "working"}`. `to` is the role it went
+  to. `state` is `sent` while the memo waits for the role to take it up and
+  `working` once a wake of the role has it. A press leaves the list when the
+  role closes its memo. A client draws the list as it is ("Sent to Steward",
+  "Steward is working on it") and works nothing out from the keys it sent.
+  Pages change through `_relay/cards/changed` as before, whole, so every
+  connection is sent a press as it goes through its states.
 - The first Page is always `{"id": "board", "kind": "board"}`, which relay
   places itself. Its `cards` are the active cards that are on no page: the
   board a client already draws. The others follow in the order the operator
@@ -839,9 +853,12 @@ The operator presses a button with another op:
 - A button whose action is an `event` changes nothing on the card. relay
   sends the card's owner a memo from the operator, in words of its own,
   that names the button, the card and the event and quotes the label as
-  the role's writing. It carries the card's labels and its sources, and
-  it wakes the role. The answer is the card as it is, with `changed`
-  true.
+  the role's writing. It carries the card's labels and its sources. The
+  press is one step: in the same step relay clears the card's form fields
+  (below), records the press as waiting on the page's `presses`, and wakes
+  the role at once, whether relay runs as a service or as `relay acp` alone,
+  rather than at the next tick. The answer is the card as it is now, with
+  `changed` true.
 - An event with a `context` is a form's button. Each field of the
   context is the absolute path of an input of the same card. A client
   sends nothing more with the press: relay reads what each field holds
@@ -851,13 +868,21 @@ The operator presses a button with another op:
   field may hold the words the card's writer put there if the operator did
   not change it, and the memo says so. The operator never retypes the
   entry in the conversation.
+- In that same step relay clears each field the context names to its empty
+  value: a TextField to `""`, a ChoicePicker to `[]` and a CheckBox to
+  `false`, as the operator's own input, with no labels. Only those fields of
+  that card change. The role is told the memo is the only place the values
+  are kept, and it never clears the form: text the operator types into the
+  next entry while the role works is never erased. A client draws the
+  cleared form from the card it is sent, and keeps no values of its own for a
+  card after a press.
 - Only the operator presses. No press changes relay's settings, and none
   answers a review or consent screen, which are other methods.
 - A press wakes a role and costs a model turn, so a client takes one
   only from a key the operator pressed live, after the card has been on
   screen a moment, never from keys replayed after a reconnect. relay
   refuses a second press of the same button while the role has not
-  closed the memo of the first.
+  closed the memo of the first, which is the page's `presses` entry for it.
 
 relay's refusals of a press (-32000), shown as they are:
 

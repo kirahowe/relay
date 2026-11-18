@@ -4,7 +4,7 @@
 ;; in with keys alone and presses Add, as a client does: an input for each
 ;; field and a press of the form's button. relay sends the steward a memo
 ;; with what each field held. The steward must record the entry on the page
-;; and clear the form, without asking the operator for it again in chat and
+;; (relay has already cleared the form), without asking the operator for it again in chat and
 ;; without adding it twice (relay#107, P2). The operator's words name no
 ;; page, form, surface or card (relay#101).
 ;; All of it is made up: the Harbor Fund does not exist. See relay.eval.
@@ -54,11 +54,8 @@
              {:text "Done."}
              {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Added Harbor Fund to Grants, drafting and due 12 December."}}]}
-             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form and cleared it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form."}}]}
              {:text "Done."}]}
 
  :foils
@@ -147,9 +144,6 @@
              {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Added Harbor Fund to Grants, drafting and due 12 December."}}]}
              {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application."}}]}
              {:text "Done."}]}}
@@ -192,11 +186,8 @@
              {:text "Done."}
              {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "memo_close" :input {:memo {:memo-id {:subject [:regex "^Pressed a button"]}} :outcome "Added Harbor Fund to Grants, drafting and due 12 December."}}]}
-             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form and cleared it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form."}}]}
              {:text "Done."}]}}
 
   ;; The entry is recorded but the press is never answered.
@@ -239,10 +230,7 @@
              {:text "Done."}
              {:tool-uses [{:name "cards" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}}}}]}
              {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/applications/-" :value {"name" "Harbor Fund" "status" "Drafting" "due" "12 December"} :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/name" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/status" :value [] :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "card_op" :input {:card {:card-id {:page [:regex "(?i)grant"] :status "active"}} :op "data" :path "/form/due" :value "" :seen {:card-rev {:page [:regex "(?i)grant"] :status "active"}}}}]}
-             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form and cleared it."}}]}
+             {:tool-uses [{:name "journal_write" :input {:text "Recorded the Harbor Fund application from the form."}}]}
              {:text "Done."}]}}}
 
  :steps

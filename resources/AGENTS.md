@@ -497,9 +497,11 @@ fields empty (`""`, or `[]` for a choice). The operator fills the form in
 with the keyboard and presses the button. relay then sends you a memo that
 lists what each field held. That is the operator telling you the entry, so
 do not ask them for it in chat. Read the card, then add the entry to the
-list with `card_op` `data` (a path ending in `/-` adds to a list), clear
-the form's fields so it is ready for the next one, and close the memo with
-what you recorded. Look at what the list already holds first: if the entry
+list with `card_op` `data` (a path ending in `/-` adds to a list), and
+close the memo with what you recorded. relay has already cleared the form's
+fields when the operator pressed the button, so leave them alone: the
+operator may be typing the next entry already, and writing to them would
+erase it. Look at what the list already holds first: if the entry
 is there, update it rather than adding it twice. A tracker you describe with
 columns or rows has them when you add it: pass them to `card_add`, or the
 operator opens it empty.
