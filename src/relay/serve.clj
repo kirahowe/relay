@@ -155,7 +155,8 @@
    ;; What the loop thread itself raises (a connection it gave up on)
    ;; goes here, so the loop never waits on its own full queue.
    :own (LinkedBlockingQueue.) :loop-thread (atom nil)
-   :hub (atom (hub/hub {:mode mode :timezone (some-> (:timezone (:config sys)) ready/zone-name)})) :conns (atom {}) :convs (atom {}) :next-conn (atom 0)
+   :hub (atom (hub/hub {:mode mode :timezone (some-> (:timezone (:config sys)) ready/zone-name)
+                      :main-role (when (map? (:config sys)) (config/main-role (:config sys)))})) :conns (atom {}) :convs (atom {}) :next-conn (atom 0)
    :closed-any (atom false)})
 
 (defn- enqueue!

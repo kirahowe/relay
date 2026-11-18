@@ -28,12 +28,9 @@
           overrides)))
 
 (defn current-state
-  "The state the log folds to. With the system's config it also names the
-  main role (:main-role), which the log does not: relay sends it as the
-  board's owner (relay#258)."
-  [{:keys [data-dir config]}]
-  (cond-> (core/replay (log/read-events data-dir))
-    (map? config) (assoc :main-role (config/main-role config))))
+  "The state the log folds to."
+  [{:keys [data-dir]}]
+  (core/replay (log/read-events data-dir)))
 
 (defn- not-before ^Instant [^Instant now ^Instant floor]
   (if (and floor (.isBefore now floor)) floor now))

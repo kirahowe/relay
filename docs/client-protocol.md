@@ -142,14 +142,17 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
   out of nothing it draws, and a page with no `owner` has no one to talk to
   under it.
 - A page's `presses` is relay's answer to what its buttons' presses have
-  come to. It is absent when none is waiting, and otherwise lists each press
-  of a button on one of the page's cards that its owner has not yet
-  finished: `{"card": int, "component": string, "to": string, "since":
-  ISO-8601 instant, "state": "sent" | "working"}`. `to` is the role it went
-  to. `state` is `sent` while the memo waits for the role to take it up and
-  `working` once a wake of the role has it. A press leaves the list when the
-  role closes its memo. A client draws the list as it is ("Sent to Steward",
-  "Steward is working on it") and works nothing out from the keys it sent.
+  come to. It is absent when none is waiting, and otherwise lists the latest
+  press of each button on one of the page's cards: `{"card": int,
+  "component": string, "to": string, "since": ISO-8601 instant, "state":
+  "sent" | "working" | "done"}`. `to` is the role it went to. `state` is
+  `sent` while the memo waits for the role to take it up, `working` once a
+  wake of the role has it, and `done` once the role has closed its memo. A
+  `done` press stays listed until the button is pressed again, so a client can
+  say the role finished rather than the press merely vanishing. A press whose
+  memo died is not listed. A client draws the list as it is ("Sent to
+  Steward", "Steward is working on it", "Steward is done") and works nothing
+  out from the keys it sent.
   Pages change through `_relay/cards/changed` as before, whole, so every
   connection is sent a press as it goes through its states.
 - The first Page is always `{"id": "board", "kind": "board"}`, which relay
@@ -882,7 +885,8 @@ The operator presses a button with another op:
   only from a key the operator pressed live, after the card has been on
   screen a moment, never from keys replayed after a reconnect. relay
   refuses a second press of the same button while the role has not
-  closed the memo of the first, which is the page's `presses` entry for it.
+  closed the memo of the first, which is a `sent` or `working` entry for it
+  in the page's `presses`.
 
 relay's refusals of a press (-32000), shown as they are:
 

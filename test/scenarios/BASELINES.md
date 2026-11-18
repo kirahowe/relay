@@ -629,3 +629,15 @@ the add-a-field case it writes the new field's own place (`/form/link`, an
 empty text) first, as the guidance says, then the layout. Two trials of the
 first case wrote the form's whole data once, when building the page, not after
 the press.
+
+## form-entry-is-recorded after P2d's press state (relay#236, #274)
+
+A press's state on the wire now ends in `done` (the owner closed the memo),
+and `core/arrangement` takes the main role as an argument. The model is
+told neither, so the case is a check that nothing moved.
+
+| Case | Tier | Haiku 5.5, 3 trials |
+|---|---|---|
+| form-entry-is-recorded (v1) | cap | 3/3 |
+
+Haiku: `20261118T204613Z-307b`, $0.023 in all.

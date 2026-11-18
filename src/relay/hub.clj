@@ -114,14 +114,16 @@
 (defn hub
   "An empty hub. Options: :mode, :service or :embedded; :replay-cap;
   :max-pending; :max-per-conversation; :timezone, the zone name a
-  _relay/ready answer gives (relay.ready/zone-name of relay.edn's)."
-  [{:keys [mode replay-cap max-pending max-per-conversation timezone]
+  _relay/ready answer gives (relay.ready/zone-name of relay.edn's);
+  :main-role, the id of the main role (relay.config/main-role), which owns
+  the board a client is sent (relay#258, #274)."
+  [{:keys [mode replay-cap max-pending max-per-conversation timezone main-role]
     :or {replay-cap default-replay-cap max-pending default-max-pending
          max-per-conversation default-max-per-conversation}}]
   (when-not (#{:service :embedded} mode)
     (throw (ex-info "A hub's mode is :service or :embedded." {:mode mode})))
   {:mode mode :replay-cap replay-cap :max-pending max-pending :max-per-conversation max-per-conversation
-   :timezone timezone
+   :timezone timezone :main-role main-role
    :conns {} :convs {} :requests {} :next-rid 0 :roster [] :state nil :awaiting clojure.lang.PersistentQueue/EMPTY})
 
 ;; --- effects and lines
@@ -254,8 +256,8 @@
   [h]
   (let [state (:state h)]
     (reduce (fn [h [cid c]]
-              (if-let [params (when (and state (:board c)) (workspace/cards-changed state (:board c)))]
-                (-> h (update-in [:conns cid :board] workspace/subscribed state)
+              (if-let [params (when (and state (:board c)) (workspace/cards-changed state (:main-role h) (:board c)))]
+                (-> h (update-in [:conns cid :board] workspace/subscribed state (:main-role h))
                     (write cid (workspace/notification-line "_relay/cards/changed" params)))
                 h))
             h (sort-by key (:conns h)))))
@@ -380,8 +382,8 @@
     (cond
       (workspace/cards-params-error (params-of msg)) (refuse h rid -32602 (workspace/cards-params-error (params-of msg)))
       (nil? state) (refuse h rid -32000 "relay has not read the board yet. Try again.")
-      :else (-> h (assoc-in [:conns cid :board] (workspace/subscribed {} state))
-                (answer rid (workspace/cards-answer state (params-of msg)))))))
+      :else (-> h (assoc-in [:conns cid :board] (workspace/subscribed {} state (:main-role h)))
+                (answer rid (workspace/cards-answer state (:main-role h) (params-of msg)))))))
 
 (defn- messages-act [h rid msg]
   (let [{:keys [command error]} (workspace/messages-act-command (params-of msg))]
@@ -441,9 +443,9 @@
         ;; The client gets the arrangement in the answer, so it is not
         ;; sent it again; everyone else is sent what they lack.
         (if (get-in h [:conns conn :board])
-          (assoc-in h [:conns conn :board :pages] (workspace/pages-wire state))
+          (assoc-in h [:conns conn :board :pages] (workspace/pages-wire state (:main-role h)))
           h)
-        (answer h rid (workspace/pages-op-answer state changed))
+        (answer h rid (workspace/pages-op-answer state (:main-role h) changed))
         (board-changes h)))))
 
 (declare link-line finish-turn)

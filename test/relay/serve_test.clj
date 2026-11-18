@@ -179,6 +179,11 @@
           (finally (done! a)))))
     deaf-agent-script))
 
+(deftest the-service-hub-learns-the-main-role-from-the-config
+  ;; relay#274: the live hub is built with the config's main role, so the board has an owner.
+  (is (= "steward" (:main-role @(:hub (#'serve/engine {:config {}} :service)))))
+  (is (= "chief" (:main-role @(:hub (#'serve/engine {:config {:dead-letter-handler "chief"}} :service))))))
+
 (deftest the-socket-path-is-short-and-the-data-directory-s-own
   (binding [serve/*run-dir* "/Users/someone/.relay/run"]
     (let [a (serve/socket-path "/Users/someone/Sync/relay" nil)]

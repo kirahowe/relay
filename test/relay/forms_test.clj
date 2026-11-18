@@ -13,6 +13,7 @@
             [relay.core-test :refer [cfg t0]]
             [relay.json :as strict]
             [relay.places :as places]
+            [relay.workspace :as workspace]
             [relay.surfaces :as surfaces]))
 
 (defn- run
@@ -428,29 +429,116 @@
       (is (= {:card id :component "add" :to "steward" :state :sent} (select-keys pending [:card :component :to :state])))
       (is (some? (:since pending)))
       (testing "the page that holds the card is sent it, and so is the board when the card is on it"
-        (is (= [pending] (:presses (first (core/arrangement state))))))
+        (is (= [pending] (:presses (first (core/arrangement state nil))))))
       (testing "taken up when the owner's wake starts with the memo"
         (let [[state _] (run state "dispatcher" :wake/start {:role "steward" :dispatched true})]
           (is (= [:working] (map :state (core/pending-presses state))))
-          (testing "and over when the memo is closed"
-            (let [[state _] (run state "steward" :memo/close {:memo mid :outcome "Recorded."})]
+          (testing "and over when the memo is closed, which a client is told as done"
+            (let [[state _] (run state "steward" :memo/close {:memo mid :outcome "Recorded."})
+                  wake (first (keys (:wakes state)))]
               (is (empty? (core/pending-presses state)))
-              (is (nil? (:presses (first (core/arrangement state))))))))))))
+              (testing "but not done while the wake that holds the memo still runs"
+                (is (= [:working] (map :state (core/press-states state))))
+                (is (= [:working] (map :state (:presses (first (core/arrangement state nil)))))))
+              (let [[state _] (run state "dispatcher" :wake/end {:wake wake :outcome "ran" :exit 0 :said "end"})]
+              (is (= [{:card id :component "add" :to "steward" :state :done}]
+                     (map #(select-keys % [:card :component :to :state]) (:presses (first (core/arrangement state nil))))))
+              (testing "until the button is pressed again, which is sent, not done"
+                (let [state (fill state id "Second" [] "")
+                      [state _] (press state id)]
+                  (is (= [:sent] (map :state (:presses (first (core/arrangement state nil))))))))
+              (testing "and the wire says done"
+                (is (= ["done"] (map #(get % "state") (get (first (places/wire (core/arrangement state nil))) "presses")))))))))))))
+
+(deftest a-press-whose-memo-died-is-not-done
+  (let [[state id] (with-card)
+        [state events] (press (fill state id "x" [] "") id)
+        mid (:seq (first events))
+        state (assoc-in state [:memos mid :status] :dead)]
+    (is (empty? (core/pending-presses state)))
+    (is (nil? (:presses (first (core/arrangement state nil)))))))
+
+(deftest a-press-closed-then-pressed-again-and-dead-is-not-done
+  (let [[state id] (with-card)
+        [state events] (press (fill state id "x" [] "") id)
+        [state _] (run state "steward" :memo/close {:memo (:seq (first events)) :outcome "Recorded."})
+        [state events2] (press (fill state id "y" [] "") id)
+        state (assoc-in state [:memos (:seq (first events2)) :status] :dead)]
+    (is (empty? (core/press-states state)) "the latest press never reached its owner")))
+
+(deftest done-presses-never-wake-anyone-and-name-each-button-once
+  ;; relay#268, P2d: for any run of presses and closes, a button is listed once, as
+  ;; done only when its latest press is closed, and pending-presses is exactly the
+  ;; listed presses that are not done.
+  (let [result
+        (tc/quick-check
+         40
+         (prop/for-all [steps (gen/vector (gen/elements [:press :close :fill :die]) 1 20)]
+           (let [[state id] (with-card)]
+             (loop [state state, steps steps]
+               (if-let [step (first steps)]
+                 (let [state* (case step
+                                :fill (fill state id "x" [] "")
+                                :press (let [filled (fill state id "x" [] "")
+                                             r (run filled "operator" :card/op {:card id :op "press" :component "add"
+                                                                                 :seen (:rev (core/card filled id))})]
+                                         (if (vector? r) (first r) state))
+                                :die (if-let [m (last (sort (map :id (filter #(and (:press %) (= :unread (:status %))) (vals (:memos state))))))]
+                                       (assoc-in state [:memos m :status] :dead)
+                                       state)
+                                :close (if-let [m (first (map :id (filter #(and (:press %) (= :unread (:status %))) (vals (:memos state)))))]
+                                         (let [r (run state "steward" :memo/close {:memo m :outcome "Recorded."})]
+                                           (if (vector? r) (first r) state))
+                                         state))
+                       all (core/press-states state*)
+                       pending (core/pending-presses state*)
+                       latest-of (fn [k] (->> (vals (:memos state*)) (filter :press)
+                                              (filter #(= k [(get-in % [:press :card]) (get-in % [:press :component])]))
+                                              (map :id) sort last))
+                       ok (and (<= (count all) 1)
+                               (= (map #(dissoc % :state) pending)
+                                  (map #(dissoc % :state) (remove #(not= :sent (:state %)) all)))
+                               ;; a button whose latest press died is not listed
+                               (every? (fn [e]
+                                         (not= :dead (:status (get-in state* [:memos (latest-of [(:card e) (:component e)])]))))
+                                       all)
+                               (every? (fn [e] (= :unread (:status (get-in state* [:memos (latest-of [(:card e) (:component e)])]))))
+                                       pending))
+                       dead-latest (let [m (get (:memos state*) (latest-of [id "add"]))]
+                                     (and m (= :dead (:status m))))]
+                   (if (and ok (not (and dead-latest (seq all))))
+                     (recur state* (rest steps))
+                     false))
+                 true)))))]
+    (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))
 
 (deftest a-press-goes-to-the-wire-with-the-arrangement
   (let [[state id] (with-card)
         [state _] (press (fill state id "x" [] "") id)
-        wire (places/wire (core/arrangement state))
+        wire (places/wire (core/arrangement state nil))
         board (first wire)]
     (is (= [{"card" id "component" "add" "to" "steward" "since" (str t0) "state" "sent"}]
            (get board "presses")))))
 
 (deftest the-board-is-kept-by-the-main-role-when-it-is-active
+  ;; relay#274: the main role is passed to the arrangement, and a state the log
+  ;; folds to alone (nothing added from the config) names the same owner.
   (let [[state _] (with-card)]
-    (is (nil? (:owner (first (core/arrangement state)))) "the log alone does not name it")
-    (is (= "steward" (:owner (first (core/arrangement (assoc state :main-role "steward"))))))
-    (is (nil? (:owner (first (core/arrangement (assoc state :main-role "ghost"))))) "not a role that is gone or never was")
-    (is (= "steward" (get (first (places/wire (core/arrangement (assoc state :main-role "steward")))) "owner")))))
+    (is (nil? (:owner (first (core/arrangement state nil)))) "no main role passed, no owner")
+    (is (= "steward" (:owner (first (core/arrangement state "steward")))))
+    (is (nil? (:owner (first (core/arrangement state "ghost")))) "not a role that is gone or never was")
+    (is (= "steward" (get (first (places/wire (core/arrangement state "steward"))) "owner")))))
+
+(deftest every-wire-path-sends-the-board-its-owner
+  (let [[state _] (with-card)
+        owner #(get (first %) "owner")]
+    (is (= "steward" (owner (workspace/pages-wire state "steward"))))
+    (is (= "steward" (owner (get (workspace/cards-answer state "steward" {}) "pages"))))
+    (is (= "steward" (owner (get (workspace/pages-op-answer state "steward" false) "pages"))))
+    (let [conv (workspace/subscribed {} state nil)
+          params (workspace/cards-changed state "steward" conv)]
+      (is (= "steward" (owner (get params "pages"))) "a client told the board had no owner is told it has one"))
+    (is (= "steward" (owner (:pages (workspace/subscribed {} state "steward")))))))
 
 (deftest pending-presses-follow-the-owners-turn-however-it-goes
   ;; relay#268: over any run of presses, wakes that start and end, and closes,

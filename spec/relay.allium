@@ -1163,8 +1163,9 @@ entity Page {
     -- board's is the main role when it is active (relay#258).
     owner: Role?
     -- What the presses of its card's buttons have come to, as a client is
-    -- sent it (relay#268): each one the owner has not finished, sent while
-    -- its memo waits, working once a wake of the owner has taken it up.
+    -- sent it (relay#268): the latest press of each button, sent while its
+    -- memo waits, working once a wake of the owner has taken it up, done once
+    -- the owner has closed the memo, until the button is pressed again.
     -- It is derived from the memos and the wakes, never held by a client.
     presses: Set<PendingPress>
 }
@@ -1174,7 +1175,7 @@ value PendingPress {
     component: String
     recipient: Role
     since: Timestamp
-    state: sent | working
+    state: sent | working | done
 }
 
 -- A screen a role lays out for the board, in A2UI v1.0: components from

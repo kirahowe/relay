@@ -807,7 +807,7 @@
                   ;; A placed surface says which page it is on, so a role in a
                   ;; new conversation can reuse the page's name and knows what
                   ;; archiving it takes off the screen.
-                  (let [pages (rest (core/arrangement state))
+                  (let [pages (rest (core/arrangement state nil))
                         on-page (fn [c] (first (filter #(some #{(:id c)} (:cards %)) pages)))]
                     (show (for [c cs
                                 :let [pg (on-page c)]]

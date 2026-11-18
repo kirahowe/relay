@@ -250,18 +250,20 @@
     (filter #(not= (wire (assoc % :live was)) (wire (assoc % :live now))) xs)))
 
 (defn pages-wire
-  "The arrangement as a client is sent it (relay.places/wire)."
-  [state]
-  (places/wire (core/arrangement state)))
+  "The arrangement as a client is sent it (relay.places/wire). `main-role`
+  is the board's owner (relay.core/arrangement), passed by every caller so
+  no wire path depends on how its state was built (relay#274)."
+  [state main-role]
+  (places/wire (core/arrangement state main-role)))
 
 (defn subscribed
   "A subscriber's record ({:cards revs :links live}) once it has been
   sent every card as it is in `state`, so it is told of each change from
   here on: a card's own, and a link in it that became live or stopped
   being."
-  [conv state]
+  [conv state main-role]
   (assoc conv :cards (cards/revs (:cards state)) :links (core/live-links state)
-         :pages (pages-wire state)))
+         :pages (pages-wire state main-role)))
 
 (defn cards-params-error
   "Why relay refuses a _relay/cards request's params, or nil. The board
@@ -274,10 +276,10 @@
 (defn cards-answer
   "The _relay/cards answer: the board's cards as wire forms, the
   archived ones too when asked."
-  [state {:strs [archived]}]
+  [state main-role {:strs [archived]}]
   {"rev" (log-rev state)
    "cards" (mapv #(card-wire state %) (core/board state (true? archived)))
-   "pages" (pages-wire state)})
+   "pages" (pages-wire state main-role)})
 
 (defn cards-changed
   "The _relay/cards/changed notification's params for a subscriber's
@@ -286,12 +288,12 @@
   card that holds a link that became live or was dropped since, which
   reads differently at the same rev. Nil when nothing changed or the
   client has not subscribed."
-  [state conv]
+  [state main-role conv]
   (when-let [sent (:cards conv)]
     (let [relinked (map :id (reads-differently (:links conv) (core/live-links state) card-wire
                                                (vals (:cards state))))]
       (let [ids (seq (sort (distinct (concat (cards/changed-since sent (:cards state)) relinked))))
-            pages (pages-wire state)
+            pages (pages-wire state main-role)
             moved? (not= pages (:pages conv))]
         (when (or ids moved?)
           (cond-> {"rev" (log-rev state) "cards" (mapv #(card-wire state (core/card state %)) ids)}
@@ -345,8 +347,8 @@
 (defn pages-op-answer
   "The _relay/pages/op answer once the op is decided: the arrangement as
   it is now, and whether the op changed it."
-  [state changed?]
-  {"pages" (pages-wire state) "changed" (boolean changed?)})
+  [state main-role changed?]
+  {"pages" (pages-wire state main-role) "changed" (boolean changed?)})
 
 (defn card-op-answer
   "The _relay/cards/op answer once the op is decided: the card as it is

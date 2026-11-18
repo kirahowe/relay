@@ -324,7 +324,7 @@
 (defn page-items
   "One item per page (see the namespace doc)."
   [{:keys [state]}]
-  (vec (for [p (rest (core/arrangement state))]
+  (vec (for [p (rest (core/arrangement state nil))]
          {:id (:id p) :title (get-in p [:title :text]) :cards (:cards p)})))
 
 (defn card-items

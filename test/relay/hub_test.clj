@@ -569,6 +569,40 @@
 
 (defn- board-items [msg] (mapv #(get % "done") (get-in msg ["params" "cards" 0 "items"])))
 
+(deftest the-board-is-sent-its-owner-whatever-built-the-state
+  ;; relay#274: the hub holds the main role and passes it to every wire path, so a
+  ;; state the log folds to alone (as the hub is given it) still names the board's
+  ;; owner, in the answer and in a notification.
+  (let [[s0 _ _] (board-states)
+        no-steward s0
+        steward (first (core/run-command s0 {:type :role/add :actor "operator" :labels [] :args {:id "steward" :instructions "x"}}
+                                         {:now t0 :config ct/cfg}))
+        owner #(get-in % ["pages" 0 "owner"])
+        h (-> (live) (assoc :state no-steward :main-role "steward"))
+        [h fx] (say h 1 (req 5 "_relay/cards" {}))]
+    (is (nil? (owner (get (first (writes fx 1)) "result"))) "the main role is not there yet")
+    (let [[_ fx] (run h {:event :log-changed :roster roster :state steward})
+          [moved] (filter #(= "_relay/cards/changed" (get % "method")) (writes fx 1))]
+      (is (= "steward" (owner (get moved "params"))) "the notification names it once it is"))
+    (let [h (-> (live) (assoc :state steward :main-role nil))
+          [_ fx] (say h 1 (req 5 "_relay/cards" {}))]
+      (is (nil? (owner (get (first (writes fx 1)) "result"))) "no main role, no owner"))
+    (let [h (-> (live) (assoc :state steward :main-role "steward"))
+          [_ fx] (say h 1 (req 5 "_relay/cards" {}))]
+      (is (= "steward" (owner (get (first (writes fx 1)) "result")))))))
+
+(deftest a-pages-op-answer-and-the-stored-pages-name-the-board-s-owner
+  ;; relay#274: the _relay/pages/op path passes the main role too.
+  (let [[s0 _ _] (board-states)
+        steward (first (core/run-command s0 {:type :role/add :actor "operator" :labels [] :args {:id "steward" :instructions "x"}}
+                                         {:now t0 :config ct/cfg}))
+        h (-> (live) (assoc :state steward :main-role "steward"))
+        [h _] (say h 1 (req 5 "_relay/cards" {}))
+        [h fx] (say h 1 (req 6 "_relay/pages/op" {"op" "move" "page" "page-1" "to" 0}))
+        [h fx2] (run h {:event :submit-result :tag (:tag (first (submits fx))) :ok true :changed true :state steward})]
+    (is (= "steward" (get-in (first (writes fx2 1)) ["result" "pages" 0 "owner"])))
+    (is (= "steward" (get-in h [:conns 1 :board :pages 0 "owner"])))))
+
 (deftest the-board-is-the-hub-s-and-each-subscriber-gets-what-it-lacks
   (let [[s0 s1 card] (board-states)
         subscribed (fn []

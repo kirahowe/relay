@@ -764,20 +764,48 @@
             :to (:to m) :since (:sent-at m)
             :state (if (taken (:id m)) :working :sent)}))))
 
+(defn press-states
+  "What a client is told of the presses of a card's buttons (relay#268,
+  P2d): `pending-presses`, and for each button whose latest press its owner
+  has closed, that press with :state :done, until the button is pressed
+  again. So a client can say the owner took a press up and finished it,
+  rather than the press merely vanishing. A press whose memo died is not
+  done and is not listed. Sorted by when it was sent."
+  [state]
+  (let [pending (pending-presses state)
+        waiting (into #{} (map (juxt :card :component)) pending)
+        in-wake (into #{} (comp (filter #(= :running (:status %))) (mapcat :memos)) (vals (:wakes state)))
+        latest (->> (vals (:memos state))
+                    (filter :press)
+                    (group-by (juxt (comp :card :press) (comp :component :press)))
+                    (map (fn [[_ ms]] (apply max-key :id ms))))
+        ;; A closed memo still held by a running wake is not done: the owner
+        ;; may keep working after memo_close, so it stays :working until the
+        ;; wake ends.
+        closed (for [m latest
+                     :when (and (= :read (:status m))
+                                (not (waiting [(get-in m [:press :card]) (get-in m [:press :component])])))]
+                 {:card (get-in m [:press :card]) :component (get-in m [:press :component])
+                  :to (:to m) :since (:sent-at m)
+                  :state (if (in-wake (:id m)) :working :done)})]
+    (vec (sort-by (juxt :since :card :component) (concat pending closed)))))
+
 (defn arrangement
   "The pages the app is arranged in, as relay.places/arrangement says: the
-  board first, then the pages that hold a live surface."
-  [state]
-  (let [presses (pending-presses state)]
+  board first, then the pages that hold a live surface. `main-role` is the
+  id of the main role (relay.config/main-role): the board's owner, when
+  that role is active (relay#258). The log does not name it, so each caller
+  passes it, and a state built by `replay` alone sends the same owner as
+  any other (relay#274). Pass nil where only the pages are read."
+  [state main-role]
+  (let [presses (press-states state)]
     (mapv (fn [pg]
             ;; Who keeps a page: the role that owns its card, when that role
             ;; is still there to be told. A client sends what the operator
             ;; types under a page to this role and works nothing out itself.
-            ;; The board's is the main role, when it is active (relay#258):
-            ;; the state carries its id when it is read with the config
-            ;; (relay.inbound/current-state).
+            ;; The board's is the main role, when it is active (relay#258).
             (let [owner (if (= "board" (:kind pg))
-                          (let [main (:main-role state)] (when (and main (active-role? state main)) main))
+                          (when (and main-role (active-role? state main-role)) main-role)
                           (some->> (:cards pg) first (get (:cards state)) :owner))
                   here (set (:cards pg))
                   mine (filterv #(here (:card %)) presses)]
@@ -916,7 +944,7 @@
   for a public role, which has no board."
   [state config role]
   (when-not (public-role? config role)
-    (let [by-card (into {} (for [pg (rest (arrangement state)) id (:cards pg)] [id pg]))]
+    (let [by-card (into {} (for [pg (rest (arrangement state nil)) id (:cards pg)] [id pg]))]
       {:cards (mapv (fn [c]
                       (let [pg (get by-card (:id c))]
                         (cond-> {:id (:id c) :title (get-in c [:title :text]) :kind (:kind c)
