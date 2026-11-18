@@ -12,7 +12,6 @@
 | [148](148-keep-a-button-label-holding-from-reading-as-two-buttons.md) | Keep a button label holding ] [ from reading as two buttons | bug | P1 |
 | [152](152-make-shown-text-safe-in-one-place-and-carry-every.md) | Make shown text safe in one place, and carry every followable address as data | chore | P1 |
 | [153](153-read-every-json-number-exactly-in-the-log-and-in-tool.md) | Read every JSON number exactly, in the log and in tool results | chore | P1 |
-| [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
 | [185](185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md) | Give a page one slot instead of a stack the fold has to pick from | chore | P1 |
 | [186](186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md) | Let any card kind go on a page, or steer keep-track to the one kind that can | chore | P1 |
 | [187](187-make-relay-tui-read-what-a-page-shows-from-the-arrangement.md) | Make relay-tui read what a page shows from the arrangement, not from every card | chore | P1 |
@@ -22,12 +21,10 @@
 | [214](214-tell-a-role-each-card-s-name-and-place-as-the-operator-sees.md) | Tell a role each card's name and place as the operator sees them | chore | P1 |
 | [215](215-give-relay-tui-one-open-view-and-one-cursor-per-sidebar.md) | Give relay-tui one open view and one cursor per sidebar panel | chore | P1 |
 | [228](228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md) | Commit the P2 fix round in both workspaces and integrate it | feature | P1 |
-| [232](232-re-run-the-gate-to-a-finished-result-and-read-gate-log.md) | Re-run the gate to a finished result and read gate.log before judging P2 green | feature | P1 |
 | [233](233-mark-role-written-titles-in-relay-tui-s-chrome-instead-of.md) | Mark role-written titles in relay-tui's chrome instead of refusing names one by one | chore | P1 |
 | [239](239-refuse-a-blank-data-rather-than-falling-back-to-the-live.md) | Refuse a blank --data rather than falling back to the live data directory | bug | P1 |
 | [244](244-remember-the-page-when-pgup-opens-the-conversation-from-it.md) | Remember the page when PgUp opens the conversation from it | bug | P1 |
 | [247](247-make-moving-between-boxes-reversible-by-position.md) | Make moving between boxes reversible by position | bug | P1 |
-| [255](255-run-relay-tui-s-full-gate-and-relay-s-bb-verify-before.md) | Run relay-tui's full gate and relay's bb verify before review | chore | P1 |
 | [257](257-read-the-transcripts-of-live-run-20261118t165624z-fc27.md) | Read the transcripts of live run 20261118T165624Z-fc27 | chore | P1 |
 | [258](258-decide-whether-the-board-page-names-the-steward-as-its-owner.md) | Decide whether the board page names the steward as its owner | feature | P1 |
 | [261](261-decide-whether-opening-a-role-from-roles-lands-in-typing.md) | Decide whether opening a role from Roles lands in typing | feature | P1 |
@@ -45,6 +42,7 @@
 | [306](306-arm-a-button-on-what-a-role-changed-not-on-every-rev-of-its.md) | Arm a button on what a role changed, not on every rev of its card | chore | P1 |
 | [314](314-decide-how-far-the-lookalike-clause-reaches-beyond-bracket.md) | Decide how far the lookalike clause reaches beyond bracket classes | feature | P1 |
 | [315](315-arm-a-button-from-when-the-drawn-frame-first-showed-it.md) | Arm a button from when the drawn frame first showed it whole, kept in one place | chore | P1 |
+| [324](324-let-the-phase-loop-read-a-finished-gate-result-and-run-the.md) | Let the phase loop read a finished gate result, and run the full gate itself | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -73,6 +71,9 @@
 | [293](293-explain-the-steward-s-working-status-and-the-sidebar-dot.md) | Explain the steward's working status and the sidebar dot | feature | P2 |
 | [298](298-find-why-k-off-the-top-of-a-page-seemed-to-land-in-another.md) | Find why k off the top of a page seemed to land in another box | feature | P2 |
 | [309](309-name-the-columns-in-the-page-s-enter-help-row.md) | Name the columns in the page's Enter help row | feature | P2 |
+| [318](318-test-that-a-press-exactly-armdelay-after-the-screen-appears.md) | Test that a press exactly ArmDelay after the screen appears is armed | feature | P2 |
+| [320](320-reword-the-p2e-try-it-line-about-the-name-line-and-the-add.md) | Reword the P2e try_it line about the Name line and the add rows | feature | P2 |
+| [325](325-count-a-button-whole-from-the-cells-the-frame-drew-not-from.md) | Count a button whole from the cells the frame drew, not from its row span | chore | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -125,6 +126,8 @@
 | [300](300-make-fakehub-emit-presses-so-the-press-words-run-end-to-end.md) | Make fakehub emit presses so the press words run end to end | feature | P3 |
 | [308](308-split-the-line-model-and-press-arming-out-of-board-go.md) | Split the line model and press arming out of board.go | feature | P3 |
 | [310](310-decide-whether-tracker-column-lines-stay-beside-the-grid.md) | Decide whether tracker column lines stay beside the grid header | feature | P3 |
+| [316](316-rewrap-the-authority-go-header-comment-and-set-the-button.md) | Rewrap the authority.go header comment and set the button wait apart | feature | P3 |
+| [317](317-skip-the-became-write-for-press-ids-in-settlesurface.md) | Skip the Became write for press ids in settleSurface | feature | P3 |
 
 ### Blocked
 
@@ -133,13 +136,16 @@
 | [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P1 |
 | [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
+| [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
 | [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P1 |
 | [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P1 |
+| [232](232-re-run-the-gate-to-a-finished-result-and-read-gate-log.md) | Re-run the gate to a finished result and read gate.log before judging P2 green | feature | P1 |
 | [235](235-start-the-owner-s-turn-as-soon-as-the-operator-presses-a.md) | Start the owner's turn as soon as the operator presses a form's button | feature | P1 |
 | [236](236-say-a-press-was-sent-and-to-whom-until-the-owner-takes-it-up.md) | Say a press was sent, and to whom, until the owner takes it up | bug | P1 |
 | [237](237-draw-a-form-field-s-prompt-in-relay-s-own-words-with-the.md) | Draw a form field's prompt in relay's own words with the label quoted and marked | bug | P1 |
 | [246](246-make-the-chat-box-hint-follow-the-typing-state-under-a-page.md) | Make the chat box hint follow the typing state under a page | bug | P1 |
 | [251](251-have-relay-say-which-display-belongs-to-which-reply.md) | Have relay say which display belongs to which reply | feature | P1 |
+| [255](255-run-relay-tui-s-full-gate-and-relay-s-bb-verify-before.md) | Run relay-tui's full gate and relay's bb verify before review | chore | P1 |
 | [278](278-stop-the-conversation-box-hint-promising-enter-when-enter.md) | Stop the conversation box hint promising enter when Enter types | bug | P1 |
 | [290](290-find-how-stray-typing-edited-a-page-title.md) | Find how stray typing edited a page title | bug | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
@@ -189,6 +195,9 @@
 | [304](304-decide-whether-an-own-save-rev-bump-may-skip-the-button-re.md) | Decide whether an own-save rev bump may skip the button re-arm | feature | P2 |
 | [311](311-arm-buttons-from-the-first-frame-drawn-after-a-card-was-off.md) | Arm buttons from the first frame drawn after a card was off screen | feature | P2 |
 | [312](312-decide-whether-the-core-may-assume-a-card-s-first-frame.md) | Decide whether the core may assume a card's first frame shows it as it came | feature | P2 |
+| [319](319-tie-the-renderer-s-whole-button-list-to-the-drawn-text-in-a.md) | Tie the renderer's whole-button list to the drawn text in a property | feature | P2 |
+| [322](322-keep-a-focused-button-s-closing-bracket-beside-its-wait-note.md) | Keep a focused button's closing bracket beside its wait note | feature | P2 |
+| [323](323-tighten-the-button-oracle-to-match-a-whole-label-with-its.md) | Tighten the button oracle to match a whole label with its closing bracket | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -334,6 +343,7 @@
 | [303](303-decide-whether-a-done-press-line-stays-until-the-button-is.md) | Decide whether a done press line stays until the button is pressed again | feature | P2 |
 | [307](307-split-the-line-model-and-press-arming-out-of-board-go.edn) | Split the line model and press arming out of board.go | feature | P2 |
 | [313](313-decide-whether-enter-edits-a-checklist-item-and-renames-a.md) | Decide whether Enter edits a checklist item and renames a tracker row | feature | P2 |
+| [321](321-stop-the-status-tick-redrawing-while-a-focused-button-is.md) | Stop the status tick redrawing while a focused button is off screen | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

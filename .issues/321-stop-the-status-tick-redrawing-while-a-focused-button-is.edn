@@ -1,0 +1,11 @@
+{:id 321
+ :title "Stop the status tick redrawing while a focused button is off screen"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "321-stop-the-status-tick-redrawing-while-a-focused-button-is.md"}

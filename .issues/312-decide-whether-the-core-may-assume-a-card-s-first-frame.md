@@ -13,3 +13,7 @@ The assumption is the one a blocking finding from the same review (arming from t
 ## Question for Kira
 
 Keep the first-frame stamp relying on the shell's frame at card open, or make the core strict and have the test helpers send an early frame?
+
+## Seen again
+
+- 2026-11-18, from phase P2e (kind: deferred): relay#312 can close as answered (no frame means not seen).

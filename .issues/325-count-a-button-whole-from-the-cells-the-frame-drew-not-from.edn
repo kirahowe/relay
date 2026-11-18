@@ -1,0 +1,11 @@
+{:id 325
+ :title "Count a button whole from the cells the frame drew, not from its row span"
+ :status :ready
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#141" "relay#315" "relay#319" "relay#322" "relay#323" "relay#98"}
+ :details "325-count-a-button-whole-from-the-cells-the-frame-drew-not-from.md"}

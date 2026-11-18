@@ -11,3 +11,5 @@ Now (P1). P2b cannot be marked ready for review without the full gate, as with r
 - 2026-11-18 (from phase P2c, deferred): `bb verify --relay-tui-dir` and the live Haiku evals (form-entry-is-recorded, add-a-field-keeps-the-entries) were not rerun this round.
 - 2026-11-18, from phase P2d (kind: deferred): I did not run the full gate `bb verify --relay-tui-dir ...` or relay's pentest; tier 1 (`bb test`) and relay-tui's `make check` are done. The orchestrator runs the full gate before review.
 - 2026-11-18, from phase P2d (kind: deferred): The full `bb verify --relay-tui-dir ...` gate and the Haiku `form-entry-is-recorded` eval were not rerun this round. Relay's press state now reports :working for a closed memo whose wake is still running, so the Haiku eval is worth running once if the orchestrator wants a baseline for that change.
+- 2026-11-18, from phase P2e (kind: deferred): Live Haiku form-entry-is-recorded eval not rerun: relay's code is unchanged by relay#315, so the earlier 3/3 run stands.
+- 2026-11-18, from phase P2e (kind: deferred): The full `bb verify` gate and the form-entry-is-recorded live Haiku run were not repeated in this fix round.

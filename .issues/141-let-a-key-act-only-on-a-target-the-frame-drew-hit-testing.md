@@ -61,3 +61,7 @@ cuts are counted. Not started.
 
 - 2026-11-16: filed from relay#110 (the relay#110 session). Kira agreed it
   should be its own issue.
+
+## Seen again
+
+- 2026-11-18, from phase P2e (kind: deferred): relay#141: the shell now reports drawn buttons after every frame, which is a first step; the general hit-testing target list is not built.
