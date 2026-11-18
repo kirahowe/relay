@@ -1,0 +1,11 @@
+{:id 306
+ :title "Arm a button on what a role changed, not on every rev of its card"
+ :status :inbox
+ :type :chore
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#151" "relay#238" "relay#249" "relay#268" "relay#287" "relay#304" "relay#98"}
+ :details "306-arm-a-button-on-what-a-role-changed-not-on-every-rev-of-its.md"}

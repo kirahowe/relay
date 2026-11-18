@@ -2,7 +2,7 @@
  :title "Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names"
  :status :blocked
  :type :bug
- :priority :p2
+ :priority :p1
  :created "2026-11-17"
  :updated "2026-11-18"
  :tags #{}

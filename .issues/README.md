@@ -3,6 +3,13 @@
 
 ## Open
 
+### Inbox
+
+| ID | Title | Type | Priority |
+| --- | --- | --- | --- |
+| [302](302-decide-whether-armed-editors-stay-on-a-a-e-and-e.md) | Decide whether armed editors stay on a, A, e and E | feature | P2 |
+| [306](306-arm-a-button-on-what-a-role-changed-not-on-every-rev-of-its.md) | Arm a button on what a role changed, not on every rev of its card | chore | P2 |
+
 ### Ready
 
 | ID | Title | Type | Priority |
@@ -40,6 +47,7 @@
 | [276](276-point-the-p2c-try-it-step-at-a-fresh-staging-directory.md) | Point the P2c try_it step at a fresh staging directory | bug | P1 |
 | [277](277-make-a-text-field-show-its-insertion-point-and-let-arrows.md) | Make a text field show its insertion point and let arrows move in it | bug | P1 |
 | [283](283-run-the-relay-bb-integrate-step-for-phase-p2c.md) | Run the relay bb integrate step for phase P2c | chore | P1 |
+| [305](305-confirm-the-help-79-and-help-99-golden-diffs-are-only-the.md) | Confirm the help_79 and help_99 golden diffs are only the help-legend edits | feature | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -63,10 +71,10 @@
 | [209](209-stop-the-steward-adding-a-row-a-page-already-holds.md) | Stop the steward adding a row a page already holds | feature | P2 |
 | [234](234-define-each-form-input-kind-once-for-every-reader-in.md) | Define each form input kind once, for every reader in surfaces and cards | chore | P2 |
 | [243](243-pin-in-a-test-that-a-page-owner-missing-from-the-roles-gets.md) | Pin in a test that a page owner missing from the roles gets no chat | chore | P2 |
-| [249](249-test-that-a-press-on-a-button-after-saving-a-field-re-arms.md) | Test that a press on a button after saving a field re-arms | bug | P2 |
 | [264](264-reopen-the-page-the-operator-left-open-on-relaunch.md) | Reopen the page the operator left open on relaunch | bug | P2 |
 | [267](267-show-what-a-role-built-in-its-first-reply-not-only-thought.md) | Show what a role built in its first reply, not only thought lines | feature | P2 |
 | [293](293-explain-the-steward-s-working-status-and-the-sidebar-dot.md) | Explain the steward's working status and the sidebar dot | feature | P2 |
+| [298](298-find-why-k-off-the-top-of-a-page-seemed-to-land-in-another.md) | Find why k off the top of a page seemed to land in another box | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -111,9 +119,12 @@
 | [279](279-give-relay-tui-s-card-press-cli-the-same-wake-as-the-hub.md) | Give relay-tui's card press CLI the same wake as the hub path | bug | P3 |
 | [281](281-clear-old-conversation-and-pane-wording-from-relay-tui-s.md) | Clear old conversation and pane wording from relay-tui's README | chore | P3 |
 | [284](284-stop-stale-or-duplicate-wake-spawns-between-wake-now-and.md) | Stop stale or duplicate wake spawns between wake-now and registration | bug | P3 |
-| [287](287-decide-whether-a-press-refused-while-the-last-save-is-in.md) | Decide whether a press refused while the last save is in flight is right | feature | P3 |
 | [292](292-make-relay-status-read-correctly-on-a-staging-run.md) | Make relay status read correctly on a staging run | bug | P3 |
 | [294](294-finish-removing-single-agent-mode-with-a-dead-code-check.md) | Finish removing single-agent mode, with a dead-code check that sees exported names | chore | P3 |
+| [295](295-pass-the-card-page-view-as-a-plain-parameter-not-a-variadic.md) | Pass the card page view as a plain parameter, not a variadic | feature | P3 |
+| [296](296-keep-the-display-name-out-of-core-press.md) | Keep the display name out of core.Press | feature | P3 |
+| [299](299-fix-the-flaky-testasurfacecardliststhelinksitdraws-render.md) | Fix the flaky TestASurfaceCardListsTheLinksItDraws render test | feature | P3 |
+| [300](300-make-fakehub-emit-presses-so-the-press-words-run-end-to-end.md) | Make fakehub emit presses so the press words run end to end | feature | P3 |
 
 ### Blocked
 
@@ -122,6 +133,7 @@
 | [57](57-make-hidden-characters-visible-in-card-text-that-roles-and.md) | Make hidden characters visible in card text that roles and resolve get | bug | P1 |
 | [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
+| [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P1 |
 | [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P1 |
 | [235](235-start-the-owner-s-turn-as-soon-as-the-operator-presses-a.md) | Start the owner's turn as soon as the operator presses a form's button | feature | P1 |
 | [236](236-say-a-press-was-sent-and-to-whom-until-the-owner-takes-it-up.md) | Say a press was sent, and to whom, until the owner takes it up | bug | P1 |
@@ -149,7 +161,6 @@
 | [206](206-stop-the-page-title-bar-keeping-the-last-role-s-name.md) | Stop the page title bar keeping the last role's name | feature | P2 |
 | [210](210-make-the-steward-name-things-as-the-operator-sees-them.md) | Make the steward name things as the operator sees them | feature | P2 |
 | [216](216-show-a-card-on-a-page-when-relay-tui-runs-one-agent-without.md) | Show a card on a page when relay-tui runs one agent without the pages UI | bug | P2 |
-| [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P2 |
 | [218](218-carry-the-labels-of-a-page-s-latest-placing-into-its.md) | Carry the labels of a page's latest placing into its outsider mark and the cards reply | bug | P2 |
 | [220](220-remove-the-dead-multi-select-paths-from-the-surface-resolver.md) | Remove the dead multi-select paths from the surface resolver | feature | P2 |
 | [221](221-tidy-the-to-a2ui-tail-and-pull-out-a-safe-texts-helper.md) | Tidy the to-a2ui tail and pull out a safe-texts helper | feature | P2 |
@@ -160,6 +171,7 @@
 | [241](241-move-single-agent-and-ready-state-keys-into-core-keymap-go.md) | Move single-agent and ready-state keys into core/keymap.go | chore | P2 |
 | [245](245-drop-the-workspace-chip-from-the-board-header-in-hub-mode.md) | Drop the workspace chip from the Board header in hub mode | bug | P2 |
 | [248](248-reset-the-ref-tail-when-a-new-agent-message-starts.md) | Reset the ref tail when a new agent message starts | bug | P2 |
+| [249](249-test-that-a-press-on-a-button-after-saving-a-field-re-arms.md) | Test that a press on a button after saving a field re-arms | bug | P2 |
 | [250](250-remove-the-side-workspace-pane-in-single-agent-mode.md) | Remove the side workspace pane in single-agent mode | feature | P2 |
 | [252](252-bundle-citation-titles-and-status-with-relay-refs.md) | Bundle citation titles and status with relay/refs | feature | P2 |
 | [253](253-remove-dead-side-pane-code-once-single-mode-loses-the-pane.md) | Remove dead side-pane code once single mode loses the pane | chore | P2 |
@@ -172,6 +184,9 @@
 | [285](285-decide-whether-relay-tui-s-saved-view-keeps-its-unused.md) | Decide whether relay-tui's saved view keeps its unused items field | chore | P2 |
 | [286](286-decide-whether-the-strict-cursor-rule-stays-for-role-edited.md) | Decide whether the strict cursor rule stays for role-edited cards | feature | P2 |
 | [289](289-confirm-the-relaxed-cursor-stays-rule-for-rapid-card-changes.md) | Confirm the relaxed cursor-stays rule for rapid card changes | feature | P2 |
+| [297](297-name-the-one-key-lifetime-of-board-arm-and-clear-it-in-one.md) | Name the one-key lifetime of Board.Arm, and clear it in one place | feature | P2 |
+| [301](301-add-a-rapid-generated-test-for-the-armed-state-hint.md) | Add a rapid-generated test for the armed-state hint | feature | P2 |
+| [304](304-decide-whether-an-own-save-rev-bump-may-skip-the-button-re.md) | Decide whether an own-save rev bump may skip the button re-arm | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -188,6 +203,7 @@
 | [184](184-keep-typed-letters-from-acting-as-commands-after-pressing-3.md) | Keep typed letters from acting as commands after pressing 3 | feature | P3 |
 | [219](219-stop-a-card-ref-drawing-literal-backslashes-before-markdown.md) | Stop a card ref drawing literal backslashes before markdown characters | bug | P3 |
 | [238](238-keep-the-rev-an-input-was-typed-against-when-it-is-resent.md) | Keep the rev an input was typed against when it is resent after a refusal | bug | P3 |
+| [287](287-decide-whether-a-press-refused-while-the-last-save-is-in.md) | Decide whether a press refused while the last save is in flight is right | feature | P3 |
 
 ## Done
 
@@ -313,6 +329,7 @@
 | [280](280-walk-relay-tui-interactively-with-a-live-model.md) | Walk relay-tui interactively with a live model | chore | P2 |
 | [288](288-decide-where-enter-stops-wrapping-through-a-form-s-fields.md) | Decide where Enter stops wrapping through a form's fields | feature | P2 |
 | [291](291-reproduce-the-stuck-press-scenario-under-relay-acp.md) | Reproduce the stuck-press scenario under relay acp | chore | P2 |
+| [303](303-decide-whether-a-done-press-line-stays-until-the-button-is.md) | Decide whether a done press line stays until the button is pressed again | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

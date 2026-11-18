@@ -4,8 +4,8 @@
  :type :chore
  :priority :p3
  :created "2026-11-16"
- :updated "2026-11-16"
+ :updated "2026-11-18"
  :tags #{}
  :blocked-by #{}
- :related #{}
+ :related #{"relay#300"}
  :details "145-let-fakehub-play-relay-messages-and-every-card-op.md"}

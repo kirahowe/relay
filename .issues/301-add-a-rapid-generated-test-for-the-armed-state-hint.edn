@@ -1,0 +1,11 @@
+{:id 301
+ :title "Add a rapid-generated test for the armed-state hint"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{302}
+ :related #{"relay#271" "relay#302"}
+ :details "301-add-a-rapid-generated-test-for-the-armed-state-hint.md"}

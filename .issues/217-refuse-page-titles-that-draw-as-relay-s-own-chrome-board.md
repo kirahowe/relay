@@ -7,3 +7,7 @@ A page title is drawn in relay chrome (render/hub.go:340 panel border, where a r
 Blocked on relay#233. relay#156's reserved word and fold, and relay#217's
 bypasses of them, are two rounds of the same defect: a deny-list
 guarding a role-written title drawn in relay's chrome.
+
+## Triage after P2d (2026-11-18, product)
+
+Raised to P1 (now), still blocked on relay#233: the architect names it as breaking E6 and the threat model, since role-written titles can draw as relay's own chrome.

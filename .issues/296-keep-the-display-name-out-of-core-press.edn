@@ -1,0 +1,11 @@
+{:id 296
+ :title "Keep the display name out of core.Press"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-18"
+ :updated "2026-11-18"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "296-keep-the-display-name-out-of-core-press.md"}
