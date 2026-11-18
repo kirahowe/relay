@@ -70,6 +70,8 @@
                                    its result is the next :submit-result,
                                    with :lines when it was undone
     :start   {:role}               open the role's conversation
+    :wake    {:role}               start a dispatched wake of the role now,
+                                   if it has work waiting (a press)
     :stop    {:role}               end it
     :warn    {:text}               tell the operator on stderr
   Asking relay to tell the operator something is a :submit of a command
@@ -395,10 +397,11 @@
       ;; the answer says what changed.
       (let [{:keys [value notes]} (text/sanitize-input (:args command))]
         (submit h (assoc command :args value)
-                {:kind :card-op :rid rid :card (get-in command [:args :card]) :notes notes}
+                {:kind :card-op :rid rid :card (get-in command [:args :card]) :notes notes
+                 :press? (= "press" (:op (:args command)))}
                 :with-state true)))))
 
-(defn- card-op-result [h {:keys [rid card notes]} {:keys [ok changed rejection message] :as result}]
+(defn- card-op-result [h {:keys [rid card notes press?]} {:keys [ok changed rejection message] :as result}]
   (let [{:keys [conn]} (record h rid)
         state (or (:state result) (:state h))]
     (cond
@@ -415,7 +418,12 @@
           h)
         (answer h rid (cond-> (workspace/card-op-answer state card changed)
                         (seq notes) (assoc "notes" (vec notes))))
-        (board-changes h)))))
+        (board-changes h)
+        ;; A press that told a role wakes it now, not at the next tick
+        ;; (relay#268): the shell starts the wake as the tick would.
+        (reduce (fn [h {:keys [to]}] (fx h {:effect :wake :role to}))
+                h (when (and press? changed)
+                    (filter #(and (= card (:card %)) (= :sent (:state %))) (core/pending-presses state))))))))
 
 (defn- pages-op [h rid msg]
   (let [{:keys [command error]} (workspace/pages-op-command (params-of msg))]
@@ -672,6 +680,15 @@
   (-> h (assoc-in [:convs role :turn-end-due] {:stop-reason stop-reason})
       (submit (workspace/turn-end-command (get-in h [:convs role :wake]) stop-reason)
               {:kind :turn-end :role role})))
+
+(defn- wake-pending
+  "Asks again for a wake of each role with a press it has not taken up
+  (relay#268). A press that came while its owner was busy found no wake to
+  start; the owner may be free now. The shell starts one only for a role
+  that has work waiting and is not busy, so asking often is harmless."
+  [h]
+  (reduce (fn [h role] (fx h {:effect :wake :role role}))
+          h (distinct (map :to (filter #(= :sent (:state %)) (core/pending-presses (:state h)))))))
 
 (defn- retry-turn-ends
   "Asks again to record a turn's end that could not be recorded."
@@ -1412,9 +1429,10 @@
               (messages-changes h)
               (ready-changes h)
               (retry-turn-ends h)
+              (wake-pending h)
               (reduce (fn [h role] (-> h (assoc-in [:convs role :blocked] false) (pump role)))
                       h (sort (keys (:convs h)))))
-            :tick (retry-turn-ends h))
+            :tick (-> h retry-turn-ends wake-pending))
         ;; The roster is sent once relay has decided what this event led
         ;; to, never in between.
         h (if (empty? (:awaiting h)) (roster-changes h) h)]

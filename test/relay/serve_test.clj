@@ -351,3 +351,27 @@
         (sun.misc.Signal/handle term before)
         (fs/delete-tree dir)
         (fs/delete-tree sockdir)))))
+
+(deftest a-press-wakes-the-owner-at-once-without-a-tick
+  ;; relay#268: nothing here runs relay tick. relay acp's connection asks the
+  ;; service, and the service starts the dispatched wake as a tick would.
+  (with-service
+    (fn [_]
+      (let [form (cheshire.core/parse-string (slurp "testdata/surfaces/form.json") true)
+            [{card :seq}] (inbound/submit! *sys* {:type :card/add :actor "clerk" :labels []
+                                                  :args {:kind "surface" :title (:title form)
+                                                         :components (cheshire.core/parse-string (cheshire.core/generate-string (:components form)))
+                                                         :data (cheshire.core/parse-string (cheshire.core/generate-string (:data form)))}})
+            c (connect!)]
+        (try
+          (client/request! c "initialize" {:protocolVersion 1 :clientCapabilities {}})
+          (let [rev (get-in (client/request! c "_relay/cards" {}) ["result" "rev"])
+                r (client/request! c "_relay/cards/op" {:card card :op "press" :component "add" :seen rev})]
+            (is (nil? (get r "error")) (pr-str r)))
+          (is (wait-for #(some (fn [w] (and (= "clerk" (:role w)) (not (:chat w)))) (vals (:wakes (state)))) 30000)
+              "the clerk's wake started with no tick")
+          (let [pages (get-in (client/await! c #(and (= "_relay/cards/changed" (get % "method"))
+                                                     (get-in % ["params" "pages"])) 5000)
+                              ["params" "pages"])]
+            (is (some #(seq (get % "presses")) pages) "clients were sent the press's state"))
+          (finally (done! c)))))))

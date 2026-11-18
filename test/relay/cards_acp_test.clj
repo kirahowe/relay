@@ -370,3 +370,62 @@
           (client/close-input! c)
           (is (= 0 (client/wait! c 20000)))
           (finally (client/sever! c)))))))
+
+(deftest a-press-wakes-its-owner-under-relay-acp-alone
+  ;; relay#268: no relay run and no tick. The connection's own hub asks for
+  ;; the wake, as the service does, so a press is taken up at once.
+  (with-relay
+    (fn [dir sys]
+      (let [form (cheshire.core/parse-string (slurp "testdata/surfaces/form.json"))
+            [{id :seq}] (inbound/submit! sys {:type :card/add :actor "clerk" :labels []
+                                              :args {:kind "surface" :title (get form "title")
+                                                     :components (get form "components") :data (get form "data")}})
+            c (client/start! [support/relay-bin "acp" "clerk" "--data" (:data-dir sys)] {:dir dir})]
+        (try
+          (let [answer (get (client/request! c "_relay/cards" {}) "result")
+                press (client/request! c "_relay/cards/op" {:card id :op "press" :component "add"
+                                                            :seen (get-in answer ["cards" 0 "rev"])})]
+            (is (nil? (get press "error")) (pr-str press))
+            (is (true? (get-in press ["result" "changed"])))
+            (testing "relay cleared the form in the same step"
+              (is (= {"name" "" "status" [] "due" ""}
+                     (get-in (core/card (inbound/current-state sys) id) [:surface :data "form"]))))
+            (testing "and the owner was woken with no tick"
+              (let [deadline (+ (System/currentTimeMillis) 30000)]
+                (is (loop []
+                      (or (some #(and (= "clerk" (:role %)) (not (:chat %))) (vals (:wakes (inbound/current-state sys))))
+                          (when (< (System/currentTimeMillis) deadline) (Thread/sleep 100) (recur))))
+                    "a dispatched wake of the clerk started"))))
+          (finally (client/sever! c)))))))
+
+(deftest a-press-made-while-its-owner-is-busy-is-taken-up-when-the-owner-is-free
+  ;; relay#268, fix round 1: under relay acp alone nothing but the hub asks
+  ;; for a wake, so a press that finds its owner busy must be asked for again
+  ;; when the owner's wake ends, with no relay tick.
+  (with-relay
+    (fn [dir sys]
+      (let [form (cheshire.core/parse-string (slurp "testdata/surfaces/form.json"))
+            [{id :seq}] (inbound/submit! sys {:type :card/add :actor "clerk" :labels []
+                                              :args {:kind "surface" :title (get form "title")
+                                                     :components (get form "components") :data (get form "data")}})
+            c (client/start! [support/relay-bin "acp" "clerk" "--data" (:data-dir sys)] {:dir dir})]
+        (try
+          (let [answer (get (client/request! c "_relay/cards" {}) "result")
+                ;; Started after relay acp is up, which ends any wake it
+                ;; finds without a process.
+                _ (inbound/submit! sys {:type :memo/send :actor "operator" :args {:to "clerk" :subject "other" :body "x"}})
+                _ (inbound/submit! sys {:type :wake/start :actor core/dispatcher :args {:role "clerk" :dispatched true}})
+                busy-wake (:id (core/working-wake (inbound/current-state sys) "clerk"))
+                press (client/request! c "_relay/cards/op" {:card id :op "press" :component "add"
+                                                            :seen (get-in answer ["cards" 0 "rev"])})]
+            (is (nil? (get press "error")) (pr-str press))
+            (Thread/sleep 1500)
+            (is (= 1 (count (remove :chat (vals (:wakes (inbound/current-state sys)))))) "the busy owner is not woken twice")
+            (inbound/submit! sys {:type :wake/end :actor core/dispatcher
+                                  :args {:wake busy-wake :outcome "ran"}})
+            (let [deadline (+ (System/currentTimeMillis) 30000)]
+              (is (loop []
+                    (or (some #(and (not (:chat %)) (not= busy-wake (:id %))) (vals (:wakes (inbound/current-state sys))))
+                        (when (< (System/currentTimeMillis) deadline) (Thread/sleep 100) (recur))))
+                  "the press's wake starts once the owner is free, with no tick")))
+          (finally (client/sever! c)))))))

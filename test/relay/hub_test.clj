@@ -10,7 +10,8 @@
             [relay.core :as core]
             [relay.core-test :as ct]
             [relay.hub :as hub]
-            [relay.hub-sim :as sim])
+            [relay.hub-sim :as sim]
+            [relay.json :as strict])
   (:import (java.time Instant)))
 
 (def t0 (Instant/parse "2026-10-21T12:00:00Z"))
@@ -765,6 +766,54 @@
     (testing "a notification asks for nothing"
       (let [[_ fx] (say h 1 (note "_relay/links/keep" {:address fund}))]
         (is (empty? fx))))))
+
+(deftest a-press-wakes-its-owner-at-once-and-nothing-else-does
+  ;; relay#268: the hub asks its shell to wake the role the press told, so a
+  ;; press does not wait for a tick, and relay acp, which has none, wakes it.
+  (let [{:strs [title components data]} (strict/parse (slurp "testdata/surfaces/form.json"))
+        cmd (fn [state actor type args]
+              (first (core/run-command state {:type type :actor actor :labels [] :args args} {:now t0 :config ct/cfg})))
+        s0 (-> core/empty-state
+               (cmd "operator" :role/add {:id "steward" :instructions "x"})
+               (cmd "steward" :card/add {:kind "surface" :title title :components components :data data}))
+        card (first (keys (:cards s0)))
+        s1 (cmd s0 "operator" :card/op {:card card :op "press" :component "add" :seen (:rev (core/card s0 card))})
+        s2 (cmd s1 "dispatcher" :wake/start {:role "steward" :dispatched true})
+        pressed (fn [state changed]
+                  (let [h (-> (live) (assoc :state s0))
+                        [h] (say h 1 (req 5 "_relay/cards" {}))
+                        [h fx] (say h 1 (req 7 "_relay/cards/op" {:card card :op "press" :component "add" :seen 2}))
+                        [{:keys [tag]}] (submits fx)]
+                    (second (run h {:event :submit-result :tag tag :ok true :changed changed :state state}))))
+        wakes (fn [fx] (filter #(= :wake (:effect %)) fx))]
+    (is (= [{:effect :wake :role "steward"}] (wakes (pressed s1 true))))
+    (testing "a press already taken up, or one that changed nothing, wakes no one"
+      (is (empty? (wakes (pressed s2 true))))
+      (is (empty? (wakes (pressed s1 false)))))
+    (testing "the answer comes first, then the arrangement with the press's state"
+      (let [[answer changed] (writes (pressed s1 true) 1)]
+        (is (= 7 (get answer "id")))
+        (is (= "_relay/cards/changed" (get changed "method")))
+        (is (= [{"card" card "component" "add" "to" "steward" "state" "sent"}]
+               (map #(dissoc % "since") (get-in changed ["params" "pages" 0 "presses"]))))))))
+
+(deftest a-press-not-taken-up-is-asked-for-again-on-every-tick-and-log-change
+  ;; relay#268: a press made while its owner was busy found no wake to start.
+  (let [{:strs [title components data]} (strict/parse (slurp "testdata/surfaces/form.json"))
+        cmd (fn [state actor type args]
+              (first (core/run-command state {:type type :actor actor :labels [] :args args} {:now t0 :config ct/cfg})))
+        s0 (-> core/empty-state
+               (cmd "operator" :role/add {:id "steward" :instructions "x"})
+               (cmd "steward" :card/add {:kind "surface" :title title :components components :data data}))
+        card (first (keys (:cards s0)))
+        s1 (cmd s0 "operator" :card/op {:card card :op "press" :component "add" :seen (:rev (core/card s0 card))})
+        s2 (cmd s1 "dispatcher" :wake/start {:role "steward" :dispatched true})
+        wakes (fn [fx] (filter #(= :wake (:effect %)) fx))
+        after (fn [state e] (second (run (assoc (live) :state state) e)))]
+    (is (= [{:effect :wake :role "steward"}] (wakes (after s1 {:event :tick}))))
+    (is (= [{:effect :wake :role "steward"}] (wakes (after s1 {:event :log-changed :state s1 :roster []}))))
+    (is (empty? (wakes (after s2 {:event :tick}))) "one taken up is not asked for")
+    (is (empty? (wakes (after s0 {:event :tick}))))))
 
 (deftest a-link-change-comes-before-a-card-op-s-answer
   ;; Found in review: a card op's result carries relay's state as it is,

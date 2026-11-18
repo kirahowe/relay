@@ -280,14 +280,22 @@
 (defn wire
   "The arrangement as a client is sent it: a list of {\"id\" \"kind\"
   \"title\" \"cards\"}, with \"owner\" on a page whose role is there to be
-  told (relay.core/arrangement). A title is made safe as a card's text is,
+  told (relay.core/arrangement), and \"presses\" on one with a press
+  waiting. A title is made safe as a card's text is,
   with \"outsider\" beside it when an outsider may have shaped it."
   [arrangement]
-  (mapv (fn [{:keys [id kind title cards owner]}]
+  (mapv (fn [{:keys [id kind title cards owner presses]}]
           (cond-> {"id" id "kind" kind
                    "title" {"text" (text/safe-text (:labels title) (:text title))
                             "outsider" (text/contaminated? (:labels title))}
                    "cards" (vec cards)}
             ;; The role a client talks to from under the page.
-            owner (assoc "owner" owner)))
+            owner (assoc "owner" owner)
+            ;; relay's answer to what a press came to (relay#268): which
+            ;; button, to whom, since when, and whether the owner has
+            ;; taken it up. Absent when none waits.
+            (seq presses) (assoc "presses" (mapv (fn [{:keys [card component to since state]}]
+                                                   {"card" card "component" component "to" to
+                                                    "since" (str since) "state" (name state)})
+                                                 presses))))
         arrangement))

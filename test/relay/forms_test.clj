@@ -12,6 +12,7 @@
             [relay.core :as core]
             [relay.core-test :refer [cfg t0]]
             [relay.json :as strict]
+            [relay.places :as places]
             [relay.surfaces :as surfaces]))
 
 (defn- run
@@ -199,13 +200,16 @@
                   (input id "/form/due" "12 December"))
         [state events] (press state id)
         m (core/memo state (:seq (first events)))]
-    (is (= ["memo/sent"] (map :type events)))
+    (is (= ["memo/sent" "card/changed" "card/changed" "card/changed"] (map :type events))
+        "one step: the memo, then one clear for each field that held something")
     (is (= ["operator" "steward"] [(:from m) (:to m)]))
     (is (= {:card id :component "add"} (:press m)))
     (is (some #{"steward"} (core/roles-to-wake state cfg t0)))
     (doseq [[k v] [["name" "Harbor Fund"] ["status" "Drafting"] ["due" "12 December"]]]
       (is (str/includes? (:body m) (str "The field " k " held:\n\n> " v "\n")) k))
     (is (str/includes? (:body m) "do not ask them for it again"))
+    (is (str/includes? (:body m) "relay has already cleared the fields"))
+    (is (not (str/includes? (:body m) "then clear the")) "the owner is never told to clear the form")
     (testing "a choice is told as the label the operator saw"
       (is (not (str/includes? (:body m) "> not started"))))
     (testing "an empty form is sent as it is"
@@ -257,7 +261,8 @@
                                event (first events)
                                m (core/memo state (:seq event))
                                card (core/card state id)]
-                           (and (= ["memo/sent"] (map :type events))
+                           (and (= "memo/sent" (:type event))
+                                (every? #(= "card/changed" (:type %)) (rest events))
                                 (= ["operator" "steward"] [(:from m) (:to m)])
                                 (= (set (core/card-labels before)) (set (core/card-labels card)))
                                 (= (set (:labels event)) (set (core/card-labels before)))
@@ -311,3 +316,190 @@
                                                         :seen (:rev (core/card state id))})]
     (is (some #{"contaminated"} (core/card-labels (core/card state id))))
     (is (some #{"contaminated"} (:labels (first events))) "the press memo carries the role's labels")))
+
+;; --- a press is one step (relay#268)
+
+(def empty-form {"name" "" "status" [] "due" ""})
+
+(defn- fill [state id name* picks due]
+  (-> state (input id "/form/name" name*) (input id "/form/status" picks) (input id "/form/due" due)))
+
+(defn- form-of [state id] (get (data state id) "form"))
+
+(deftest a-press-clears-exactly-that-cards-inputs-and-nothing-else
+  (let [result (tc/quick-check
+                100
+                (prop/for-all [words (gen/fmap #(apply str (take 40 (str/replace % #"\p{Cc}" " "))) gen/string)
+                               picks (gen/vector (gen/elements ["not started" "drafting" "sent"]) 0 1)
+                               due gen/string-alphanumeric
+                               other (gen/fmap #(apply str (take 40 (str/replace % #"\p{Cc}" " "))) gen/string)
+                               labels (gen/elements [[] ["private"] outside])]
+                  (let [[state a] (with-card form labels)
+                        [state b] (let [[st evs] (run state "steward" :card/add form)] [st (:seq (first evs))])
+                        state (-> state (fill a words picks due) (fill b other picks due))
+                        ;; what a role wrote outside the form's inputs
+                        [state _] (run state "steward" :card/op {:card a :op "data" :path "/applications/-"
+                                                                 :value {"name" "Old" "status" "sent" "due" "May"}
+                                                                 :seen (:rev (core/card state a))})
+                        before-a (core/card state a)
+                        before-b (core/card state b)
+                        [after events] (press state a)
+                        card-a (core/card after a)]
+                    (and (= empty-form (form-of after a))
+                         ;; nothing but the form's inputs changed on that card
+                         (= (dissoc (data state a) "form") (dissoc (data after a) "form"))
+                         (= (:components before-a) (:components card-a)) ;; seen through the surface
+                         ;; the other card is untouched, rev included
+                         (= before-b (core/card after b))
+                         (= (form-of state b) (form-of after b))
+                         ;; every event after the memo is the operator's own input, with no label
+                         (= "memo/sent" (:type (first events)))
+                         (every? #(and (= "card/changed" (:type %)) (= "operator" (:actor %)) (empty? (:labels %))
+                                       (= "input" (get-in % [:data :op :op])))
+                                 (rest events))
+                         ;; the card's labels are what they were (I4)
+                         (= (set (core/card-labels before-a)) (set (core/card-labels card-a))))))
+                )]
+    (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))
+
+(deftest a-press-clears-the-fields-it-names-and-keeps-the-ones-it-does-not
+  ;; The form has a box the button names, and a text field and a box it does
+  ;; not: the press takes the first two kinds of what it sends, and leaves
+  ;; the operator's other input where it is (relay#268).
+  (let [{:strs [title components data]} (strict/parse (slurp "testdata/surfaces/form.json"))
+        cs (-> (mapv #(cond
+                        (= "add" (get % "id")) (update-in % ["action" "event" "context"] merge
+                                                          {"approve" {"@path" "/form/approve"}})
+                        (= "root" (get % "id")) (update % "children" into ["approve" "note" "keep"])
+                        :else %)
+                     components)
+               (into [{"id" "approve" "component" "CheckBox" "label" "Send" "value" {"@path" "/form/approve"}}
+                      {"id" "note" "component" "TextField" "label" "Note" "value" {"@path" "/form/note"}}
+                      {"id" "keep" "component" "CheckBox" "label" "Keep" "value" {"@path" "/form/keep"}}]))
+        start (-> data (assoc-in ["form" "approve"] false) (assoc-in ["form" "note"] "")
+                  (assoc-in ["form" "keep"] false))
+        result (tc/quick-check
+                100
+                (prop/for-all [words (gen/fmap #(apply str (take 40 (str/replace % #"\p{Cc}" " "))) gen/string)
+                               note (gen/fmap #(apply str (take 40 (str/replace % #"\p{Cc}" " "))) gen/string)
+                               approve gen/boolean
+                               keep gen/boolean
+                               picks (gen/vector (gen/elements ["not started" "drafting" "sent"]) 0 1)]
+                  (let [[state events] (run (seeded) "steward" :card/add
+                                            {:kind "surface" :title title :components cs :data start})
+                        id (:seq (first events))
+                        state (-> state (input id "/form/name" words) (input id "/form/status" picks)
+                                  (input id "/form/approve" approve) (input id "/form/note" note)
+                                  (input id "/form/keep" keep))
+                        [after _] (press state id)
+                        form (form-of after id)]
+                    (and (= {"name" "" "status" [] "due" "" "approve" false} (select-keys form ["name" "status" "due" "approve"]))
+                         ;; what the button does not name is as the operator left it
+                         (= note (get form "note"))
+                         (= keep (get form "keep"))))))]
+    (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))
+
+(deftest the-memo-still-holds-the-values-after-the-form-is-cleared
+  (let [[state id] (with-card)
+        state (fill state id "Harbor Fund" ["sent"] "May")
+        [state events] (press state id)
+        m (core/memo state (:seq (first events)))]
+    (is (= empty-form (form-of state id)))
+    (is (str/includes? (:body m) "The field name held:\n\n> Harbor Fund"))
+    (is (str/includes? (:body m) "The field status held:\n\n> Sent"))
+    (testing "a form already empty makes no clear events"
+      (let [[state id] (with-card)
+            [_ events] (press state id)]
+        (is (= ["memo/sent"] (map :type events)))))
+    (testing "a second entry typed after the press is kept when the owner writes elsewhere"
+      (let [state (input state id "/form/name" "Second")
+            [state _] (run state "steward" :card/op {:card id :op "data" :path "/applications/-"
+                                                     :value {"name" "Harbor Fund" "status" "sent" "due" "May"}
+                                                     :seen (:rev (core/card state id))})]
+        (is (= "Second" (get-in (form-of state id) ["name"])))))))
+
+(deftest a-press-is-pending-until-its-owner-takes-it-up-and-finishes
+  (let [[state id] (with-card)
+        state (fill state id "Harbor Fund" [] "")]
+    (is (empty? (core/pending-presses state)) "nothing before a press")
+    (let [[state events] (press state id)
+          mid (:seq (first events))
+          [pending] (core/pending-presses state)]
+      (is (= {:card id :component "add" :to "steward" :state :sent} (select-keys pending [:card :component :to :state])))
+      (is (some? (:since pending)))
+      (testing "the page that holds the card is sent it, and so is the board when the card is on it"
+        (is (= [pending] (:presses (first (core/arrangement state))))))
+      (testing "taken up when the owner's wake starts with the memo"
+        (let [[state _] (run state "dispatcher" :wake/start {:role "steward" :dispatched true})]
+          (is (= [:working] (map :state (core/pending-presses state))))
+          (testing "and over when the memo is closed"
+            (let [[state _] (run state "steward" :memo/close {:memo mid :outcome "Recorded."})]
+              (is (empty? (core/pending-presses state)))
+              (is (nil? (:presses (first (core/arrangement state))))))))))))
+
+(deftest a-press-goes-to-the-wire-with-the-arrangement
+  (let [[state id] (with-card)
+        [state _] (press (fill state id "x" [] "") id)
+        wire (places/wire (core/arrangement state))
+        board (first wire)]
+    (is (= [{"card" id "component" "add" "to" "steward" "since" (str t0) "state" "sent"}]
+           (get board "presses")))))
+
+(deftest the-board-is-kept-by-the-main-role-when-it-is-active
+  (let [[state _] (with-card)]
+    (is (nil? (:owner (first (core/arrangement state)))) "the log alone does not name it")
+    (is (= "steward" (:owner (first (core/arrangement (assoc state :main-role "steward"))))))
+    (is (nil? (:owner (first (core/arrangement (assoc state :main-role "ghost"))))) "not a role that is gone or never was")
+    (is (= "steward" (get (first (places/wire (core/arrangement (assoc state :main-role "steward")))) "owner")))))
+
+(deftest pending-presses-follow-the-owners-turn-however-it-goes
+  ;; relay#268: over any run of presses, wakes that start and end, and closes,
+  ;; what relay says is pending is exactly the presses whose memo the owner has
+  ;; not closed, working while a running wake lists the memo. The expectation
+  ;; is read off the events each command wrote, never off the state under test,
+  ;; and a second press of the button is refused while one is pending.
+  (let [result
+        (tc/quick-check
+         60
+         (prop/for-all [steps (gen/vector (gen/elements [:press :wake-start :wake-end :close :fill]) 1 24)]
+           (let [[state id] (with-card)]
+             (loop [state state, steps steps
+                    open #{}      ; memo ids of presses not closed
+                    running {}]   ; wake id -> the memo ids it lists
+               (if-let [step (first steps)]
+                 (let [apply* (fn [type actor args]
+                                (let [r (run state actor type args)] (when (vector? r) r)))
+                       [state* events]
+                       (case step
+                         :fill [(fill state id "x" [] "") []]
+                         ;; the press is made against the card with the form filled in
+                         :press (let [filled (fill state id "x" [] "")
+                                      r (run filled "operator" :card/op {:card id :op "press" :component "add"
+                                                                          :seen (:rev (core/card filled id))})]
+                                  (if (vector? r) r [state []]))
+                         :wake-start (or (apply* :wake/start "dispatcher" {:role "steward" :dispatched true}) [state []])
+                         :wake-end (if-let [w (first (keys running))]
+                                     (or (apply* :wake/end "dispatcher" {:wake w :outcome "ran" :exit 0 :said "end"}) [state []])
+                                     [state []])
+                         :close (if-let [m (first open)]
+                                  (or (apply* :memo/close "steward" {:memo m :outcome "Recorded."}) [state []])
+                                  [state []]))
+                       open* (cond-> open
+                               (= :press step) (into (keep #(when (= "memo/sent" (:type %)) (:seq %)) events))
+                               (= :close step) (#(disj % (some-> events first :data :memo))))
+                       running* (reduce (fn [r e]
+                                          (case (:type e)
+                                            "wake/started" (assoc r (:seq e) (set (get-in e [:data :memos])))
+                                            "wake/ended" (dissoc r (get-in e [:data :wake]))
+                                            r))
+                                        running events)
+                       pending (core/pending-presses state*)]
+                   (is (= open* (set (map #(some (fn [m] (when (and (= (:card %) (get-in m [:press :card])) (= :unread (:status m))) (:id m))) (vals (:memos state*))) pending)))
+                       (pr-str step open* pending))
+                   (is (= (boolean (seq open*)) (boolean (seq pending))) (pr-str step open* pending))
+                   (doseq [p pending
+                           :let [mid (some #(when (and (= :unread (:status %)) (:press %)) (:id %)) (vals (:memos state*)))]]
+                     (is (= (if (some #(contains? % mid) (vals running*)) :working :sent) (:state p)) (pr-str step running* p)))
+                   (recur state* (rest steps) open* running*))
+                 true)))))]
+    (is (:pass? result) (pr-str (select-keys result [:seed :shrunk :fail])))))

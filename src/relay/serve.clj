@@ -150,8 +150,8 @@
   this bounds what the service keeps for its clients."
   64)
 
-(defn- engine [sys mode & [{:keys [capacity max-conns] :or {capacity event-capacity max-conns max-connections}}]]
-  {:sys sys :mode mode :q (LinkedBlockingQueue. (int capacity)) :max-conns max-conns
+(defn- engine [sys mode & [{:keys [capacity max-conns spawn!] :or {capacity event-capacity max-conns max-connections}}]]
+  {:sys sys :mode mode :spawn! spawn! :q (LinkedBlockingQueue. (int capacity)) :max-conns max-conns
    ;; What the loop thread itself raises (a connection it gave up on)
    ;; goes here, so the loop never waits on its own full queue.
    :own (LinkedBlockingQueue.) :loop-thread (atom nil)
@@ -208,6 +208,18 @@
 
 (declare start-conversation!)
 
+(defn- wake-now!
+  "Starts a dispatched wake of `role` now, as relay tick would, when the
+  role has work waiting and is not busy (relay.core/roles-to-wake says),
+  so a press is taken up at once and under `relay acp` too, where no
+  tick runs. The wake is another process, detached, that relay wake runs:
+  nothing new in how a wake starts. A tick that comes first finds the role
+  busy, and the other way round."
+  [{:keys [sys spawn!]} role]
+  (let [state (inbound/current-state sys)]
+    (when (some #{role} (core/roles-to-wake state (:config sys) ((:clock sys))))
+      ((or spawn! dispatch/spawn-wake!) sys role))))
+
 (defn- carry-out!
   "Carries out one effect. Returns the event it leads to at once, if any."
   [eng {:keys [effect] :as f}]
@@ -218,6 +230,7 @@
     :undo (merge {:event :submit-result} (undo-result (:sys eng) (:move f)))
     :warn (do (binding [*out* *err*] (println (:text f))) nil)
     :start (do (start-conversation! eng (:role f) nil) nil)
+    :wake (do (wake-now! eng (:role f)) nil)
     :stop (do (when-let [c (get @(:convs eng) (:role f))] ((:stop! c))) nil)))
 
 (defn- process!

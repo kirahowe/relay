@@ -886,6 +886,23 @@
               :checkbox (if (true? v) "yes" "no")
               "")])))
 
+(defn clears
+  "What clearing the fields a form's button names takes, as [[path value]]
+  in the order of the names, only for a field that holds something else
+  now: a TextField's text becomes \"\", a ChoicePicker's picks [] and a
+  CheckBox's box false. `shown` is the drawn surface, `data` its data
+  model and `context` the button's, {name path}. A path two names share
+  is cleared once."
+  [shown data context]
+  (->> (for [[_ p] context
+             :let [kind (get (:inputs shown) p)
+                   v (at data (:parts (path p)))
+                   empty-value (case kind :text "" :choice [] :checkbox false nil)]
+             :when (and (some? empty-value) (not= v empty-value))]
+         [p empty-value])
+       distinct
+       vec))
+
 (defn drawn
   "A surface, {:components :data}, resolved (see `resolved`), or a
   refusal when it cannot be drawn. Components and data that never went
@@ -1132,8 +1149,8 @@
      "  To send a form, give the event a context naming its fields: {\"event\": {\"name\": \"add_entry\", \"context\":"
      "  {\"name\": {\"@path\": \"/form/name\"}, \"status\": {\"@path\": \"/form/status\"}}}}. Each is the path of a TextField,"
      "  ChoicePicker or CheckBox of the same card. The memo then lists what the operator had put in each field"
-     "  when they pressed, and the card still holds it: record it where it belongs, then clear the fields with"
-     "  card_op data so the form is ready for the next entry. The operator does not retype it in chat."
+     "  when they pressed. relay clears the fields in the same step as the press, so the memo is where they are kept:"
+     "  record it where it belongs and leave the fields alone. The operator does not retype it in chat."
      (str "  {\"functionCall\": {\"@call\": \"" set-input "\", \"args\": {\"path\": \"/items/0/done\", \"value\": true}}}"
           " sets a box")
      "  on this card, as the operator's tick does, and wakes no one. Its path is one a CheckBox is bound to, and"

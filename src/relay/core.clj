@@ -749,19 +749,44 @@
   [c]
   (content-labels (cards/text-labels c)))
 
+(defn pending-presses
+  "The presses of a card's buttons that their owner has not yet finished,
+  oldest first, as {:card :component :to :since :state}: :sent while the
+  memo waits for the owner, :working once a running wake of the owner has
+  taken it up (it is among that wake's memos). A press is over when its
+  memo is closed or dead. This is relay's answer, sent to every client
+  with the arrangement (relay#268): none works it out from what it sent."
+  [state]
+  (let [taken (into #{} (comp (filter #(= :running (:status %))) (mapcat :memos)) (vals (:wakes state)))]
+    (vec (for [m (sort-by :id (vals (:memos state)))
+               :when (and (:press m) (= :unread (:status m)))]
+           {:card (get-in m [:press :card]) :component (get-in m [:press :component])
+            :to (:to m) :since (:sent-at m)
+            :state (if (taken (:id m)) :working :sent)}))))
+
 (defn arrangement
   "The pages the app is arranged in, as relay.places/arrangement says: the
   board first, then the pages that hold a live surface."
   [state]
-  (mapv (fn [pg]
-          ;; Who keeps a page: the role that owns its card, when that role
-          ;; is still there to be told. A client sends what the operator
-          ;; types under a page to this role and works nothing out itself.
-          (let [owner (some->> (:cards pg) first (get (:cards state)) :owner)]
-            (cond-> pg
-              (and (= "page" (:kind pg)) owner (not= owner operator) (active-role? state owner))
-              (assoc :owner owner))))
-        (places/arrangement (:places state) (:cards state))))
+  (let [presses (pending-presses state)]
+    (mapv (fn [pg]
+            ;; Who keeps a page: the role that owns its card, when that role
+            ;; is still there to be told. A client sends what the operator
+            ;; types under a page to this role and works nothing out itself.
+            ;; The board's is the main role, when it is active (relay#258):
+            ;; the state carries its id when it is read with the config
+            ;; (relay.inbound/current-state).
+            (let [owner (if (= "board" (:kind pg))
+                          (let [main (:main-role state)] (when (and main (active-role? state main)) main))
+                          (some->> (:cards pg) first (get (:cards state)) :owner))
+                  here (set (:cards pg))
+                  mine (filterv #(here (:card %)) presses)]
+              (cond-> pg
+                (and owner (not= owner operator) (active-role? state owner))
+                (assoc :owner owner)
+                ;; The presses waiting on this page's cards.
+                (seq mine) (assoc :presses mine))))
+          (places/arrangement (:places state) (:cards state)))))
 
 (defn board
   "The cards on the board, oldest first: the active ones, and with
@@ -4668,7 +4693,7 @@
   keeps its sources (Kira, 2026-11-16): what a role does after a press
   on a card built from outside text is shown with that source, where an
   offer she accepted in the daily note is hers."
-  [{:keys [state config] :as tx} card {:keys [component label event item rev wired-by fields]}]
+  [{:keys [state config] :as tx} card {:keys [component label event item rev wired-by fields clears]}]
   (let [id (:id card)
         owner (:owner card)
         title (get-in card [:title :text])
@@ -4688,7 +4713,10 @@
     ;; would queue a wake for each press.
     (when (some #(and (= press (:press %)) (= :unread (:status %))) (vals (:memos state)))
       (reject! :conflict (str owner " has not yet taken up your last press of that button.")))
-    (with-public (dissoc tx :sources) false
+    ;; One step (relay#268): the memo that holds the values, then the fields
+    ;; cleared, both in this transaction. The clears are the operator's own
+    ;; writes and carry no labels, so I4 holds: the values add no outside label.
+    (as-> (with-public (dissoc tx :sources) false
       #(send-memo % {:from operator :to owner :press press
                      ;; relay's words only: the label is quoted in the body.
                      :subject (str "Pressed a button on card " id)
@@ -4706,15 +4734,19 @@
                                 (when (seq fields)
                                   (str "\n\nThe button sends a form. These are what its fields held when the operator pressed it: what"
                                        " they typed or picked, or the words the card's writer left there if they did not change"
-                                       " a field. The card still holds them. Record them where they belong, then clear the"
-                                       " fields. The operator has told you this, so do not ask them for it again.\n"
+                                       " a field. relay has already cleared the fields, so this memo is the only place they are"
+                                       " kept: record them where they belong. The operator has told you this, so do not"
+                                       " ask them for it again.\n"
                                        (apply str (for [[k v] fields]
                                                     (str "\nThe field " k " held:\n\n" (quote-block v) "\n")))))
                                 (when item (str " If the card has changed since rev " rev ", check that the item at "
                                                 item " is still the one the label names, and ask the operator if not."))
                                 " Do what the button is for if it is what the operator would want, and ask them"
                                 " otherwise. Close this memo with what you did.")}
-                  (card-labels card) (or (seq (:sources card)) (card-labels card))))))
+                  (card-labels card) (or (seq (:sources card)) (card-labels card)))) tx
+      (reduce (fn [tx [path value]]
+                (emit tx "card/changed" {:card id :op {:op "input" :path path :value value}}))
+              tx clears))))
 
 (defmethod decide* :card/op [{:keys [state actor] :as tx} {{id :card :as args} :args}]
   (card-keeper! tx)

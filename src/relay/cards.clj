@@ -469,7 +469,10 @@
                         event {:press (cond-> {:component component :label (get-in b [:child :text]) :event event
                                                :item (:item b) :rev seen :wired-by (:wired-by surface)}
                                         (seq (:context (:action b)))
-                                        (assoc :fields (surfaces/fields (surfaces/shown surface) (:data surface) (:context (:action b)))))}
+                                        (assoc :fields (surfaces/fields (surfaces/shown surface) (:data surface) (:context (:action b)))
+                                               ;; relay clears the form in the press's own step
+                                               ;; (relay#268), never a role in a later wake.
+                                               :clears (surfaces/clears (surfaces/shown surface) (:data surface) (:context (:action b)))))}
                         (and (= surfaces/set-input call)
                              (not= :checkbox (get (:inputs (surfaces/shown surface)) (surfaces/path-text (:parts (surfaces/path path))))))
                         (refuse! :conflict (str "The Button " component " sets " path ", where no CheckBox is bound."))
