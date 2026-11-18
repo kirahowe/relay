@@ -161,6 +161,26 @@ them (decision 9). A press still waits up to a minute for the steward
      experience should be as alike as each platform reasonably allows across
      relay-tui and the native apps: the same pages, forms, flows and words.
 
+10. **After P2b (Kira, 2026-11-18).** Her answers to P2b's triage:
+    - Enter that saves a text field moves to the next control, and when that
+      is a text field it opens for typing, so a form fills in one go.
+      Landing on a field with j/k still never starts typing (relay#271).
+    - Enter on a role opens its conversation without typing. Enter again, or
+      `i`, starts typing (relay#261).
+    - A press is one relay step: relay records the values, clears the form,
+      tells every client the press was sent and to whom, and wakes the owner
+      at once. The steward never clears a form (relay#268, #230, #235, #236).
+    - relay-tui drops single-agent mode. It is a client of relay's hub only:
+      one layout and one keymap (relay#270).
+    - The board's owner is the main role, sent by relay like any page's
+      owner, so the chat sits under the board too (relay#258).
+    - h and left do not step out of a page. Esc is the way out (relay#260).
+    - Space on a control scrolled out of view brings it into view without
+      acting. That is the one exception to "Space never scrolls" (relay#259).
+    - Replies never name card kinds such as tracker, checklist or note. A
+      reply names the page by its sidebar title and says in plain words what
+      is on it (relay#205).
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -252,6 +272,26 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   (E8).
 - Done when Kira can do the grants walk with hjkl, arrows and Enter alone and
   ask for the submission URL and draft files from under the page (E7, E8).
+- Landed 2026-11-18 (relay orrmupwm, relay-tui vstmxxvs). The walk met E8 and
+  missed E7: after Enter saved a field, the walker's next letters became
+  commands, and the focused box was hard to see. P2c follows.
+
+### P2c A press is one step, and typing is never a surprise
+- relay#268: relay records a press, clears the form, sends every client the
+  press's state (sent, to whom, taken up), and wakes the owner at once, under
+  `relay acp` as well as `relay run`. Remove the steward's form clearing from
+  its guidance.
+- relay#271 with decision 10: typing starts only on Enter on a field, `i`, or
+  Enter that saves a field and moves on to another text field. Typing is
+  always plain to see, in the box and in the mode line. Enter on a role opens
+  it without typing.
+- A focused box and a focused control are plain to see, and the hints name
+  the box.
+- relay#258: the board's owner is the main role.
+- relay#270: drop single-agent mode, with its pane and its old keymap and
+  their dead code.
+- Done when the walk meets E7 and E2 with no wait after a press.
+
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
 - A `recall` read tool over closed memos with outcomes, journals (the steward
