@@ -310,6 +310,12 @@ them (decision 9). A press still waits up to a minute for the steward
       a morning briefing from the Mac's calendar and reminders, research
       on the web, and finances from a spreadsheet. More capabilities come
       after these feel finished.
+    - Web research keeps relay's own webtool, with a Brave Search key the
+      app asks for when that use case is first chosen (Kira: better
+      security is part of the point, and we have it already). Anthropic's
+      server-side web tools were weighed and set aside: webtool strips
+      hidden text, never follows a redirect, keeps snapshots and is covered
+      offline by the red-team suite.
 
 ## Constraints every agent follows
 

@@ -1,0 +1,11 @@
+{:id 390
+ :title "Record a write that landed before a later step failed as written, so undo works"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "390-record-a-write-that-landed-before-a-later-step-failed-as.md"}

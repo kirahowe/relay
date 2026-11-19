@@ -8,6 +8,10 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [370](370-decide-which-roles-may-not-hold-edit.md) | Decide which roles may not hold :edit | feature | P2 |
+| [388](388-refuse-formulas-and-links-that-send-cell-data-out-in-a.md) | Refuse formulas and links that send cell data out in a written workbook | feature | P2 |
+| [389](389-count-envelope-tools-that-report-contamination-at-run-time.md) | Count envelope tools that report contamination at run time in the :edit check | feature | P2 |
+| [390](390-record-a-write-that-landed-before-a-later-step-failed-as.md) | Record a write that landed before a later step failed as written, so undo works | feature | P2 |
+| [391](391-offer-no-undo-on-a-write-stuck-in-writing.md) | Offer no undo on a write stuck in writing | feature | P2 |
 
 ### Ready
 
