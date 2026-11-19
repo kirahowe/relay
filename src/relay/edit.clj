@@ -172,8 +172,9 @@
                :when why]
            (str "Role " role " cannot have :edit: " why ". A role that edits your files never reads outside"
                 " text, and neither does a role whose shell it shares. Mounts and the shell are the house's, so"
-                " the fix is to take the untrusted mount out or mark it :trusted true, or to take :shell from"
-                " the role that reads outside text."))))
+                " the fix is to take the untrusted mount out, or to take :shell from the role that reads outside"
+                " text. Don't mark a folder :trusted to get past this: trusted means it holds only what you"
+                " wrote, and a stranger's file there would reach the editing role as your own words."))))
 
 ;; --- pure: a target and its content
 

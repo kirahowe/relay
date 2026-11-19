@@ -1863,8 +1863,10 @@ with `:shell` shares one container, one REPL and one scratch directory, so
 the same test applies to each of them: relay refuses `:edit` while any
 other role with `:shell` has such a tool, source or role, and the house's
 `:mounts` count for all of them. If a Downloads folder is mounted
-untrusted, no role may edit until you take it out or mark it `:trusted
-true`. Such a role's sessions are therefore never contaminated by what it
+untrusted, no role may edit until you take it out. Don't mark it
+`:trusted true` to get past this: trusted means a folder holds only what
+you wrote, and a download there would reach the role that edits your files
+as your own words. Such a role's sessions are therefore never contaminated by what it
 reads, nor by what a sibling shell reads, and a write into
 a trusted folder needs no further rule. As a backstop, a write is refused
 outright, in the tool and again in the log's rules, while the session holds
