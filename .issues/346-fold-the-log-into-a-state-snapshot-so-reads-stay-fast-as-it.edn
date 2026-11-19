@@ -1,0 +1,11 @@
+{:id 346
+ :title "Fold the log into a state snapshot so reads stay fast as it grows"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#345"}
+ :details "346-fold-the-log-into-a-state-snapshot-so-reads-stay-fast-as-it.md"}

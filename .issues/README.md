@@ -3,6 +3,13 @@
 
 ## Open
 
+### Inbox
+
+| ID | Title | Type | Priority |
+| --- | --- | --- | --- |
+| [345](345-storage-layout-sync-only-the-record-keep-the-rest-local.md) | Storage layout: sync only the record, keep the rest local with retention | feature | P2 |
+| [346](346-fold-the-log-into-a-state-snapshot-so-reads-stay-fast-as-it.md) | Fold the log into a state snapshot so reads stay fast as it grows | feature | P2 |
+
 ### Ready
 
 | ID | Title | Type | Priority |
