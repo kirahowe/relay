@@ -352,6 +352,11 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   title; the input inside the conversation; the small chat box under a
   page. The embedded-chat note moves out of the reply area.
 - Done when the goldens match the mock and the walk meets E7 and E8.
+- Landed 2026-11-19 (relay-tui pykkwtom, relay xqprulqo). It matches the
+  mock on screen. Core still has a separate Chat box on a conversation
+  (relay#344, light loop), and the panel cuts its parts after drawing them
+  (relay#343, look only). Both finish decision 12. The first look-only
+  change under factory's process tiers.
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
 - A `recall` read tool over closed memos with outcomes, journals (the steward
