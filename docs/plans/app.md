@@ -281,6 +281,30 @@ them (decision 9). A press still waits up to a minute for the steward
     - relay owns the threads (the list, names, retiring); relay-tui only
       shows and navigates them, so the native apps get the same model.
 
+16. **First run (Kira, 2026-11-19).** A newcomer runs `brew install`, then
+    `relay`, and everything works from there (E4).
+    - `relay` with no data directory opens relay-tui on relay's own
+      first-run screen (E6). It asks two things: the Anthropic API key,
+      pasted once and stored in the keychain by relay, and where to keep
+      the data, with a suggestion Enter accepts. Everything else has a
+      default: the time zone from the Mac, the model from relay's default.
+      Web, calendar, mail and files are offered later, in the app, when a
+      use case needs them.
+    - The last step offers to keep relay running in the background, says
+      what that means (routines run, chats survive closing relay-tui), and
+      on a yes runs `brew services start relay`. A no keeps embedded mode,
+      offered again in settings.
+    - Then the first screen is just the conversation: no sidebar and no
+      boxes, the steward's welcome and a prompt, centred. The sidebar
+      appears the first time there is something to put in it (a page, a
+      second thread, a helper's task). The welcome's copy is a placeholder
+      for now; Kira will refine it.
+    - The use cases built out and polished first, in this order of
+      setup cost: keep track of something on a page (no connections),
+      a morning briefing from the Mac's calendar and reminders, research
+      on the web, and finances from a spreadsheet. More capabilities come
+      after these feel finished.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
