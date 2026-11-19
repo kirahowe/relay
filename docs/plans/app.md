@@ -376,6 +376,12 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   (relay#343, look only). Both finish decision 12. The first look-only
   change under factory's process tiers.
 
+### P2g Finish decision 12 (landed 2026-11-19)
+- relay#344: a role's conversation is one box with its input last, in
+  core as on screen. relay#343: the conversation panel decides each
+  part's room before drawing (relay-tui luvxsmty and tyvxsxyv, relay
+  rqplvvrv). The light loop, the first under the process tiers.
+
 ### P2h The page and its chat together (decisions 12 and 13)
 - Tier: client behaviour (keys and focus), so the light loop.
 - The rounded double frame on the box with the keys, room around the
