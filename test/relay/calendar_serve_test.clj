@@ -187,8 +187,12 @@
             (is (= "text/calendar; charset=utf-8" (get-in r [:headers "content-type"])))
             (is (= "no-store" (get-in r [:headers "cache-control"])))
             (is (= [] (ics-test/read-events (:body r))))))
-        (let [[e] (agent-add! {:title "Dentist, Elm St; bring card" :start "2026-10-20 09:00"
-                               :end "2026-10-20 10:00" :description "Line one\nLine two"})
+        ;; Tomorrow, not a fixed date: the feed drops an event 30 days
+        ;; after it ends (ics/ended-days), so a fixed date stops being
+        ;; listed a month later and the test fails on the calendar.
+        (let [day (str (.plusDays (java.time.LocalDate/now) 1))
+              [e] (agent-add! {:title "Dentist, Elm St; bring card" :start (str day " 09:00")
+                               :end (str day " 10:00") :description "Line one\nLine two"})
               id (:seq e)]
           (testing "the listener's own token gets nothing"
             (is (= 401 (:status (get-feed port {:query (str "?token=" listener-token)})))))
