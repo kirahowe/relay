@@ -258,6 +258,12 @@ them (decision 9). A press still waits up to a minute for the steward
       Tablecloth reads a sheet as values, so the role changes cells through
       Apache POI (xlsx, already in dataset-io) or ODF Toolkit's odfdom (ODS)
       to keep formulas and formatting.
+    - The role that owns the finances is its own role (Books, say), not the
+      steward, since the steward reads mail and other roles' text. It has a
+      shell container and REPL of its own (relay#385). Kira's workbook is
+      xlsx. relay keeps a file's bytes, permissions and extended attributes
+      exact on a write and an undo, and says when an ACL couldn't be put
+      back.
 
 15. **Many conversations, and what roles do on their own (Kira,
     2026-11-19).** Kira asked her steward for grants; it sent the scout a

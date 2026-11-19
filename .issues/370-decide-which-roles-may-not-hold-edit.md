@@ -19,3 +19,7 @@ Came from phase P5a, a role that works on your files (decision 14).
 ## Triage after P5a (2026-11-19, product)
 
 Left in the inbox for Kira (owner question in the P5a triage log). Recommendation: keep the list. The dead-letter handler, roles with :may-add and the daily-note writer all read other roles' free text, so giving one :edit breaks decision 14's split. The books role should be its own role, not the steward.
+
+## Kira, 2026-11-19
+
+Keep the list. The finance role is its own role, coordinated by the steward (see #385).

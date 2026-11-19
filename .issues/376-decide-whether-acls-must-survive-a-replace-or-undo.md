@@ -19,3 +19,7 @@ Came from phase P5a, a role that works on your files (decision 14).
 ## Triage after P5a (2026-11-19, product)
 
 Now (P1). Same no-data-loss guarantee as relay#358, at lower reach. Whether ACLs must be kept is Kira's question (asked in docs/plans/log/2026-11-19-triage-P5a A role that works on your files (decision 14).md). Until she answers, the fix is the cheap half: undo and a write name it when the original had an ACL they did not restore, in the same report as relay#358.
+
+## Kira, 2026-11-19
+
+Tell her: keep bytes, permissions and extended attributes exact, and report when an ACL could not be restored. Full ACL restore can come later.

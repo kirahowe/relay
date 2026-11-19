@@ -74,3 +74,7 @@ role holding `:edit`.
 ## Triage after P5a (2026-11-19, product)
 
 Now (P1), option 1 (a house per :edit role). Kira's own setup, a steward with :shell that reads mail beside a books role with :edit, is refused at load, so P5a cannot reach her hands for the finance goal at all. Option 3 rules her setup out for good and option 2 leaves a shared REPL that relay would have to argue is a boundary. Option 1 keeps decision 14 as written. It is security work, so it needs the full loop and the adversarial review, and its fix must keep 'no session that can run in an :edit role's shell can hold outside text'. Kira is asked to confirm the second ~2G JVM before it is built.
+
+## Kira, 2026-11-19
+
+Separate role, own shell: the finance role (say Books) gets its own shell container and REPL; about 2 GB while it runs is fine. Dispatch option 1.

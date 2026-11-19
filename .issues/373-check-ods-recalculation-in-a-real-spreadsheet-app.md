@@ -19,3 +19,7 @@ Came from phase P5a, a role that works on your files (decision 14).
 ## Triage after P5a (2026-11-19, product)
 
 Later (P3). Matters only if Kira's workbook is ODS (asked in the P5a triage log). An agent can check it headless with LibreOffice if it is installed; otherwise Kira's own try of the slice will show it.
+
+## Kira, 2026-11-19
+
+Her workbook is xlsx. ODS stays covered by decision 14, but this issue does not move up.
