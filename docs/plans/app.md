@@ -214,6 +214,13 @@ them (decision 9). A press still waits up to a minute for the steward
       reply's length, never whether she is typing, so the page doesn't jump.
     - Choosing a role in the Roles sidebar takes the whole main area for
       that role's conversation, and the page closes, as now.
+    - Amended after Kira tried it (2026-11-19): under a page the chat is the
+      owner's whole conversation, her messages included. Where the main
+      area is at least 100 columns it sits at the right of the page, the
+      full height (Kira: "maybe side by side would be better after all");
+      narrower, it stays under the page. The arrow keys move between them
+      as they are drawn, and shift+up and shift+down scroll as pgup does,
+      since a Mac laptop has no page keys.
     - A role's conversation has no separate Chat box. The input is the last
       thing in the conversation, drawn in the tinted block a sent message
       has, and the hints sit in the bottom border.
