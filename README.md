@@ -1743,7 +1743,10 @@ when it starts the container, with symbolic links resolved and by file
 identity.
 
 The container and its image are named after the data directory, so two
-data directories never share one. On macOS, start Apple's container
+data directories never share one. Roles with `:shell` share this one
+container, REPL and `/scratch`, the shared shell, except a role with
+`:edit`, which works in a shell of its own (see Working on spreadsheets).
+On macOS, start Apple's container
 service first with `container system start`. `relay house build` builds the image
 from `resources/house/Containerfile` (Alpine with coreutils, find, grep,
 rg, awk, sed, python3, sqlite3, jq, pdftotext, file, tar and zip, and a JDK
@@ -1755,10 +1758,16 @@ the REPL needs `relay house build` again. `relay house up` starts the
 shell, `relay house down` removes it with its scratch files, `relay
 house remove` does that and deletes the image too, so a data directory
 you are done with leaves nothing behind, and `relay house status` says
-how it is and which folders it sees. An image you named with `:image` is
-yours, perhaps shared, so `remove` keeps it. The tick starts the shell
-when it is missing or when `:house` has changed, and so does the first
-`sh` call. A mount may start with `~`, which relay expands to your home
+how it is and which folders it sees. With a role that has `:edit` there is
+more than one shell, so `up`, `down` and `status` take a role,
+`relay house down books`, and act on the shell that role works in; with
+no role they act on every shell. `build` and `remove` take none, since
+every shell runs the one image: `build` restarts each shell that was
+running, and `remove` removes all of them and the image. An image you
+named with `:image` is yours, perhaps shared, so `remove` keeps it. The
+tick starts each shell when it is missing or when `:house` has changed,
+and so does the first `sh` call; it also removes the shell of a role that
+no longer has `:edit`. A mount may start with `~`, which relay expands to your home
 directory.
 
 A mounted folder can hold what someone else wrote: a download, a cloned
@@ -1787,7 +1796,7 @@ another session writes to scratch carries that session's labels too.
 ### Working on spreadsheets
 
 A house role can work on a workbook you already have, and in time own
-the finances it was built for. Two things make that possible, and one rule
+the finances it was built for. Three things make that possible, and one rule
 keeps it safe.
 
 **A Clojure REPL in the shell.** The shell's image carries a JDK, the
@@ -1809,17 +1818,33 @@ is an error, not a hang. An evaluation that runs on past it is stopped
 by ClojureMCP, not killed: `relay house down` and the next call start a
 fresh REPL.
 
+**A shell of its own for the role that edits.** A role with `:edit` never
+reads outside text, and that holds only while nothing else runs where it
+works. So relay gives each role with `:edit` its own shell house: its own
+container, its own REPL, its own `/scratch`, and its own mounts, which are
+only the role's `:edit` folders and the mounts you marked `:trusted true`.
+The roles with `:shell` and no `:edit` keep the shared house. A steward
+that reads your mail and runs shell commands therefore lives beside a
+Books role that edits your Finance folder: the steward's commands run in
+another container, cannot read or write Books' scratch, and cannot see
+Finance unless you gave it. Which house a role works in depends on that
+role's grants alone, so no other role's setup can change it. About 2 GB
+of memory goes to each house while it runs (the REPL with noj is the
+heavy part): set `:house :memory "2G"` or more, since one value serves
+every house. `relay house status` lists the houses, who uses each and what
+each sees; `relay house up|down|status <role>` acts on one.
+
 **An edit grant and a write tool.** `:edit` is a second grant, separate
 from `:files`, which only moves:
 
 ```clojure
-:house {:mounts [{:path "/Users/you/Documents/Finance" :trusted true}]}
+:house {:memory "2G"}
 :grants {"books" {:shell true
                   :edit ["/Users/you/Documents/Finance"]}}
 ```
 
-The role reads the workbook from the shell (mount the folder, `:trusted
-true`), works on a copy in `/scratch`, and hands the result to
+The role reads the workbook from the shell (its house mounts the `:edit`
+folder read-only, so `:house :mounts` needs no entry for it), works on a copy in `/scratch`, and hands the result to
 `file_write` with the full path it belongs at. relay's own code, on the
 Mac, writes it: never the model, never the container. A write makes a new
 file or replaces one, and the file is a CSV, an xlsx or an ODS (the name
@@ -1833,7 +1858,13 @@ archive). No press is asked, because everything about it is kept:
   before anything changes and once after;
 - `relay edits` lists the writes, and `relay undo <number>` restores the
   original exactly (its bytes, permissions and extended attributes such as
-  Finder tags), or removes a file the write made. If the file
+  Finder tags), or removes a file the write made. When it cannot put
+  something back, it says so and names it: an extended attribute the disk
+  refused (the system's own, such as `com.apple.provenance`, aside), and an
+  ACL, which relay does not keep, so a file that had one comes back without
+  it and the report lists its entries (the write says the same when it
+  replaces such a file, and `relay edits` repeats it). If the kept
+  extended attributes cannot be read, undo refuses and touches nothing. If the file
   changed since the write (you edited it, moved it, or swapped it), undo
   refuses, says why and touches nothing; the files of two writes to one
   file go back newest first. The role that wrote gets a memo;
@@ -1858,22 +1889,24 @@ a connection or MCP tool whose results are outside text), a source
 in `:ingest` routed to it (mail, GitHub, a calendar, reminders), an
 untrusted shell mount, or other roles' writing (it is the
 `:dead-letter-handler`, it may add roles, or it writes the daily note).
-It also needs `:shell`, since the tool takes files made there. Every role
-with `:shell` shares one container, one REPL and one scratch directory, so
-the same test applies to each of them: relay refuses `:edit` while any
-other role with `:shell` has such a tool, source or role, and the house's
-`:mounts` count for all of them. If a Downloads folder is mounted
-untrusted, no role may edit until you take it out. Don't mark it
-`:trusted true` to get past this: trusted means a folder holds only what
-you wrote, and a download there would reach the role that edits your files
-as your own words. Such a role's sessions are therefore never contaminated by what it
-reads, nor by what a sibling shell reads, and a write into
-a trusted folder needs no further rule. As a backstop, a write is refused
-outright, in the tool and again in the log's rules, while the session holds
-any outside label or the shell's scratch directory has ever held text from
-outside (a session of another role that read a stranger's mail and then
-used the shell leaves that mark until the shell restarts: `relay house
-down`). When such a role needs an answer from outside text, it asks
+It also needs `:shell`, since the tool takes files made there. Its shell is
+its own, so what other roles with `:shell` read does not count: a steward
+that reads mail beside it is fine. The `:house` mounts do not count
+either, since its house mounts only its `:edit` folders and the trusted
+ones: an untrusted Downloads mount is the shared shell's alone. One
+mount is refused: an untrusted mount that is, holds or sits inside an
+`:edit` folder, since `:edit` says everything in the folder is yours and
+the mount says it may not be. Don't mark a folder `:trusted true` to get
+past a refusal: trusted means a folder holds only what you wrote, and a
+download there would reach the role that edits your files as your own
+words. Such a role's sessions are therefore never contaminated by what it
+reads, and a write into a trusted folder needs no further rule. As a
+backstop, a write is refused outright, in the tool and again in the log's
+rules, while the session holds any outside label or the role's own scratch
+directory has ever held text from outside (a contaminated session of this
+role that used its shell leaves that mark until its shell restarts:
+`relay house down books`; a session of another role cannot leave it, since
+it cannot reach this scratch). When such a role needs an answer from outside text, it asks
 another role, and the answer comes back as a typed value or an id for free
 text that only you read. relay has no role-to-role ask yet. A memo
 that carries outside text (from a role whose session holds it, or from a

@@ -3856,8 +3856,12 @@ rule WriteFile {
     requires: not outside(caller.labels)
         -- The backstop of RolesAreSplitByTask: a session that holds any
         -- outside label never writes.
-    requires: not outside(shell_scratch_labels)
-        -- Scratch may hold what a session of another role read.
+    requires: not outside(house_scratch_labels(caller.role))
+        -- The scratch directory of the caller's own house (a role with
+        -- :edit has a shell house of its own, StewardShell), which only
+        -- the caller's own sessions can have written to. It may still
+        -- hold what a session of the caller's own that held outside text
+        -- left there.
     requires: is_plain_scratch_file(from)
         -- links resolved inside the container, and still under /scratch
     requires: roots_pass_place_checks(caller.role.edit)
@@ -4707,8 +4711,14 @@ invariant OutsideTextIsInert {
 }
 
 invariant StewardShell {
-    -- sh runs a command in one container per data directory, named
-    -- after it. relay composes every runner argument: no network, a
+    -- sh runs a command in a container named after the data directory
+    -- and the house. A house is a function of the settings: the roles
+    -- with :shell and no :edit share one (one container, REPL, scratch
+    -- directory and set of :mounts); each role with :edit and :shell
+    -- has a house of its own, which mounts only that role's :edit
+    -- folders and the :trusted mounts (never an untrusted one). Every
+    -- house runs the same image, and its scratch labels are kept apart.
+    -- relay composes every runner argument: no network, a
     -- read-only root, scratch and /tmp in memory, and each configured
     -- path mounted read-only at its own path. The settings name only the
     -- runner program, and refuse a mount that is, holds or sits in the
@@ -4745,13 +4755,16 @@ invariant RolesAreSplitByTask {
     -- needs no extra rule. relay.edn is refused when such a role is
     -- public, has no :shell, or has any of: a tool whose labels include
     -- contaminated, or an egress tool; an :ingest source routed to it
-    -- (mail, GitHub, calendar, reminders); an untrusted shell mount; or
-    -- others' writing (the dead letter handler, :may-add, the daily
-    -- note's writer). Every role with :shell shares one container, REPL
-    -- and scratch directory, so the same test applies to every other
-    -- role with :shell, and the house's mounts count for all. A memo
-    -- carrying outside text is not delivered to such a role. A role that needs an answer from outside text asks
-    -- another role; relay has no role-to-role ask yet.
+    -- (mail, GitHub, calendar, reminders); an untrusted :house mount
+    -- that is, holds or sits inside one of its :edit folders; or others'
+    -- writing (the dead letter handler, :may-add, the daily note's
+    -- writer). Its shell is its own (StewardShell: a house of one role,
+    -- mounting only its :edit folders and the trusted mounts), so what
+    -- other roles with :shell read, and the house's untrusted mounts, do
+    -- not count: no command of another role runs in its container or
+    -- reaches its scratch directory or REPL. A memo carrying outside text
+    -- is not delivered to such a role. A role that needs an answer from
+    -- outside text asks another role; relay has no role-to-role ask yet.
     for role in Roles where role.edit != []:
         not role.is_public
         and role.has_shell
@@ -4767,7 +4780,10 @@ invariant EveryWriteCanBeUndone {
     -- every write of a file in reverse order restores the first. What
     -- comes back is the bytes, the permissions and the extended
     -- attributes (Finder tags); relay ready lists each write with its
-    -- undo number.
+    -- undo number. What a write or an undo could not put back (an
+    -- attribute the disk refused, an ACL, which relay does not keep) is
+    -- said in the tool's result, in relay edits and in the undo's
+    -- output; kept attributes that cannot be read stop an undo.
     for call in WriteCalls where call.status = written:
         call.existed implies kept_original_fingerprint(call) = call.before
 }

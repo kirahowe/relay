@@ -65,11 +65,38 @@ role holding `:edit`.
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] A role with :edit has its own container, REPL, scratch directory and mounts (its :edit folders and the trusted mounts). Other :shell roles keep the shared house.
+- [x] The sibling rule and the house-wide untrusted-mount rule are gone for :edit roles. The write-time scratch backstop stays and reads the role's own house.
+- [x] relay.shell names, state, up/down and status are per house; `relay house up|down|status` take a role.
+- [x] A steward with :shell that reads mail loads beside a Books role with :shell and :edit on a trusted Finance folder (relay.houses-test).
+- [x] The house assignment is a pure function of config with property tests.
+- [x] README, resources/AGENTS.md, setup/relay.example.edn (relay#359) and spec/relay.allium say it.
 
 ## Plan
 
+Option 1, as Kira chose.
+
 ## Log
+
+### Built (P5b, 2026-11-19)
+
+What a house is. `relay.shell/house-of config role` is "shared" for a role with :shell and no :edit, and "edit:<role>" for a role with :edit. `houses`, `house-mounts`, `house-settings` and `place-mounts` are pure and are the only place the assignment is decided. The tools, the write tool, the tick and the CLI all go through them.
+
+Judgment calls, with the reason:
+
+- **The edit house mounts its :edit folders itself.** Its mounts are its own :edit folders (always trusted) plus the :house mounts marked :trusted. A folder already inside a trusted mount is not mounted twice. So Kira lists Finance under :edit and nowhere else. Listing it as a trusted :house mount still works and also shows it to the shared shell.
+- **One image for every house.** The image holds no data and building it needs the network, so houses of one data directory share it. Containers, labels and state directories are per house. The shared house keeps its old container name; an edit house adds a hash of its key (`relay-shell-<h>-<role hash>`). So `relay house build` builds once and restarts every house that was running; `remove` takes all houses and the image.
+- **State moved to `data/shell/<house>/container.edn`** (shared, or edit-<hash>), each with its own lock, so scratch labels are per house. No migration, per "no backward compat yet": the old container is replaced on the next start.
+- **Operator-facing shape.** `relay house up|down|status [<role>]`: with a role, the house that role works in (an :edit role's own, otherwise the shared one); with none, every house. `build` and `remove` take no role because they act on the shared image, and say so. Output names houses "the shell of books" and "the shared shell", or plain "the shell" when there is only one house, so a setup without :edit reads as before. The tick starts each house separately, so one that will not start (a missing Finance folder) stops no other.
+- **Stale houses are removed.** A role that loses :edit leaves a ~2G container running forever otherwise. Each house records its container name and runner in its state file; the tick (and `relay house remove`) removes the containers of state directories no current house matches.
+- **An untrusted :house mount that is, holds or sits inside an :edit folder is refused at load** (conservative). :edit says the folder holds only Kira's own files and the mount says it may not. Textual comparison of paths, as relay.files does. If Kira keeps an untrusted Documents mount and edits Documents/Finance, she must mount the two apart. Asked in decisions_needed.
+- **The move checks see every house's mounts.** `relay.files` refuses moves into a trusted folder from outside it. An :edit folder is now trusted without being a :house mount, so moves read `place-mounts` (the :house mounts plus every :edit folder as trusted). Without this, a :files role could have moved a stranger's file into Finance.
+- **`:memory`, `:cpus` and the rest of :house apply to every house.** One value serves all (relay#366). The README advises 2G for the house with the REPL. No per-house override yet.
+- **The backstop stays**, in relay.edits (and the log's rule): it reads the scratch labels of the acting role's own house. The end-to-end test (relay#360) runs a contaminated session of Books' own through sh and the REPL on the stand-in runner and then file_write, with no stub, and shows the refusal and that `relay house down books` clears it.
+
+relay#358 and relay#376. `set-xattrs!` returns the names it could not set (not the system's own, com.apple.provenance). `replace-file!` returns them with the ACL entries of the file it replaced. A write says so in its result, saves it in `edits/<n>/notes` for `relay edits`, and undo says it again with the original's ACL (kept as text beside the original, `original.acl`, only to be reported). A `.xattrs` file that exists but cannot be read stops the undo before anything changes. ACLs are reported, not restored, as Kira said.
+
+Folded in: relay#368, relay#374, relay#359, relay#360, relay#358, relay#376. relay#351 (`scratch-labels-now`) stays as the one name edits uses, now on the role's own house. relay#372 and relay#366 are answered by `relay house down <role>` and the README's memory advice.
 
 ## Triage after P5a (2026-11-19, product)
 

@@ -26,7 +26,10 @@ If you have `sh`, it runs a command on a small Linux machine of your own.
 It has no network. The operator's files are there read-only, at their
 usual paths, so use it to search, read and sort through them; `/scratch`
 is yours to write in and lasts between commands. Change things only
-with your other tools.
+with your other tools. Roles with `sh` share one machine, except a role
+with `file_write`, whose machine is its alone: only the folders it may
+change and the operator's trusted folders are mounted there, and no other
+role's commands run in it or can reach its `/scratch`.
 
 If you have `clojure_eval`, it evaluates Clojure in a REPL that keeps
 running in the same machine, so what you define stays defined until the
@@ -215,8 +218,10 @@ puts it in place.
 You have no way to read the web, a mail or anything an outsider wrote. If
 what you need depends on such text, such as a statement someone sent or an
 article about a rule, ask the role that reads it and use what it tells you.
-`file_write` refuses while you or the shell hold text from outside, and
-says so; tell the operator rather than looking for a way around it.
+`file_write` refuses while you or your own shell hold text from outside, and
+says so; tell the operator rather than looking for a way around it. When it
+replaces a file, it also tells you what it could not keep (an extended
+attribute, an ACL); pass that on to the operator.
 
 ## Citations
 
