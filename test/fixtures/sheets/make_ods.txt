@@ -1,0 +1,19 @@
+(import '(org.odftoolkit.odfdom.doc OdfSpreadsheetDocument)
+        '(org.odftoolkit.odfdom.doc.table OdfTable))
+(let [doc (OdfSpreadsheetDocument/newSpreadsheetDocument)
+      budget (.getTableByName doc "Sheet1")
+      _ (.setTableName budget "Budget")
+      notes (OdfTable/newTable doc)
+      _ (.setTableName notes "Notes")]
+  (doseq [[c v] [[0 "Item"] [1 "Amount"]]]
+    (doto (.getCellByPosition budget (int c) 0) (.setStringValue v) (.setCellBackgroundColor "#ffffcc")))
+  (doseq [[i [k v]] (map-indexed vector [["Rent" 1200.0] ["Food" 450.5]])]
+    (.setStringValue (.getCellByPosition budget 0 (int (inc i))) k)
+    (doto (.getCellByPosition budget 1 (int (inc i))) (.setDoubleValue v) (.setFormatString "#,##0.00")))
+  (.setStringValue (.getCellByPosition budget 0 3) "Total")
+  (doto (.getCellByPosition budget 1 3) (.setFormula "of:=SUM([.B2:.B3])") (.setDoubleValue 1650.5))
+  (.setStringValue (.getCellByPosition notes 0 0) "Notes for the month")
+  (doto (.getCellByPosition notes 0 1) (.setFormula "of:=[Budget.B4]*2") (.setDoubleValue 3301.0))
+  (.save doc "/scratch/a.ods")
+  (.close doc)
+  :made)

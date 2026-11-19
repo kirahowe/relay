@@ -140,6 +140,9 @@
    ;; Calls to files_move, by the seq of their files/moving event: what
    ;; each moved, and what has been undone (relay.files).
    :moves {}
+   ;; Writes by the file-writing tool, by the seq of their edit/writing
+   ;; event: what each changed and whether it was undone (relay.edit).
+   :edits {}
    ;; Calls to the reminder tools, by the seq of their reminders/changing
    ;; event, and the undos of reminder changes asked for and not done yet,
    ;; by the change's seq (relay.reminders).
@@ -1727,6 +1730,21 @@
         (mark :removed (:removed data))
         (mark :kept (:kept data)))))
 
+(defmethod evolve* "edit/writing" [state {:keys [seq at actor labels data] :as event}]
+  (assoc-in state [:edits seq]
+            (merge (select-keys data [:target :root :existed :before :after :from])
+                   {:id seq :actor actor :at (inst at) :labels (union labels) :sources (event-sources event)
+                    :status :writing :undone false})))
+
+(defmethod evolve* "edit/written" [state {:keys [at data]}]
+  (update-in state [:edits (:call data)] assoc :status :written :finished-at (inst at)))
+
+(defmethod evolve* "edit/failed" [state {:keys [at data]}]
+  (update-in state [:edits (:call data)] assoc :status :failed :why (:why data) :finished-at (inst at)))
+
+(defmethod evolve* "edit/undone" [state {:keys [at data]}]
+  (update-in state [:edits (:call data)] assoc :undone true :undone-at (inst at)))
+
 (defmethod evolve* "note/written" [state {:keys [seq at data labels public]}]
   (let [{:keys [owner name text]} data]
     (assoc-in state [:notes owner name] {:owner owner :name name :text text :written-at (inst at)
@@ -2208,6 +2226,14 @@
     (when (str/includes? subject "\n") (reject! "A memo's subject is one line."))
     (when (> (count subject) 200) (reject! "A memo's subject is at most 200 characters."))
     (operator-public! tx to "A memo")
+    ;; A role that edits files never holds outside text (relay.edit): a
+    ;; memo that carries some is not delivered to it, so the split by task
+    ;; holds for what other roles send as well as for what relay.edn grants.
+    (when (and (not= operator to) (seq (:edit (config/grants (:config tx) to)))
+               (or (public-actor? tx) (provenance/outside? (:labels tx))))
+      (reject! :forbidden (str to " edits your files, so it is sent nothing that carries text from outside, and"
+                               " this memo does. Send it only what you worked out from your own files, or ask the"
+                               " operator.")))
     (cond
       ;; A scout's memo comes from the web, whatever its session has read
       ;; so far.
@@ -4583,6 +4609,69 @@
                          {:from dispatcher :to role :subject subject :body body}
                          ;; It quotes the call's paths, so it carries the
                          ;; call's sources.
+                         (:labels c) (:sources c))
+              (assoc :actor (:actor tx) :labels (:labels tx))))
+        tx))))
+
+(defn edit-call
+  "A write of the file-writing tool by the seq of its edit/writing event, or nil."
+  [state id]
+  (get-in state [:edits id]))
+
+(defn edit-calls
+  "Every write of the file-writing tool, oldest first."
+  [state]
+  (vals (into (sorted-map) (:edits state))))
+
+(defn- fingerprint-ok? [f]
+  (and (map? f) (= "file" (:kind f)) (nat-int? (:size f)) (string? (:sha256 f))))
+
+(defmethod decide* :edit/start [{:keys [config actor] :as tx} {{:keys [target root existed before after from]} :args}]
+  (when (#{operator dispatcher} actor)
+    (reject! :forbidden "Only a role granted folders to edit writes files."))
+  (when (or (public-actor? tx) (empty? (:edit (config/grants config actor))))
+    (reject! :forbidden (str actor " may not write files.")))
+  ;; The backstop of the split by task: a session that holds outside text
+  ;; never writes a file, whatever the config says.
+  (when (provenance/outside? (:labels tx))
+    (reject! :forbidden "This session holds text from outside, so it may not write your files."))
+  (when-not (and (move-path? target) (move-path? root) (move-path? from)
+                 (boolean? existed) (fingerprint-ok? after)
+                 (if existed (fingerprint-ok? before) (nil? before)))
+    (reject! :invalid "What a write is to do is not well formed."))
+  (emit tx "edit/writing" (cond-> {:target target :root root :existed existed :after after :from from}
+                            existed (assoc :before before))
+        [private-label]))
+
+(defmethod decide* :edit/finish [{:keys [state actor] :as tx} {{:keys [call ok why]} :args}]
+  (let [c (edit-call state call)]
+    (when-not (and c (= actor (:actor c)))
+      (reject! :not-found (str "There is no write " call " by " actor ".")))
+    (when-not (= :writing (:status c))
+      (reject! :invalid (str "Write " call " is already recorded.")))
+    (if ok
+      (emit tx "edit/written" {:call call} (:labels c))
+      (emit tx "edit/failed" {:call call :why (str (or why "it failed"))} (:labels c)))))
+
+(defn- edit-undo-memo [c]
+  {:subject (str "The operator undid write " (:id c))
+   :body (str "The operator undid your write " (:id c) " to " (:target c) ": the file is "
+              (if (:existed c) "the version from before it" "gone, since your write made it")
+              ". Do not describe the file as it was after your write, and write it again only if they ask.")})
+
+(defmethod decide* :edit/undo [{:keys [state actor] :as tx} {{:keys [call]} :args}]
+  (when-not (= operator actor)
+    (reject! :forbidden "Only the operator undoes a write."))
+  (let [c (edit-call state call)]
+    (when-not c (reject! :not-found (str "There is no write " call ".")))
+    (when-not (and (= :written (:status c)) (not (:undone c)))
+      (reject! :invalid (str "Write " call " cannot be undone.")))
+    (let [tx (emit tx "edit/undone" {:call call} (:labels c))
+          role (:actor c)]
+      (if (active-role? (:state tx) role)
+        (let [{:keys [subject body]} (edit-undo-memo c)]
+          (-> (send-memo (assoc tx :actor dispatcher :labels [])
+                         {:from dispatcher :to role :subject subject :body body}
                          (:labels c) (:sources c))
               (assoc :actor (:actor tx) :labels (:labels tx))))
         tx))))

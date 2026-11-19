@@ -1,0 +1,28 @@
+(import '(org.apache.poi.ss.usermodel WorkbookFactory CellType)
+        '(java.io FileInputStream))
+(defn cell-info [cell]
+  (let [st (.getCellStyle cell)]
+    {:type (str (.getCellType cell))
+     :cached (when (= CellType/FORMULA (.getCellType cell)) (.getNumericCellValue cell))
+     :formula (when (= CellType/FORMULA (.getCellType cell)) (.getCellFormula cell))
+     :value (case (str (.getCellType cell))
+              "NUMERIC" (.getNumericCellValue cell) "STRING" (.getStringCellValue cell)
+              "BOOLEAN" (.getBooleanCellValue cell) nil)
+     :style {:fmt (.getDataFormatString st) :bold (.getBold (.getFontAt (.getWorkbook (.getSheet cell)) (.getFontIndex st)))
+             :fill (str (.getFillPattern st) (.getFillForegroundColor st)) :align (str (.getAlignment st))
+             :border (str (.getBorderBottom st))}}))
+(defn dump [path]
+  (with-open [in (FileInputStream. ^String path) wb (WorkbookFactory/create in)]
+    (into {} (for [i (range (.getNumberOfSheets wb)) :let [s (.getSheetAt wb i)]]
+               [(.getSheetName s)
+                {:merged (mapv str (.getMergedRegions s)) :width0 (.getColumnWidth s 0)
+                 :cells (into {} (for [r (range (inc (.getLastRowNum s))) :let [row (.getRow s r)] :when row
+                                       c (range (.getLastCellNum row)) :let [cell (.getCell row c)] :when cell]
+                                   [[r c] (cell-info cell)]))}]))))
+(let [a (dump "/scratch/a.xlsx") b (dump "/scratch/b.xlsx")]
+  {:sheets (= (keys a) (keys b))
+   :diffs (vec (for [s (keys a) [k v] (get-in a [s :cells]) :let [w (get-in b [s :cells k])] :when (not= (dissoc v :cached) (dissoc w :cached))] [s k (:value v) (:value w) (= (dissoc v :value :cached) (dissoc w :value :cached))]))
+   :other (= (map #(dissoc (val %) :cells) a) (map #(dissoc (val %) :cells) b))
+   :ncells (= (map (comp count :cells val) a) (map (comp count :cells val) b))
+   :recalculated (get-in b ["Budget" :cells [3 1] :cached])
+   :notes (get-in b ["Notes" :cells [1 0] :cached])})

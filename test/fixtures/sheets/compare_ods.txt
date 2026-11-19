@@ -1,0 +1,20 @@
+(import '(org.odftoolkit.odfdom.doc OdfSpreadsheetDocument))
+(defn dump-ods [path]
+  (let [doc (OdfSpreadsheetDocument/loadDocument ^String path)]
+    (try
+      (into {} (for [t (.getTableList doc)]
+                 [(.getTableName t)
+                  (into {} (for [r (range (.getRowCount t)) c (range (.getColumnCount t))
+                                 :let [cell (.getCellByPosition t (int c) (int r)) el (.getOdfElement cell)]
+                                 :when (or (seq (.getStringValue cell)) (seq (.getFormula cell)))]
+                             [[r c] {:formula (.getFormula cell) :value (.getValueType cell) :text (.getStringValue cell)
+                                     :cached (.getAttribute el "office:value")
+                                     :fmt (.getFormatString cell) :bg (.getCellBackgroundColorString cell)
+                                     :style (.getAttribute el "table:style-name")}]))]))
+      (finally (.close doc)))))
+(let [a (dump-ods "/scratch/a.ods") b (dump-ods "/scratch/b.ods")]
+  {:sheets (= (keys a) (keys b))
+   :diffs (vec (for [s (keys a) [k v] (get a s) :let [w (get-in b [s k])] :when (not= (dissoc v :cached :text) (dissoc w :cached :text))] [s k v w]))
+   :texts (vec (for [s (keys a) [k v] (get a s) :let [w (get-in b [s k])] :when (not= (:text v) (:text w))] [s k (:text v) (:text w)]))
+   :ncells (= (map (comp count val) a) (map (comp count val) b))
+   :formula-results-dropped (get-in b ["Budget" [3 1] :cached])})

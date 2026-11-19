@@ -1,0 +1,29 @@
+(import '(org.apache.poi.xssf.usermodel XSSFWorkbook)
+        '(org.apache.poi.ss.usermodel IndexedColors FillPatternType BorderStyle HorizontalAlignment)
+        '(java.io FileOutputStream))
+(let [wb (XSSFWorkbook.)
+      bold (doto (.createFont wb) (.setBold true))
+      head (doto (.createCellStyle wb) (.setFont bold) (.setFillForegroundColor (.getIndex IndexedColors/LIGHT_YELLOW))
+             (.setFillPattern FillPatternType/SOLID_FOREGROUND) (.setBorderBottom BorderStyle/THIN))
+      money (doto (.createCellStyle wb) (.setDataFormat (.getFormat (.createDataFormat wb) "#,##0.00"))
+              (.setAlignment HorizontalAlignment/RIGHT))
+      budget (.createSheet wb "Budget")
+      notes (.createSheet wb "Notes")]
+  (let [r (.createRow budget 0)]
+    (doto (.createCell r 0) (.setCellValue "Item") (.setCellStyle head))
+    (doto (.createCell r 1) (.setCellValue "Amount") (.setCellStyle head)))
+  (doseq [[i [k v]] (map-indexed vector [["Rent" 1200.0] ["Food" 450.5]])]
+    (let [r (.createRow budget (inc i))]
+      (.setCellValue (.createCell r 0) ^String k)
+      (doto (.createCell r 1) (.setCellValue (double v)) (.setCellStyle money))))
+  (let [r (.createRow budget 3)]
+    (.setCellValue (.createCell r 0) "Total")
+    (doto (.createCell r 1) (.setCellFormula "SUM(B2:B3)") (.setCellStyle money)))
+  (.setColumnWidth budget 0 6000)
+  (.addMergedRegion notes (org.apache.poi.ss.util.CellRangeAddress. 0 0 0 2))
+  (.setCellValue (.createCell (.createRow notes 0) 0) "Notes for the month")
+  (doto (.createCell (.createRow notes 1) 0) (.setCellFormula "Budget!B4*2") (.setCellStyle money))
+  (.evaluateAll (.. wb getCreationHelper createFormulaEvaluator))
+  (with-open [o (FileOutputStream. "/scratch/a.xlsx")] (.write wb o))
+  (.close wb)
+  :made)

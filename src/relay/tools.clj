@@ -37,6 +37,8 @@
             [relay.harness :as harness]
             [relay.inbound :as inbound]
             [relay.eventkit :as eventkit]
+            [relay.edit :as edit]
+            [relay.edits :as edits]
             [relay.files :as files]
             [relay.ics-feed :as ics-feed]
             [relay.ingest :as ingest]
@@ -44,6 +46,7 @@
             [relay.messages :as messages]
             [relay.moves :as moves]
             [relay.provenance :as provenance]
+            [relay.repl :as repl]
             [relay.refs :as refs]
             [relay.reminders :as reminders]
             [relay.shell :as shell]
@@ -1226,6 +1229,34 @@
             (throw (ex-info "Each move is {\"from\": ..., \"to\": ...}, and nothing else." {})))
           (moves/move-files! sys actor labels (vec moves) {:session-wake *wake* :sources *sources*}))})
 
+(defn repl-tool
+  "`clojure_eval`, for a role granted :shell: evaluates Clojure in the REPL
+  that keeps running in the shell's container (relay.repl). Its results
+  carry exactly the labels and sources an sh result does."
+  [config]
+  {:class :read
+   :acp-kind "execute"
+   :description (repl/tool-description (:house config))
+   :parameters (obj {:code {:type "string" :description "The Clojure to evaluate, in the REPL's current namespace."}}
+                    "code")
+   :run (fn [sys _ session-labels {:keys [code]}]
+          (repl/eval! (shell/context (:data-dir sys) (:config sys)) session-labels code))})
+
+(defn file-write-tool
+  "`file_write`, for a role granted :edit: writes a file made in the
+  shell's scratch directory to a path inside the folders it may edit,
+  carried out by relay on the host (relay.edits). Class edit: only the
+  operator sees what changed, and undoes it with relay undo."
+  [roots]
+  {:class :edit
+   :acp-kind "edit"
+   :description (edit/tool-description roots)
+   :parameters (obj {:from {:type "string" :description "The file you made, a full path under /scratch."}
+                     :to {:type "string" :description "Where it belongs: a full path ending in .csv, .xlsx or .ods."}}
+                    "from" "to")
+   :run (fn [sys actor labels {:keys [from to]}]
+          (edits/write-file! sys actor labels from to {:session-wake *wake* :sources *sources*}))})
+
 (def moves-shown
   "How many of its move calls files_moves shows a role."
   10)
@@ -1441,7 +1472,11 @@
     (merge (into {} (filter #(holds? (:grant (val %))) builtin))
            (when (and (:shell (config/grants config role-id)) (:house config)
                       (not (config/public? config role-id)))
-             {"sh" (shell-tool config)})
+             {"sh" (shell-tool config)
+              "clojure_eval" (repl-tool config)})
+           (when-let [roots (and (not (config/public? config role-id))
+                                 (seq (:edit (config/grants config role-id))))]
+             {"file_write" (file-write-tool (vec roots))})
            (when-let [roots (and (not (config/public? config role-id))
                                  (seq (:files (config/grants config role-id))))]
              {"files_move" (files-tool (vec roots) (mapv shell/mount-path (filter shell/mount-trusted? (:mounts (:house config))))

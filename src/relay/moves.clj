@@ -15,7 +15,7 @@
 
 (def ^:private jvm-lock (Object.))
 
-(defn- lock!
+(defn lock!
   "Runs f with the data directory's files lock held, so that two moves or
   undos never run at once."
   [data-dir f]
