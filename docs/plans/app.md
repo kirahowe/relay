@@ -191,6 +191,18 @@ them (decision 9). A press still waits up to a minute for the steward
       Enter on an item or a title edits it. No letter opens an editor or gets
       one ready (relay#302).
 
+12. **Frames and the chat (Kira, 2026-11-19).** From the mock at
+    claude.ai/code/artifact/b126685b-42f4-4a92-b476-6000bc036ca9:
+    - Every box has rounded corners. The box with the keys shows it by the
+      accent colour and a bold title, not by a heavier or double frame.
+      The mode line still says when you are typing.
+    - A role's conversation has no separate Chat box. The input is the last
+      thing in the conversation, drawn in the tinted block a sent message
+      has, and the hints sit in the bottom border.
+    - Under a page, the chat is the same box made small: up to two lines of
+      the owner's latest reply, then the input. It keeps its size when you
+      are not typing in it, so the page above never jumps.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -334,6 +346,12 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   phase loop's gate step returning before its run ends (relay#324), and
   buttons clipped sideways in a row (relay#325).
 
+
+### P2f Frames and the chat (decision 12)
+- relay-tui only: rounded frames everywhere with focus by colour and a bold
+  title; the input inside the conversation; the small chat box under a
+  page. The embedded-chat note moves out of the reply area.
+- Done when the goldens match the mock and the walk meets E7 and E8.
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
 - A `recall` read tool over closed memos with outcomes, journals (the steward
