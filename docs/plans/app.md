@@ -414,6 +414,24 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   placement model, not a new one.
 - Scope set by what Kira finds using P1 to P5.
 
+### Direction: a page becomes a dashboard (Kira, 2026-11-19; not yet a phase)
+- Kira's picture: pages grow past simple lists into whole dashboards for a
+  task or an area. Her nonprofit assistant's page might show the grants in
+  progress, the current financial situation, the upcoming concerts and some
+  todos, side by side. The chat stays a short strip across the full width
+  at the bottom (decision 13). The width above it is the agent's to lay out.
+- What that asks of the pieces, so phases before it don't close it off:
+  - relay owns the layout as data: a page is A2UI rows and columns of
+    widgets, and relay-tui and the native apps each draw the same tree.
+  - A widget shows live state from relay (a tracker, the calendar, memos,
+    figures), so it stays current without the agent rebuilding the page.
+    Where a number comes from shows, as with E3.
+  - New widget kinds (a figure, a table, a small chart) join the shared
+    A2UI catalog one at a time, each drawn by every client. Each one is
+    checked against E6, so nothing a role builds looks like relay's own
+    screens.
+- It follows P6, and Kira's use of pages decides which widgets come first.
+
 Triage after each phase places banked findings: the architect looks for a
 shared cause, and product places the rest now, later, drop, or a question for
 Kira.
