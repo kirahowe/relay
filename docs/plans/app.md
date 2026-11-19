@@ -200,6 +200,20 @@ them (decision 9). A press still waits up to a minute for the steward
       The mode line still says when you are typing.
     - The input has room around it: a blank line between the reply and the
       prompt, and padding in its block wherever the height allows.
+
+13. **A page and its chat together (Kira, 2026-11-19).**
+    - The focused frame is double lines with rounded corners (╭═╮ ║ ╰═╯).
+      Kira saw it in her terminal and chose it over the square double frame.
+    - A page she opened stays on screen while she chats with its owner.
+      Enter on the chat box, `i`, typing and PgUp never close the page or
+      swap in the whole conversation.
+    - The chat under a page is stacked below it, never side by side (Kira:
+      side by side would be jarring). It shows the owner's whole latest
+      reply and the input, capped at about a third of the height. A longer
+      reply scrolls inside the box with PgUp and PgDn. Its size follows the
+      reply's length, never whether she is typing, so the page doesn't jump.
+    - Choosing a role in the Roles sidebar takes the whole main area for
+      that role's conversation, and the page closes, as now.
     - A role's conversation has no separate Chat box. The input is the last
       thing in the conversation, drawn in the tinted block a sent message
       has, and the hints sit in the bottom border.
@@ -361,6 +375,12 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   (relay#344, light loop), and the panel cuts its parts after drawing them
   (relay#343, look only). Both finish decision 12. The first look-only
   change under factory's process tiers.
+
+### P2h The page and its chat together (decisions 12 and 13)
+- Tier: client behaviour (keys and focus), so the light loop.
+- The rounded double frame on the box with the keys, room around the
+  prompt, and decision 13's chat under a page. Starts after P2g lands,
+  since both change the same panels.
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
 - A `recall` read tool over closed memos with outcomes, journals (the steward
