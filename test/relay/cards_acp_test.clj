@@ -34,6 +34,20 @@
        "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"method\":\"session/update\",\"params\":{\"sessionId\":\"s\",\"update\":{\"sessionUpdate\":\"agent_message_chunk\",\"content\":{\"type\":\"text\",\"text\":\"ALIVE\"}}}}'\n"
        "cat >/dev/null\n"))
 
+(defn- delete-when-quiet
+  "Deletes dir. A test can end the moment a wake starts, while relay acp's
+  wake is still writing its run under data/runs, so a delete that finds a
+  directory filling up tries again for a few seconds (relay#367)."
+  [dir]
+  (loop [n 0]
+    (let [done (try (fs/delete-tree dir) true
+                    (catch java.nio.file.DirectoryNotEmptyException e
+                      (when (>= n 25) (throw e))
+                      false))]
+      (when-not done
+        (Thread/sleep 200)
+        (recur (inc n))))))
+
 (defn- with-relay [f & [script]]
   (let [dir (str (fs/create-temp-dir {:prefix "relay-cards-acp"}))
         data (str dir "/data")
@@ -48,7 +62,7 @@
       (let [sys (inbound/system data)]
         (inbound/submit! sys {:type :role/add :actor "operator" :args {:id "clerk" :title "Clerk" :instructions "x"}})
         (f dir sys))
-      (finally (fs/delete-tree dir)))))
+      (finally (delete-when-quiet dir)))))
 
 (defn- conversation-running? [sys]
   (let [deadline (+ (System/currentTimeMillis) 30000)]
