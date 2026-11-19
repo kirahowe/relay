@@ -193,9 +193,13 @@ them (decision 9). A press still waits up to a minute for the steward
 
 12. **Frames and the chat (Kira, 2026-11-19).** From the mock at
     claude.ai/code/artifact/b126685b-42f4-4a92-b476-6000bc036ca9:
-    - Every box has rounded corners. The box with the keys shows it by the
-      accent colour and a bold title, not by a heavier or double frame.
+    - The box with the keys, moving or typing, has a double frame in the
+      accent colour and a bold title. Every other box has a faint rounded
+      frame. There is no heavy frame. (Kira, after trying P2f: the double
+      frame made focus plain to see. This replaces "rounded everywhere".)
       The mode line still says when you are typing.
+    - The input has room around it: a blank line between the reply and the
+      prompt, and padding in its block wherever the height allows.
     - A role's conversation has no separate Chat box. The input is the last
       thing in the conversation, drawn in the tinted block a sent message
       has, and the hints sit in the bottom border.
