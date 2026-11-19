@@ -223,6 +223,10 @@ them (decision 9). A press still waits up to a minute for the steward
 
 14. **A role that edits your files, and the REPL it works in (Kira,
     2026-11-19).**
+    - The goal: Kira's agent helps her organize and manage her finances,
+      starting with a workbook she already has. In time the agent owns
+      the finances and makes whatever artifact fits best, which may be a
+      new spreadsheet or a page in relay.
     - A new grant, `:edit [folders]`, separate from `:files`, lets a role
       change what is inside a file. Formats: CSV, xlsx and ODS. Not
       Numbers.
