@@ -1,0 +1,11 @@
+{:id 434
+ :title "Check the runner's exit before forgetting a house, and refuse a scratch read with no matching state"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "434-check-the-runner-s-exit-before-forgetting-a-house-and.md"}

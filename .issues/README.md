@@ -8,6 +8,8 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [412](412-decide-whether-a-reopened-conversation-may-resume-its.md) | Decide whether a reopened conversation may resume its session | feature | P2 |
+| [434](434-check-the-runner-s-exit-before-forgetting-a-house-and.md) | Check the runner's exit before forgetting a house, and refuse a scratch read with no matching state | feature | P2 |
+| [435](435-clean-up-the-old-shared-house-state-and-container-after-the.md) | Clean up the old shared-house state and container after the move to per-role houses | feature | P2 |
 
 ### Ready
 
