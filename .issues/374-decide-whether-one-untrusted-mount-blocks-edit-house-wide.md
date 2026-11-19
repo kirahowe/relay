@@ -15,3 +15,6 @@ Came from phase P5a, a role that works on your files (decision 14).
 ## Plan
 
 ## Log
+
+## Seen again
+- 2026-11-20 (from phase P5b, kind: decision): An untrusted :house mount that is, holds or sits inside an :edit folder is now refused at load. Example: untrusted ~/Documents plus :edit on ~/Documents/Finance. :edit says the folder holds only Kira's own files, and the mount says it may not. Alternative: allow it and let :edit win, which risks a stranger's file reaching the editing role as Kira's words.

@@ -1,0 +1,11 @@
+{:id 427
+ :title "Get an adversarial review of the P5b shell change"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{433}
+ :related #{"relay#433"}
+ :details "427-get-an-adversarial-review-of-the-p5b-shell-change.md"}

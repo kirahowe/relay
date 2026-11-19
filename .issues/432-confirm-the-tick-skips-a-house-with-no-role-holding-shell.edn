@@ -1,0 +1,11 @@
+{:id 432
+ :title "Confirm the tick skips a house with no role holding shell"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "432-confirm-the-tick-skips-a-house-with-no-role-holding-shell.md"}

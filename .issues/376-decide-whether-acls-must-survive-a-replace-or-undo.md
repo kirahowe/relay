@@ -23,3 +23,6 @@ Now (P1). Same no-data-loss guarantee as relay#358, at lower reach. Whether ACLs
 ## Kira, 2026-11-19
 
 Tell her: keep bytes, permissions and extended attributes exact, and report when an ACL could not be restored. Full ACL restore can come later.
+
+## Seen again
+- 2026-11-20 (from phase P5b, kind: decision): ACL handling is report-only, as Kira decided on relay#376. A write or undo of a file that had an ACL says so but does not restore it. Full restore on macOS would need a chmod +a round trip, which is a later decision.

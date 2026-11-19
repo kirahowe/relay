@@ -1,0 +1,11 @@
+{:id 424
+ :title "Order edit's requires and simplify read-acl to one ls call"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "424-order-edit-s-requires-and-simplify-read-acl-to-one-ls-call.md"}

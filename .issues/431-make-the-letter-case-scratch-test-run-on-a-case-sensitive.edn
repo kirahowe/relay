@@ -1,0 +1,11 @@
+{:id 431
+ :title "Make the letter-case scratch test run on a case-sensitive disk"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "431-make-the-letter-case-scratch-test-run-on-a-case-sensitive.md"}

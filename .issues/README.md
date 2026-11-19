@@ -26,7 +26,6 @@
 | [208](208-stop-full-width-tracker-headers-truncating-their-labels.md) | Stop full-width tracker headers truncating their labels | feature | P1 |
 | [214](214-tell-a-role-each-card-s-name-and-place-as-the-operator-sees.md) | Tell a role each card's name and place as the operator sees them | chore | P1 |
 | [215](215-give-relay-tui-one-open-view-and-one-cursor-per-sidebar.md) | Give relay-tui one open view and one cursor per sidebar panel | chore | P1 |
-| [228](228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md) | Commit the P2 fix round in both workspaces and integrate it | feature | P1 |
 | [233](233-mark-role-written-titles-in-relay-tui-s-chrome-instead-of.md) | Mark role-written titles in relay-tui's chrome instead of refusing names one by one | chore | P1 |
 | [239](239-refuse-a-blank-data-rather-than-falling-back-to-the-live.md) | Refuse a blank --data rather than falling back to the live data directory | bug | P1 |
 | [244](244-remember-the-page-when-pgup-opens-the-conversation-from-it.md) | Remember the page when PgUp opens the conversation from it | bug | P1 |
@@ -42,7 +41,6 @@
 | [274](274-pass-the-main-role-to-core-arrangement-explicitly.md) | Pass the main role to core arrangement explicitly | chore | P1 |
 | [276](276-point-the-p2c-try-it-step-at-a-fresh-staging-directory.md) | Point the P2c try_it step at a fresh staging directory | bug | P1 |
 | [277](277-make-a-text-field-show-its-insertion-point-and-let-arrows.md) | Make a text field show its insertion point and let arrows move in it | bug | P1 |
-| [283](283-run-the-relay-bb-integrate-step-for-phase-p2c.md) | Run the relay bb integrate step for phase P2c | chore | P1 |
 | [302](302-decide-whether-armed-editors-stay-on-a-a-e-and-e.md) | Decide whether armed editors stay on a, A, e and E | feature | P1 |
 | [305](305-confirm-the-help-79-and-help-99-golden-diffs-are-only-the.md) | Confirm the help_79 and help_99 golden diffs are only the help-legend edits | feature | P1 |
 | [306](306-arm-a-button-on-what-a-role-changed-not-on-every-rev-of-its.md) | Arm a button on what a role changed, not on every rev of its card | chore | P1 |
@@ -65,6 +63,8 @@
 | [404](404-make-the-week-s-role-summary-keep-labels-for-naming-only.md) | Make the week's role summary keep labels for naming-only roles | bug | P1 |
 | [420](420-show-the-operator-s-first-message-while-the-reply-arrives.md) | Show the operator's first message while the reply arrives | bug | P1 |
 | [421](421-make-a-thread-the-one-unit-relay-sends-and-a-client-opens.md) | Make a thread the one unit relay sends and a client opens, not a join of the thread list and the conversation roster | chore | P1 |
+| [430](430-document-the-refusal-of-an-edit-folder-beside-an-untrusted.md) | Document the refusal of an edit folder beside an untrusted mount | feature | P1 |
+| [433](433-keep-the-phase-loop-s-own-stages-out-of-what-it-files-and.md) | Keep the phase loop's own stages out of what it files, and run the adversarial review it skips | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -189,6 +189,12 @@
 | [407](407-make-older-threads-readable-past-the-200-per-role-cap.md) | Make older threads readable past the 200-per-role cap | feature | P3 |
 | [410](410-include-naming-calls-in-the-relay-week-report.md) | Include naming calls in the relay.week report | feature | P3 |
 | [414](414-decide-which-model-names-a-conversation.md) | Decide which model names a conversation | feature | P3 |
+| [422](422-delete-the-unused-remove-and-build-helpers-in-relay-shell.md) | Delete the unused remove! and build! helpers in relay.shell | feature | P3 |
+| [423](423-fix-the-stray-bracket-and-binding-layout-in-edit-s-reads.md) | Fix the stray bracket and binding layout in edit's reads-outside-problem | feature | P3 |
+| [424](424-order-edit-s-requires-and-simplify-read-acl-to-one-ls-call.md) | Order edit's requires and simplify read-acl to one ls call | feature | P3 |
+| [425](425-move-the-house-command-s-message-text-into-pure-helpers.md) | Move the house command's message text into pure helpers | feature | P3 |
+| [426](426-assert-the-files-move-mounted-folders-sentence-names-finance.md) | Assert the files_move mounted-folders sentence names Finance | feature | P3 |
+| [431](431-make-the-letter-case-scratch-test-run-on-a-case-sensitive.md) | Make the letter-case scratch test run on a case-sensitive disk | feature | P3 |
 
 ### Blocked
 
@@ -199,6 +205,7 @@
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
 | [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
 | [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P1 |
+| [228](228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md) | Commit the P2 fix round in both workspaces and integrate it | feature | P1 |
 | [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P1 |
 | [232](232-re-run-the-gate-to-a-finished-result-and-read-gate-log.md) | Re-run the gate to a finished result and read gate.log before judging P2 green | feature | P1 |
 | [235](235-start-the-owner-s-turn-as-soon-as-the-operator-presses-a.md) | Start the owner's turn as soon as the operator presses a form's button | feature | P1 |
@@ -208,6 +215,7 @@
 | [251](251-have-relay-say-which-display-belongs-to-which-reply.md) | Have relay say which display belongs to which reply | feature | P1 |
 | [255](255-run-relay-tui-s-full-gate-and-relay-s-bb-verify-before.md) | Run relay-tui's full gate and relay's bb verify before review | chore | P1 |
 | [278](278-stop-the-conversation-box-hint-promising-enter-when-enter.md) | Stop the conversation box hint promising enter when Enter types | bug | P1 |
+| [283](283-run-the-relay-bb-integrate-step-for-phase-p2c.md) | Run the relay bb integrate step for phase P2c | chore | P1 |
 | [290](290-find-how-stray-typing-edited-a-page-title.md) | Find how stray typing edited a page title | bug | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
@@ -291,6 +299,9 @@
 | [403](403-hide-the-i-hint-on-a-read-only-task-and-fit-the-help-box.md) | Hide the i hint on a read-only task and fit the help box | bug | P2 |
 | [415](415-decide-whether-idle-retired-conversation-processes-stop.md) | Decide whether idle retired conversation processes stop | feature | P2 |
 | [418](418-show-which-role-n-starts-a-conversation-for.md) | Show which role n starts a conversation for | feature | P2 |
+| [427](427-get-an-adversarial-review-of-the-p5b-shell-change.md) | Get an adversarial review of the P5b shell change | feature | P2 |
+| [428](428-record-p5b-in-the-plan-log-and-move-385-to-review.md) | Record P5b in the plan log and move 385 to review | feature | P2 |
+| [429](429-commit-and-land-the-p5b-shell-change.md) | Commit and land the P5b shell change | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -445,6 +456,7 @@
 | [411](411-land-the-relay-tui-p2i-commits-left-for-the-orchestrator.md) | Land the relay-tui.p2i commits left for the orchestrator | chore | P2 |
 | [413](413-decide-whether-tasks-retire-by-the-14-day-rule.md) | Decide whether tasks retire by the 14-day rule | feature | P2 |
 | [416](416-decide-the-thread-sidebar-width-at-80-columns.md) | Decide the thread sidebar width at 80 columns | feature | P2 |
+| [432](432-confirm-the-tick-skips-a-house-with-no-role-holding-shell.md) | Confirm the tick skips a house with no role holding shell | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

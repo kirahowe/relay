@@ -1,11 +1,11 @@
 {:id 228
  :title "Commit the P2 fix round in both workspaces and integrate it"
- :status :ready
+ :status :blocked
  :type :feature
  :priority :p1
  :created "2026-11-18"
- :updated "2026-11-18"
+ :updated "2026-11-20"
  :tags #{}
- :blocked-by #{}
- :related #{"relay#324"}
+ :blocked-by #{433}
+ :related #{"relay#324" "relay#433"}
  :details "228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md"}

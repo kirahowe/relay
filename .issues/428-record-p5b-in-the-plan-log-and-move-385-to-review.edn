@@ -1,0 +1,11 @@
+{:id 428
+ :title "Record P5b in the plan log and move 385 to review"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{433}
+ :related #{"relay#433"}
+ :details "428-record-p5b-in-the-plan-log-and-move-385-to-review.md"}

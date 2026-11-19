@@ -1,0 +1,11 @@
+{:id 433
+ :title "Keep the phase loop's own stages out of what it files, and run the adversarial review it skips"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#150" "relay#228" "relay#283" "relay#324" "relay#427" "relay#428" "relay#429"}
+ :details "433-keep-the-phase-loop-s-own-stages-out-of-what-it-files-and.md"}

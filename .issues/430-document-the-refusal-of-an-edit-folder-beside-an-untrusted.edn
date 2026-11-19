@@ -1,0 +1,11 @@
+{:id 430
+ :title "Document the refusal of an edit folder beside an untrusted mount"
+ :status :ready
+ :type :feature
+ :priority :p1
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "430-document-the-refusal-of-an-edit-folder-beside-an-untrusted.md"}

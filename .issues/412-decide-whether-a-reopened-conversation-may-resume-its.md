@@ -5,3 +5,7 @@ Reopening an ended or retired conversation to carry on. I took the conservative 
 ## Triage after P2i (2026-11-19, product)
 
 Left in the inbox for Kira: it changes what a label means, which is hers (relay AGENTS.md, What needs Kira). Recommendation: keep reopened conversations read-only and let n start a new one. Under #421 option 1 the answer becomes one field the thread carries, so changing course later costs only the resume path and its label restore.
+
+## Triage after P5b (2026-11-20, product)
+
+Still left for Kira after P5b (2026-11-20): unchanged. It changes what a label means. Recommendation: keep reopened conversations read-only and let n start a new one.
