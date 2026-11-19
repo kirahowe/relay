@@ -1,0 +1,11 @@
+{:id 343
+ :title "Give each part of relay-tui's conversation panel its room before drawing, not by cutting what it drew"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#146" "relay#183" "relay#208" "relay#325" "relay#328" "relay#329" "relay#331" "relay#334" "relay#335" "relay#338"}
+ :details "343-give-each-part-of-relay-tui-s-conversation-panel-its-room.md"}

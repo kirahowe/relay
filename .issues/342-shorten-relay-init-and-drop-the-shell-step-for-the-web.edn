@@ -1,0 +1,11 @@
+{:id 342
+ :title "Shorten relay init and drop the shell step for the web-search key"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#339"}
+ :details "342-shorten-relay-init-and-drop-the-shell-step-for-the-web.md"}

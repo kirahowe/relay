@@ -1,0 +1,11 @@
+{:id 336
+ :title "Decide whether Chat stays a separate box on a role's conversation"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{344}
+ :related #{"relay#344"}
+ :details "336-decide-whether-chat-stays-a-separate-box-on-a-role-s.md"}

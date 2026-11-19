@@ -1,0 +1,11 @@
+{:id 338
+ :title "Decide where the embedded-chat note goes when the top border is full"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{343}
+ :related #{"relay#343"}
+ :details "338-decide-where-the-embedded-chat-note-goes-when-the-top.md"}

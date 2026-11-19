@@ -1,0 +1,11 @@
+{:id 332
+ :title "Reword the help row for i to fit a page and a conversation"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{344}
+ :related #{"relay#344"}
+ :details "332-reword-the-help-row-for-i-to-fit-a-page-and-a-conversation.md"}

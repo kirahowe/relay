@@ -1,0 +1,11 @@
+{:id 344
+ :title "Make core's boxes follow decision 12: no Chat box on a role's conversation"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{"architecture"}
+ :blocked-by #{}
+ :related #{"relay#215" "relay#247" "relay#263" "relay#330" "relay#332" "relay#333" "relay#336"}
+ :details "344-make-core-s-boxes-follow-decision-12-no-chat-box-on-a-role.md"}

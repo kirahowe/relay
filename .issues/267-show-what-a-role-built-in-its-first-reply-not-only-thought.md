@@ -9,3 +9,5 @@ Later (P2). E1 holds (the page exists and is in the sidebar), but a reply that s
 ## Seen again
 
 - 2026-11-18 (from phase P2c, stumble): The steward's earlier turns show as bare '∴ thought' and '✓ worked' lines with no text, which tell a newcomer nothing.
+
+- 2026-11-19, phase P2f (stumble): The conversation shows '✓ worked' and '∴ thought' lines with no explanation of what was done. After the second turn the reply scrolled and showed 'worked' blocks above the answer, which is noisy for a newcomer.

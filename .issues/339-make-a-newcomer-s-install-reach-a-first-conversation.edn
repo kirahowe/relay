@@ -1,0 +1,11 @@
+{:id 339
+ :title "Make a newcomer's install reach a first conversation without a file or a key command"
+ :status :ready
+ :type :feature
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "339-make-a-newcomer-s-install-reach-a-first-conversation.md"}

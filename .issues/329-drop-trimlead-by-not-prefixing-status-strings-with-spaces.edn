@@ -1,0 +1,11 @@
+{:id 329
+ :title "Drop trimLead by not prefixing status strings with spaces"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{343}
+ :related #{"relay#343"}
+ :details "329-drop-trimlead-by-not-prefixing-status-strings-with-spaces.md"}

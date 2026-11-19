@@ -1,0 +1,11 @@
+{:id 340
+ :title "Make the installed relay able to build pages, or say why it cannot"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "340-make-the-installed-relay-able-to-build-pages-or-say-why-it.md"}

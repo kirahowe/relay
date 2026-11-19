@@ -1,0 +1,11 @@
+{:id 334
+ :title "Stop a blank row taking one of the two chat reply lines under a page"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#343"}
+ :details "334-stop-a-blank-row-taking-one-of-the-two-chat-reply-lines.md"}

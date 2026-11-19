@@ -1,0 +1,11 @@
+{:id 331
+ :title "Keep the embedded-chat note whole when the top border is crowded"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{343}
+ :related #{"relay#343"}
+ :details "331-keep-the-embedded-chat-note-whole-when-the-top-border-is.md"}

@@ -43,6 +43,10 @@
 | [314](314-decide-how-far-the-lookalike-clause-reaches-beyond-bracket.md) | Decide how far the lookalike clause reaches beyond bracket classes | feature | P1 |
 | [315](315-arm-a-button-from-when-the-drawn-frame-first-showed-it.md) | Arm a button from when the drawn frame first showed it whole, kept in one place | chore | P1 |
 | [324](324-let-the-phase-loop-read-a-finished-gate-result-and-run-the.md) | Let the phase loop read a finished gate result, and run the full gate itself | chore | P1 |
+| [326](326-fix-the-bb-test-that-fails-on-the-calendar-serve-listener.md) | Fix the bb test that fails on the calendar serve listener | feature | P1 |
+| [339](339-make-a-newcomer-s-install-reach-a-first-conversation.md) | Make a newcomer's install reach a first conversation without a file or a key command | feature | P1 |
+| [343](343-give-each-part-of-relay-tui-s-conversation-panel-its-room.md) | Give each part of relay-tui's conversation panel its room before drawing, not by cutting what it drew | chore | P1 |
+| [344](344-make-core-s-boxes-follow-decision-12-no-chat-box-on-a-role.md) | Make core's boxes follow decision 12: no Chat box on a role's conversation | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -74,6 +78,11 @@
 | [318](318-test-that-a-press-exactly-armdelay-after-the-screen-appears.md) | Test that a press exactly ArmDelay after the screen appears is armed | feature | P2 |
 | [320](320-reword-the-p2e-try-it-line-about-the-name-line-and-the-add.md) | Reword the P2e try_it line about the Name line and the add rows | feature | P2 |
 | [325](325-count-a-button-whole-from-the-cells-the-frame-drew-not-from.md) | Count a button whole from the cells the frame drew, not from its row span | chore | P2 |
+| [334](334-stop-a-blank-row-taking-one-of-the-two-chat-reply-lines.md) | Stop a blank row taking one of the two chat reply lines under a page | feature | P2 |
+| [337](337-decide-whether-the-chat-input-gets-padding-rows-back.md) | Decide whether the chat input gets padding rows back | feature | P2 |
+| [340](340-make-the-installed-relay-able-to-build-pages-or-say-why-it.md) | Make the installed relay able to build pages, or say why it cannot | feature | P2 |
+| [341](341-report-the-missing-relay-edn-before-relay-tui-closes-on-an.md) | Report the missing relay.edn before relay-tui closes on an empty data dir | feature | P2 |
+| [342](342-shorten-relay-init-and-drop-the-shell-step-for-the-web.md) | Shorten relay init and drop the shell step for the web-search key | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -128,6 +137,7 @@
 | [310](310-decide-whether-tracker-column-lines-stay-beside-the-grid.md) | Decide whether tracker column lines stay beside the grid header | feature | P3 |
 | [316](316-rewrap-the-authority-go-header-comment-and-set-the-button.md) | Rewrap the authority.go header comment and set the button wait apart | feature | P3 |
 | [317](317-skip-the-became-write-for-press-ids-in-settlesurface.md) | Skip the Became write for press ids in settleSurface | feature | P3 |
+| [327](327-remove-or-fold-the-floating-comment-block-in-frame-go.md) | Remove or fold the floating comment block in frame.go | feature | P3 |
 
 ### Blocked
 
@@ -198,6 +208,15 @@
 | [319](319-tie-the-renderer-s-whole-button-list-to-the-drawn-text-in-a.md) | Tie the renderer's whole-button list to the drawn text in a property | feature | P2 |
 | [322](322-keep-a-focused-button-s-closing-bracket-beside-its-wait-note.md) | Keep a focused button's closing bracket beside its wait note | feature | P2 |
 | [323](323-tighten-the-button-oracle-to-match-a-whole-label-with-its.md) | Tighten the button oracle to match a whole label with its closing bracket | feature | P2 |
+| [328](328-extract-the-hub-status-line-selection-from-hubconv.md) | Extract the hub status-line selection from hubConv | feature | P2 |
+| [329](329-drop-trimlead-by-not-prefixing-status-strings-with-spaces.md) | Drop trimLead by not prefixing status strings with spaces | feature | P2 |
+| [330](330-record-the-focus-model-note-for-main-and-chat-sharing-a.md) | Record the focus-model note for Main and Chat sharing a panel | feature | P2 |
+| [331](331-keep-the-embedded-chat-note-whole-when-the-top-border-is.md) | Keep the embedded-chat note whole when the top border is crowded | feature | P2 |
+| [332](332-reword-the-help-row-for-i-to-fit-a-page-and-a-conversation.md) | Reword the help row for i to fit a page and a conversation | feature | P2 |
+| [333](333-update-the-stale-chat-comment-in-core-focus-go.md) | Update the stale Chat comment in core focus.go | feature | P2 |
+| [335](335-keep-a-page-s-content-rows-when-the-mini-chat-queue-is-long.md) | Keep a page's content rows when the mini chat queue is long | feature | P2 |
+| [336](336-decide-whether-chat-stays-a-separate-box-on-a-role-s.md) | Decide whether Chat stays a separate box on a role's conversation | feature | P2 |
+| [338](338-decide-where-the-embedded-chat-note-goes-when-the-top.md) | Decide where the embedded-chat note goes when the top border is full | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |

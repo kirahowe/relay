@@ -1,0 +1,11 @@
+{:id 330
+ :title "Record the focus-model note for Main and Chat sharing a panel"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{344}
+ :related #{"relay#344"}
+ :details "330-record-the-focus-model-note-for-main-and-chat-sharing-a.md"}
