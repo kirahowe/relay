@@ -1,0 +1,11 @@
+{:id 356
+ :title "Refuse ODS bytes written to an .xlsx path"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "356-refuse-ods-bytes-written-to-an-xlsx-path.md"}

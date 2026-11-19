@@ -1,0 +1,11 @@
+{:id 379
+ :title "Make sheet listing readable, without nil or raw class errors"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{386}
+ :related #{"relay#386"}
+ :details "379-make-sheet-listing-readable-without-nil-or-raw-class-errors.md"}

@@ -1,0 +1,11 @@
+{:id 369
+ :title "Decide whether memos from contaminated roles may wake edit roles"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{363}
+ :related #{"relay#363"}
+ :details "369-decide-whether-memos-from-contaminated-roles-may-wake-edit.md"}

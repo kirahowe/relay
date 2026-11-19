@@ -1,0 +1,11 @@
+{:id 363
+ :title "File a role-to-role ask in the cleanroom style"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#369" "relay#370" "relay#375"}
+ :details "363-file-a-role-to-role-ask-in-the-cleanroom-style.md"}

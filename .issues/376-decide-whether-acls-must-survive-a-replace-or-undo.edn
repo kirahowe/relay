@@ -1,0 +1,11 @@
+{:id 376
+ :title "Decide whether ACLs must survive a replace or undo"
+ :status :ready
+ :type :feature
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "376-decide-whether-acls-must-survive-a-replace-or-undo.md"}

@@ -1,0 +1,11 @@
+{:id 375
+ :title "Confirm blocking memos with outside text for edit roles"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{363}
+ :related #{"relay#363"}
+ :details "375-confirm-blocking-memos-with-outside-text-for-edit-roles.md"}

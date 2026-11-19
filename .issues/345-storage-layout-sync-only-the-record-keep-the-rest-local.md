@@ -87,3 +87,7 @@ and the 60-day retention for `runs/` is still unconfirmed. Questions for
 Kira are in docs/plans/log/2026-11-19-triage-P2g.md. Retention pruning must
 never touch `log/`, config, or anything still resumable or read by
 `relay week`.
+
+## Triage after P5a (2026-11-19, product)
+
+P5a adds a constraint: undo originals live under the data directory's edits/<n>/. Retention pruning or moving files out of ~/Sync/relay must never prune or strand edits/, or relay undo loses the original of Kira's files.

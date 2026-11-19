@@ -1,0 +1,11 @@
+{:id 367
+ :title "Fix the cards-acp-test with-relay temp-dir cleanup race"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "367-fix-the-cards-acp-test-with-relay-temp-dir-cleanup-race.md"}

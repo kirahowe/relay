@@ -1,0 +1,11 @@
+{:id 380
+ :title "Tell the user when a re-saved xlsx may change formatting"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{386}
+ :related #{"relay#386"}
+ :details "380-tell-the-user-when-a-re-saved-xlsx-may-change-formatting.md"}

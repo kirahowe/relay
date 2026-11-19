@@ -1,0 +1,11 @@
+{:id 386
+ :title "Load the spreadsheet helpers as a tested namespace in the REPL, not code in AGENTS.md"
+ :status :ready
+ :type :chore
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#355" "relay#365" "relay#373" "relay#378" "relay#379" "relay#380" "relay#384"}
+ :details "386-load-the-spreadsheet-helpers-as-a-tested-namespace-in-the.md"}

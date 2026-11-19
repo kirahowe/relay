@@ -3,6 +3,12 @@
 
 ## Open
 
+### Inbox
+
+| ID | Title | Type | Priority |
+| --- | --- | --- | --- |
+| [370](370-decide-which-roles-may-not-hold-edit.md) | Decide which roles may not hold :edit | feature | P2 |
+
 ### Ready
 
 | ID | Title | Type | Priority |
@@ -48,6 +54,11 @@
 | [343](343-give-each-part-of-relay-tui-s-conversation-panel-its-room.md) | Give each part of relay-tui's conversation panel its room before drawing, not by cutting what it drew | chore | P1 |
 | [344](344-make-core-s-boxes-follow-decision-12-no-chat-box-on-a-role.md) | Make core's boxes follow decision 12: no Chat box on a role's conversation | chore | P1 |
 | [345](345-storage-layout-sync-only-the-record-keep-the-rest-local.md) | Storage layout: sync only the record, keep the rest local with retention | feature | P1 |
+| [358](358-report-attributes-that-undo-or-a-write-cannot-set.md) | Report attributes that undo or a write cannot set | feature | P1 |
+| [360](360-add-the-end-to-end-scratch-backstop-test-through-the-repl.md) | Add the end-to-end scratch-backstop test through the REPL | feature | P1 |
+| [376](376-decide-whether-acls-must-survive-a-replace-or-undo.md) | Decide whether ACLs must survive a replace or undo | feature | P1 |
+| [377](377-let-kira-turn-a-feature-on-in-the-app-with-a-preview.md) | Let Kira turn a feature on in the app, with a preview | feature | P1 |
+| [385](385-give-a-role-that-edits-files-a-shell-of-its-own-not-the.md) | Give a role that edits files a shell of its own, not the house's shared one | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -85,6 +96,14 @@
 | [341](341-report-the-missing-relay-edn-before-relay-tui-closes-on-an.md) | Report the missing relay.edn before relay-tui closes on an empty data dir | feature | P2 |
 | [342](342-shorten-relay-init-and-drop-the-shell-step-for-the-web.md) | Shorten relay init and drop the shell step for the web-search key | feature | P2 |
 | [349](349-let-a-phase-s-landing-move-its-issues-to-review-and-record.md) | Let a phase's landing move its issues to review and record it in the plan | chore | P2 |
+| [354](354-pass-clojuremcp-s-eval-timeout-from-timeout-seconds.md) | Pass ClojureMCP's eval timeout from :timeout-seconds | feature | P2 |
+| [356](356-refuse-ods-bytes-written-to-an-xlsx-path.md) | Refuse ODS bytes written to an .xlsx path | feature | P2 |
+| [361](361-show-file-writes-in-relay-ready-and-the-undo-key.md) | Show file writes in relay ready and the undo key | feature | P2 |
+| [363](363-file-a-role-to-role-ask-in-the-cleanroom-style.md) | File a role-to-role ask in the cleanroom style | feature | P2 |
+| [365](365-add-a-live-eval-case-for-repl-and-file-write-from-the-user.md) | Add a live eval case for REPL and file_write from the user's words | feature | P2 |
+| [384](384-make-the-workbook-to-agent-link-work-without-hand-fed.md) | Make the workbook-to-agent link work without hand-fed snippets | feature | P2 |
+| [386](386-load-the-spreadsheet-helpers-as-a-tested-namespace-in-the.md) | Load the spreadsheet helpers as a tested namespace in the REPL, not code in AGENTS.md | chore | P2 |
+| [387](387-keep-file-writes-and-moves-as-one-record-of-changes-to-kira.md) | Keep file writes and moves as one record of changes to Kira's files | chore | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -141,6 +160,16 @@
 | [317](317-skip-the-became-write-for-press-ids-in-settlesurface.md) | Skip the Became write for press ids in settleSurface | feature | P3 |
 | [327](327-remove-or-fold-the-floating-comment-block-in-frame-go.md) | Remove or fold the floating comment block in frame.go | feature | P3 |
 | [346](346-fold-the-log-into-a-state-snapshot-so-reads-stay-fast-as-it.md) | Fold the log into a state snapshot so reads stay fast as it grows | feature | P3 |
+| [350](350-remove-the-unused-config-require-from-relay-edits.md) | Remove the unused config require from relay.edits | feature | P3 |
+| [351](351-make-scratch-labels-public-or-keep-one-name.md) | Make scratch-labels public or keep one name | feature | P3 |
+| [353](353-reformat-the-expand-paths-cond-block-in-relay-config.md) | Reformat the expand-paths cond-> block in relay.config | feature | P3 |
+| [362](362-add-a-files-edits-tool-for-a-role-s-own-write-record.md) | Add a files_edits tool for a role's own write record | feature | P3 |
+| [366](366-advise-a-house-memory-value-for-a-repl-with-noj-loaded.md) | Advise a house :memory value for a REPL with noj loaded | feature | P3 |
+| [367](367-fix-the-cards-acp-test-with-relay-temp-dir-cleanup-race.md) | Fix the cards-acp-test with-relay temp-dir cleanup race | feature | P3 |
+| [371](371-decide-whether-a-write-may-create-a-missing-folder.md) | Decide whether a write may create a missing folder | feature | P3 |
+| [372](372-decide-whether-a-runaway-repl-evaluation-needs-a-restart.md) | Decide whether a runaway REPL evaluation needs a restart command | feature | P3 |
+| [373](373-check-ods-recalculation-in-a-real-spreadsheet-app.md) | Check ODS recalculation in a real spreadsheet app | feature | P3 |
+| [383](383-let-a-reviewer-see-the-changed-file-before-the-script-pauses.md) | Let a reviewer see the changed file before the script pauses | feature | P3 |
 
 ### Blocked
 
@@ -222,6 +251,18 @@
 | [338](338-decide-where-the-embedded-chat-note-goes-when-the-top.md) | Decide where the embedded-chat note goes when the top border is full | feature | P2 |
 | [347](347-add-the-p2g-entry-to-docs-plans-app-md.md) | Add the P2g entry to docs/plans/app.md | chore | P2 |
 | [348](348-update-the-issue-files-for-343-344-and-their-related-issues.md) | Update the issue files for 343, 344 and their related issues after P2g | chore | P2 |
+| [352](352-update-the-undo-docstring-in-relay-serve.md) | Update the undo docstring in relay.serve | feature | P2 |
+| [355](355-refuse-formula-cells-in-set-xlsx-cell-and-style-appended.md) | Refuse formula cells in set-xlsx-cell! and style appended rows | feature | P2 |
+| [357](357-make-the-write-and-undo-wording-match-each-case.md) | Make the write and undo wording match each case | feature | P2 |
+| [359](359-name-the-shell-rule-in-relay-example-edn-s-edit-comment.md) | Name the shell rule in relay.example.edn's :edit comment | feature | P2 |
+| [368](368-decide-what-contaminated-scratch-does-to-file-writes.md) | Decide what contaminated scratch does to file writes | feature | P2 |
+| [369](369-decide-whether-memos-from-contaminated-roles-may-wake-edit.md) | Decide whether memos from contaminated roles may wake edit roles | feature | P2 |
+| [374](374-decide-whether-one-untrusted-mount-blocks-edit-house-wide.md) | Decide whether one untrusted mount blocks :edit house-wide | feature | P2 |
+| [375](375-confirm-blocking-memos-with-outside-text-for-edit-roles.md) | Confirm blocking memos with outside text for edit roles | feature | P2 |
+| [378](378-load-workbooks-that-have-repeated-column-headers.md) | Load workbooks that have repeated column headers | feature | P2 |
+| [379](379-make-sheet-listing-readable-without-nil-or-raw-class-errors.md) | Make sheet listing readable, without nil or raw class errors | feature | P2 |
+| [380](380-tell-the-user-when-a-re-saved-xlsx-may-change-formatting.md) | Tell the user when a re-saved xlsx may change formatting | feature | P2 |
+| [381](381-explain-write-numbers-in-the-write-result.md) | Explain write numbers in the write result | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -368,6 +409,8 @@
 | [307](307-split-the-line-model-and-press-arming-out-of-board-go.edn) | Split the line model and press arming out of board.go | feature | P2 |
 | [313](313-decide-whether-enter-edits-a-checklist-item-and-renames-a.md) | Decide whether Enter edits a checklist item and renames a tracker row | feature | P2 |
 | [321](321-stop-the-status-tick-redrawing-while-a-focused-button-is.md) | Stop the status tick redrawing while a focused button is off screen | feature | P2 |
+| [364](364-plan-finance-pages-or-widgets-out-of-scope-for-now.md) | Plan finance pages or widgets, out of scope for now | feature | P2 |
+| [382](382-check-that-workbook-undo-and-cleanup-leave-no-residue.md) | Check that workbook undo and cleanup leave no residue | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

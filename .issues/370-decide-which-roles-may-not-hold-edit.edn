@@ -1,0 +1,11 @@
+{:id 370
+ :title "Decide which roles may not hold :edit"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "370-decide-which-roles-may-not-hold-edit.md"}

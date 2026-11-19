@@ -1,0 +1,11 @@
+{:id 387
+ :title "Keep file writes and moves as one record of changes to Kira's files"
+ :status :ready
+ :type :chore
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#352" "relay#357" "relay#361" "relay#362" "relay#371" "relay#381"}
+ :details "387-keep-file-writes-and-moves-as-one-record-of-changes-to-kira.md"}

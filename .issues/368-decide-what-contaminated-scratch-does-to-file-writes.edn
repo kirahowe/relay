@@ -1,0 +1,11 @@
+{:id 368
+ :title "Decide what contaminated scratch does to file writes"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{385}
+ :related #{"relay#385"}
+ :details "368-decide-what-contaminated-scratch-does-to-file-writes.md"}

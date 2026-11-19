@@ -1,0 +1,11 @@
+{:id 355
+ :title "Refuse formula cells in set-xlsx-cell! and style appended rows"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{386}
+ :related #{"relay#386"}
+ :details "355-refuse-formula-cells-in-set-xlsx-cell-and-style-appended.md"}

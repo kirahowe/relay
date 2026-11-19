@@ -1,0 +1,11 @@
+{:id 378
+ :title "Load workbooks that have repeated column headers"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{386}
+ :related #{"relay#386"}
+ :details "378-load-workbooks-that-have-repeated-column-headers.md"}

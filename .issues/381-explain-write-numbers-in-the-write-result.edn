@@ -1,0 +1,11 @@
+{:id 381
+ :title "Explain write numbers in the write result"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{387}
+ :related #{"relay#387"}
+ :details "381-explain-write-numbers-in-the-write-result.md"}

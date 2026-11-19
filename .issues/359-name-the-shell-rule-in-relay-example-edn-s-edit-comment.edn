@@ -1,0 +1,11 @@
+{:id 359
+ :title "Name the shell rule in relay.example.edn's :edit comment"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{385}
+ :related #{"relay#385"}
+ :details "359-name-the-shell-rule-in-relay-example-edn-s-edit-comment.md"}

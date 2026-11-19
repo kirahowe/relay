@@ -1,0 +1,11 @@
+{:id 358
+ :title "Report attributes that undo or a write cannot set"
+ :status :ready
+ :type :feature
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "358-report-attributes-that-undo-or-a-write-cannot-set.md"}

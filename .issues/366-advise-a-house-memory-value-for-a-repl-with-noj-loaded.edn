@@ -1,0 +1,11 @@
+{:id 366
+ :title "Advise a house :memory value for a REPL with noj loaded"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "366-advise-a-house-memory-value-for-a-repl-with-noj-loaded.md"}

@@ -54,6 +54,10 @@ Kira, so no agent did.
    it does not: `relay.container-service`, under `test/`.
 2. The shell's live test, the pentest runner and `bb verify` use it.
 
+## Seen again
+
+- 2026-11-19 (P5a, a role that works on your files, decision 14): The live container test (repl_live_test) additions were not run, because they need Apple's container service.
+
 ## Log
 
 2026-11-14, the second criterion, built in workspace `i94`. Judgment

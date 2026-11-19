@@ -1,0 +1,11 @@
+{:id 385
+ :title "Give a role that edits files a shell of its own, not the house's shared one"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#351" "relay#359" "relay#360" "relay#366" "relay#368" "relay#370" "relay#372" "relay#374"}
+ :details "385-give-a-role-that-edits-files-a-shell-of-its-own-not-the.md"}

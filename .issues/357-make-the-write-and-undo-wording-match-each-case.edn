@@ -1,0 +1,11 @@
+{:id 357
+ :title "Make the write and undo wording match each case"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{387}
+ :related #{"relay#387"}
+ :details "357-make-the-write-and-undo-wording-match-each-case.md"}
