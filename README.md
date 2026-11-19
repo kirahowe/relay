@@ -2200,7 +2200,12 @@ relay adds methods of its own, which a client that knows them can use;
 `initialize` says relay offers them with `_meta {"relay/hub": 1}`, and
 with `"relay/keeps"` whether conversations outlive the client (true when
 relay serve holds them). `_relay/roles` gives every role with what it is
-doing, and `_relay/roles/changed` follows whenever that changes.
+doing, and `_relay/roles/changed` follows whenever that changes. The main
+role comes first, marked `"main": true`, and each role says its `"reach"`:
+`house` (it reads your things and sends nothing out), `public` (it never
+sees anything private) or `web` (public, with a tool that reaches the
+internet). relay-tui shows the main role at the top of the sidebar and
+each helper's reach beside it.
 `_relay/threads` gives each role's conversations and tasks (see
 Threads), `_relay/threads/changed` follows, and `_relay/threads/read` and
 `_relay/threads/reopen` read and reopen one.

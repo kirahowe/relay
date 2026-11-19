@@ -4,8 +4,15 @@
   nothing the log does not, and it carries data, never layout or text a
   client must show as it is.
 
-    roster  each active role, in `relay roles` order:
-              {:id :title :labels :working? :conversation}
+    roster  each active role, the main role first and the rest in
+            `relay roles` order:
+              {:id :title :labels :main? :reach :working? :conversation}
+            :main? says it is the main role (relay.config/main-role), the
+            one that coordinates the others. :reach says what the role can
+            touch: :house (it reads the operator's things and sends nothing
+            out), :public (it never sees anything private) or :web (public,
+            with a tool that reaches the internet). How to show either is
+            the client's.
             :labels are those of the role's id and title, which is all
             the roster shows of the role. :working? says a wake of the
             role works through its memos. :conversation is nil, or the
@@ -18,7 +25,8 @@
             one the operator saw.
     wire    the roster as JSON-ready data, every role in the form
             `_relay/roles` sends."
-  (:require [relay.core :as core]
+  (:require [relay.config :as config]
+            [relay.core :as core]
             [relay.text :as text]))
 
 (defn conversation
@@ -34,22 +42,34 @@
      :turns (or turns 0)
      :unread? (> (or turns-ended 0) (or seen 0))}))
 
+(defn reach
+  "What a role can touch, from the config: :web for a public role with an
+  :egress tool, :public for any other public role, else :house."
+  [cfg id]
+  (cond
+    (not (config/public? cfg id)) :house
+    (some #(= :egress (get-in cfg [:tools % :class])) (config/role-tools cfg id)) :web
+    :else :public))
+
 (defn entry
   "One role as the roster shows it."
-  [state id]
+  [state cfg id]
   (let [{:keys [title id-labels title-labels]} (core/role state id)]
     {:id id
      :title title
      :labels (core/union id-labels title-labels)
+     :main? (= id (config/main-role cfg))
+     :reach (reach cfg id)
      :working? (some? (core/working-wake state id))
      :conversation (conversation state id)}))
 
 (defn roster
-  "Each active role with what it is doing as of the state. The config and
-  the time are taken so that a status that depends on them (a paused
-  harness, say) can join it without changing its callers; none does yet."
-  [state _config _now]
-  (mapv #(entry state %) (core/active-role-ids state)))
+  "Each active role with what it is doing as of the state, the main role
+  first. The time is taken so that a status that depends on it can join
+  without changing the callers; none does yet."
+  [state cfg _now]
+  (let [es (mapv #(entry state cfg %) (core/active-role-ids state))]
+    (into (filterv :main? es) (remove :main? es))))
 
 ;; --- the wire form
 
@@ -58,10 +78,12 @@
   instants; the wake id stays relay's own. The title is ready to show, as
   a card's text is (relay.text/safe-line): a role an outsider steered
   may have written it (relay#120)."
-  [{:keys [id title labels working? conversation]}]
+  [{:keys [id title labels main? reach working? conversation]}]
   {"id" id
    "title" (text/safe-line labels title)
    "labels" (vec labels)
+   "main" (boolean main?)
+   "reach" (name (or reach :house))
    "working" (boolean working?)
    "conversation" (when-let [{:keys [session opened-at last-activity turn turns unread?]} conversation]
                     {"sessionId" session

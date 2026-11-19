@@ -27,28 +27,43 @@
               (ct/advance 60))
         later (:now w)
         w (ct/run w "dispatcher" :conversation/turn-end {:wake chat :stop-reason "end_turn"})
-        [clerk hub :as r] (roster/roster (:state w) ct/cfg (:now w))]
-    (is (= ["clerk" "hub"] (map :id r)) "in relay roles order")
-    (is (= {:id "hub" :title "Hub" :labels [] :working? true :conversation nil} hub))
-    (is (= {:id "clerk" :title "Clerk" :labels [] :working? false
+        [hub clerk :as r] (roster/roster (:state w) ct/cfg (:now w))]
+    (is (= ["hub" "clerk"] (map :id r)) "the main role first, then relay roles order")
+    (is (= {:id "hub" :title "Hub" :labels [] :main? true :reach :house :working? true :conversation nil} hub))
+    (is (= {:id "clerk" :title "Clerk" :labels [] :main? false :reach :house :working? false
             :conversation {:wake chat :session "sess-1" :opened-at opened :last-activity later
                            :turn :idle :turns 1 :unread? true}}
            clerk))
     (testing "seen through the last turn, it is read"
       (let [w (ct/run w "operator" :conversation/seen {:wake chat :turn 1})]
-        (is (false? (get-in (roster/roster (:state w) ct/cfg (:now w)) [0 :conversation :unread?])))))
+        (is (false? (get-in (roster/roster (:state w) ct/cfg (:now w)) [1 :conversation :unread?])))))
     (testing "the wire form is what _relay/roles sends"
-      (is (= {"roles" [{"id" "clerk" "title" "Clerk" "labels" [] "working" false
+      (is (= {"roles" [{"id" "hub" "title" "Hub" "labels" [] "main" true "reach" "house" "working" true "conversation" nil}
+                       {"id" "clerk" "title" "Clerk" "labels" [] "main" false "reach" "house" "working" false
                         "conversation" {"sessionId" "sess-1" "openedAt" (str opened)
                                         "lastActivity" (str later) "turn" "idle" "turns" 1
-                                        "unread" true}}
-                       {"id" "hub" "title" "Hub" "labels" [] "working" true "conversation" nil}]}
+                                        "unread" true}}]}
              (roster/wire r))))
     (testing "before its first turn a conversation has no session"
       (let [w (ct/run (seeded) "operator" :wake/start {:role "hub" :chat true})]
         (is (= {"sessionId" nil "turn" "idle" "turns" 0 "unread" false}
-               (select-keys (get-in (roster/wire (roster/roster (:state w) ct/cfg (:now w))) ["roles" 1 "conversation"])
+               (select-keys (get-in (roster/wire (roster/roster (:state w) ct/cfg (:now w))) ["roles" 0 "conversation"])
                             ["sessionId" "turn" "turns" "unread"])))))))
+
+(deftest the-main-role-comes-first-and-each-role-says-its-reach
+  (let [cfg (assoc-in ct/cfg [:tools "web"] {:protocol :external :command ["web"] :class :egress :labels ["contaminated"]})
+        cfg (-> cfg
+                (assoc-in [:grants "scout" :public] true)
+                (assoc-in [:grants "scout" :tools] ["web"])
+                (assoc-in [:grants "runner" :public] true))
+        w (-> (seeded)
+              (ct/run "operator" :role/add {:id "scout" :title "Scout" :instructions "c"})
+              (ct/run "operator" :role/add {:id "runner" :title "Runner" :instructions "c"}))
+        r (roster/roster (:state w) cfg (:now w))]
+    (is (= "hub" (:id (first r))) "the main role leads, whatever relay roles order says")
+    (is (= [true] (keep #(when (:main? %) true) r)) "exactly one main role")
+    (is (= {"hub" :house "clerk" :house "scout" :web "runner" :public}
+           (into {} (map (juxt :id :reach)) r)))))
 
 (deftest a-role-s-labels-are-those-of-its-id-and-title
   (let [as (fn [state actor labels type args]
@@ -81,11 +96,14 @@
     (let [s (:state w)
           r (roster/roster s ct/cfg (:now w))]
       (and
-       ;; Every active role once, in relay roles order.
-       (= (core/active-role-ids s) (mapv :id r))
+       ;; Every active role once: the main role first, the rest in relay
+       ;; roles order.
+       (let [ids (core/active-role-ids s)
+             main (filterv #{"hub"} ids)]
+         (= (into main (remove #{"hub"} ids)) (mapv :id r)))
        (every? (fn [{:keys [id working? conversation] :as e}]
                  (let [chat (core/open-conversation s id)]
-                   (and (= #{:id :title :labels :working? :conversation} (set (keys e)))
+                   (and (= #{:id :title :labels :main? :reach :working? :conversation} (set (keys e)))
                         ;; Busy iff a wake works or a turn runs, in any of its conversations.
                         (= (core/busy? s id) (boolean (or working? (some core/in-turn? (core/open-conversations s id)))))
                         (= working? (some? (core/working-wake s id)))

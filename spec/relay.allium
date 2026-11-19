@@ -5231,7 +5231,9 @@ surface ConversationService {
         -- LinkKeepRequested and LinkDropRequested.
         -- _relay/roles gives every role's status (relay.roster, plus a
         -- turn that waits shown as queued) and then the whole list again
-        -- whenever any of it changes.
+        -- whenever any of it changes. The main role comes first and is
+        -- marked as such, and every role carries its reach: house,
+        -- public or web.
 }
 
 surface MessageBoundary {
