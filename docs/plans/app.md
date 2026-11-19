@@ -252,6 +252,26 @@ them (decision 9). A press still waits up to a minute for the steward
       Apache POI (xlsx, already in dataset-io) or ODF Toolkit's odfdom (ODS)
       to keep formulas and formatting.
 
+15. **Many conversations, and what roles do on their own (Kira,
+    2026-11-19).** Kira asked her steward for grants; it sent the scout a
+    memo, and nothing on screen said what the scout was doing or where.
+    - The sidebar lists threads grouped by role. Kira starts as many
+      conversations with a role as she likes; choosing a role opens its
+      latest. Old conversations don't pile up forever: relay retires them,
+      and a retired one leaves the sidebar but stays in the log, since
+      nothing is deleted.
+    - Work a role does that Kira didn't start (a memo from another role, a
+      routine) is a thread too, under the role doing it, saying who asked.
+      It is read-only, and it isn't called a chat or a conversation, since
+      nobody is talking to Kira in it. Its transcript shows what the role
+      was given, each search and fetch, and what it sent back.
+    - For now every thread is shown, routines included.
+    - relay names each thread itself from its opening, as Claude Code
+      names a session. A thread from a memo or a routine can start from
+      the memo's subject or the routine's name.
+    - relay owns the threads (the list, names, retiring); relay-tui only
+      shows and navigates them, so the native apps get the same model.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -418,6 +438,13 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
 - The rounded double frame on the box with the keys, room around the
   prompt, and decision 13's chat under a page. Starts after P2g lands,
   since both change the same panels.
+
+### P2i Threads (decision 15)
+- Tier: data and wire (relay's roster becomes threads per role), so the
+  full loop.
+- relay: many conversations per role, threads for memos and routines,
+  auto-naming, retiring; relay-tui: the grouped sidebar and a read-only
+  thread view.
 
 ### P3 Recall and measurement (off-slice, may run beside P1 and P2)
 - A `recall` read tool over closed memos with outcomes, journals (the steward
