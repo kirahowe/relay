@@ -1,10 +1,20 @@
 (ns relay.shell
-  "The steward's shell: one Linux container per data directory, with no
-  network, a read-only root, the operator's chosen files mounted read-only
-  at their own paths, and a scratch directory in memory. A role granted
-  :shell runs commands in it with the `sh` tool, and reads what they
-  print. The model's own code runs there and nowhere else; the harness
-  stays on the host (plan O3).
+  "The steward's shell: a Linux container with no network, a read-only
+  root, the operator's chosen files mounted read-only at their own paths,
+  and a scratch directory in memory. A role granted :shell runs commands
+  in it with the `sh` tool, and reads what they print. The model's own
+  code runs there and nowhere else; the harness stays on the host (plan
+  O3).
+
+  Houses. The roles with :shell and no :edit share one container, REPL
+  and scratch directory, the shared house. A role granted :edit (relay.edit)
+  has a house of its own: its own container, REPL, scratch directory and
+  state, and mounts only its :edit folders and the folders marked trusted
+  (house-of, houses, house-mounts, all pure). What another role reads or
+  runs therefore never reaches the scratch directory a write is taken
+  from, so decision 14 holds by construction: a role that edits your files
+  never reads outside text, and nothing runs beside it that does. Every
+  house of a data directory runs the one image.
 
   The walls are structural. relay composes every argument the runner gets
   (run-argv): `--network none` is always there, every mount ends in `:ro`,
@@ -22,8 +32,8 @@
      :output-limit 32768          ; bytes kept of each of stdout and stderr
      :cpus 2 :memory \"2G\"}       ; given to the runner when set
 
-  Names come from the data directory (names), so two data directories, or
-  two tests, never share a container or an image.
+  Names come from the data directory and the house (names), so two data
+  directories, or two tests, never share a container or an image.
 
   Provenance: what a command prints shows the operator's files, so it is
   private. A mounted folder may also hold what someone else wrote (a
@@ -42,7 +52,7 @@
   pass that text to a later session as clean, nor can a folder marked
   trusted later clean what was copied from it. Which folders are trusted
   is part of the container's spec, so changing it starts a new container
-  with an empty scratch."
+  with an empty scratch. The labels are kept per house."
   (:require [babashka.fs :as fs]
             [babashka.process :as p]
             [clojure.edn :as edn]
@@ -267,6 +277,19 @@
   (try (java.nio.file.Files/isSameFile (fs/path a) (fs/path b))
        (catch java.io.IOException _ false)))
 
+(defn same-place-overlap?
+  "Whether existing paths `a` and `b` are, hold or sit in the same place
+  on the disk, whatever they are spelled as: through links, and in other
+  letter case on a case-insensitive disk. False when either does not
+  exist. Edge: it reads the disk."
+  [a b]
+  (boolean
+   (and (fs/exists? a) (fs/exists? b)
+        (let [inside? (fn [x y] (some #(same-file? % y) (ancestors-or-self x)))
+              ra (str (fs/real-path a))
+              rb (str (fs/real-path b))]
+          (or (inside? ra rb) (inside? rb ra))))))
+
 (defn identity-problem
   "Why the existing path `mount` may not be mounted, comparing files rather
   than spellings, or nil: it is, holds or sits in one of the forbidden
@@ -291,6 +314,104 @@
                :when why]
            (str "relay.edn's :house cannot mount " m ": " why "."))))
 
+;; --- houses: which roles share a container, all pure
+
+(def shared
+  "The key of the house that every role with :shell and no :edit shares:
+  one container, one REPL, one scratch directory."
+  "shared")
+
+(defn- grant-of [config role]
+  (let [g (get-in config [:grants role])] (when (map? g) g)))
+
+(defn shell-roles
+  "The roles granted :shell, sorted."
+  [config]
+  (vec (sort (for [[r g] (when (map? (:grants config)) (:grants config))
+                   :when (and (string? r) (map? g) (true? (:shell g)))]
+               r))))
+
+(defn edit-role?
+  "Whether a role is granted :edit (relay.edit)."
+  [config role]
+  (boolean (some-> (grant-of config role) (contains? :edit))))
+
+(defn house-of
+  "The key of the house a role works in, a function of the settings and
+  the role alone: a role granted :edit has a house of its own, so what
+  runs beside it can never write to its scratch directory, read its
+  folders or share its REPL; every other role with the shell shares one.
+  Decision 14: a role that edits your files never reads outside text,
+  and that holds only while nothing else runs where it works."
+  [config role]
+  (if (edit-role? config role) (str "edit:" role) shared))
+
+(defn house-role
+  "The role whose own house `key` is, or nil for the shared house."
+  [key]
+  (when (str/starts-with? key "edit:") (subs key 5)))
+
+(defn houses
+  "Every house the settings call for, as {key [roles]} sorted by key: the
+  shared house when some role without :edit has the shell, and one house
+  for each role with :edit and :shell. Pure."
+  [config]
+  (into (sorted-map)
+        (map (fn [[k rs]] [k (vec rs)]))
+        (group-by #(house-of config %) (shell-roles config))))
+
+(defn house-label
+  "How the operator is told which house, given the keys of every house in
+  use: by the role whose own it is, \"the shared shell\", or just \"the
+  shell\" when there is only the one."
+  [key all-keys]
+  (cond (house-role key) (str "the shell of " (house-role key))
+        (= 1 (count all-keys)) "the shell"
+        :else "the shared shell"))
+
+(defn edit-folders
+  "The folders a role may edit, as written."
+  [config role]
+  (let [f (:edit (grant-of config role))]
+    (if (sequential? f) (vec (filter string? f)) [])))
+
+(defn house-mounts
+  "The :mounts a house is run with. The shared house has relay.edn's
+  :house :mounts as written. A house of an :edit role has only its own
+  :edit folders and the mounts marked :trusted, all trusted: a folder
+  that may hold what a stranger wrote is never mounted where a role that
+  edits your files works. An :edit folder already inside a trusted mount
+  is not mounted twice. Pure."
+  [config key]
+  (let [ms (let [m (:mounts (when (map? (:house config)) (:house config)))] (if (sequential? m) (vec m) []))]
+    (if-let [role (house-role key)]
+      (let [trusted (filterv mount-trusted? ms)
+            held (map mount-path trusted)]
+        (into trusted
+              (for [f (edit-folders config role)
+                    :when (not-any? #(under? f %) held)]
+                {:path f :trusted true})))
+      ms)))
+
+(defn house-settings
+  "relay.edn's :house with the defaults filled in and the :mounts of one
+  house (house-mounts), or nil when there is no :house."
+  [config key]
+  (when (:house config)
+    (assoc (merge defaults (:house config)) :mounts (house-mounts config key))))
+
+(defn place-mounts
+  "Every folder any house mounts, as :mounts entries, for the checks on
+  moving files: :house's mounts, and each :edit folder as a trusted one.
+  A path that is trusted anywhere counts as trusted. Pure."
+  [config]
+  (let [all (concat (house-mounts config shared)
+                    (mapcat #(house-mounts config %) (filter house-role (keys (houses config)))))]
+    (let [by-path (group-by mount-path all)]
+      (vec (for [p (distinct (map mount-path all))
+                 :let [ms (get by-path p)]]
+             (or (first (filter mount-trusted? ms)) (first ms)))))))
+
 ;; --- names and argument vectors, all pure
 
 (defn- sha256-hex [^String s]
@@ -299,12 +420,20 @@
 
 (defn names
   "The container's and the image's names for a data directory, given as
-  its real absolute path. Derived from it, so data directories never share."
-  [house real-data-dir]
-  (let [h (subs (sha256-hex real-data-dir) 0 12)]
-    {:id h
-     :container (str "relay-shell-" h)
-     :image (or (:image house) (str "relay-shell-" h ":latest"))}))
+  its real absolute path, and for one house of it (`key`, shared when
+  omitted). Derived from the data directory, so data directories never
+  share. Every house of a data directory runs the one image, which holds
+  no data; a house other than the shared one has a container, a state
+  directory (:house-dir) and a label of its own, derived from its key."
+  ([house real-data-dir] (names house real-data-dir shared))
+  ([house real-data-dir key]
+   (let [h (subs (sha256-hex real-data-dir) 0 12)
+         own? (not= key shared)
+         id (if own? (str h "-" (subs (sha256-hex key) 0 8)) h)]
+     {:id id
+      :house-dir (if own? (str "edit-" (subs id (inc (count h)))) "shared")
+      :container (str "relay-shell-" id)
+      :image (or (:image house) (str "relay-shell-" h ":latest"))})))
 
 (def start-command
   "What the container runs as its main process: the image's own script,
@@ -488,62 +617,82 @@
         {:exit (:exit exited) :out o :err e :out-cut oc :err-cut ec :timed-out false
          :ms (- (System/currentTimeMillis) t0)}))))
 
-;; --- the state relay keeps beside the container
+;; --- the state relay keeps beside each container
 
-(defn- state-dir [data-dir] (fs/path data-dir "shell"))
-(defn- state-file [data-dir] (fs/path (state-dir data-dir) "container.edn"))
+(defn- state-dir [ctx] (fs/path (:data-dir ctx) "shell" (get-in ctx [:names :house-dir])))
+(defn- state-file [ctx] (fs/path (state-dir ctx) "container.edn"))
 
 (def ^:private jvm-lock (Object.))
 
 (defn- with-lock
-  "Runs f with the data directory's shell lock held, so that two processes
-  never start, stop or relabel the container at once."
-  [data-dir f]
+  "Runs f with the house's shell lock held, so that two processes never
+  start, stop or relabel its container at once."
+  [ctx f]
   (locking jvm-lock
-    (let [file (fs/path (state-dir data-dir) ".lock")]
+    (let [file (fs/path (state-dir ctx) ".lock")]
       (fs/create-dirs (fs/parent file))
       (with-open [ch (FileChannel/open file (into-array OpenOption [StandardOpenOption/CREATE
                                                                     StandardOpenOption/WRITE]))
                   _lock (.lock ch)]
         (f)))))
 
-(defn- read-state [data-dir]
-  (let [f (state-file data-dir)]
+(defn- read-state [ctx]
+  (let [f (state-file ctx)]
     (when (fs/exists? f)
       (try (let [s (edn/read-string (slurp (str f)))] (when (map? s) s))
            (catch Exception _ nil)))))
 
-(defn- write-state! [data-dir s]
-  (durable/write! (str (state-file data-dir)) (pr-str s) false))
+(defn- write-state! [ctx s]
+  (durable/write! (str (state-file ctx)) (pr-str s) false))
 
 ;; --- the container's life
 
 (defn- real-data-dir [data-dir] (str (fs/real-path data-dir)))
 
 (defn context
-  "What the edges need for a data directory and config: the settings, the
-  names, the run argv and its spec. Throws when a mount cannot be used:
-  each must exist, and its real path must pass mount-problem and
-  identity-problem too, so neither a symbolic link nor another name for
-  the same directory can point a mount at a secret."
-  [data-dir config]
-  (let [house (or (settings config)
-                  (throw (ex-info "relay.edn has no :house section, so there is no shell." {:relay/usage true})))
-        real-dir (real-data-dir data-dir)
-        home (str (fs/real-path (System/getProperty "user.home")))
-        names (names house real-dir)
-        mounts (vec (for [m (mount-paths house)]
-                      (let [real (when (fs/exists? m) (str (fs/real-path m)))]
-                        (when-not real
-                          (throw (ex-info (str "relay.edn's :house mounts " m ", which does not exist.")
-                                          {:relay/usage true})))
-                        (when-let [why (or (mount-problem real {:home home :data-dir real-dir})
-                                           (identity-problem real {:home home :data-dir real-dir}))]
-                          (throw (ex-info (str "relay.edn's :house cannot mount " m " (" real "): " why ".")
-                                          {:relay/usage true})))
-                        [real m])))
-        argv (run-argv house names mounts)]
-    {:house house :names names :run-argv argv :spec (spec argv (:mounts house)) :data-dir data-dir}))
+  "What the edges need for one house of a data directory and config (the
+  shared one when `key` is left out; house-of says which a role works
+  in): the settings with the house's own mounts, the names, the run argv
+  and its spec. Throws when a mount cannot be used: each must exist, and
+  its real path must pass mount-problem and identity-problem too, so
+  neither a symbolic link nor another name for the same directory can
+  point a mount at a secret."
+  ([data-dir config] (context data-dir config shared))
+  ([data-dir config key]
+   (let [house (or (house-settings config key)
+                   (throw (ex-info "relay.edn has no :house section, so there is no shell." {:relay/usage true})))
+         real-dir (real-data-dir data-dir)
+         home (str (fs/real-path (System/getProperty "user.home")))
+         names (names house real-dir key)
+         own (set (edit-folders config (house-role key)))
+         mounts (vec (for [m (mount-paths house)]
+                       (let [real (when (fs/exists? m) (str (fs/real-path m)))
+                             where (if (own m)
+                                     (str "role " (house-role key) "'s :edit folder " m)
+                                     (str "relay.edn's :house mounts " m))]
+                         (when-not real
+                           (throw (ex-info (str where ", which does not exist.") {:relay/usage true})))
+                         (when-let [why (or (mount-problem real {:home home :data-dir real-dir})
+                                            (identity-problem real {:home home :data-dir real-dir}))]
+                           (throw (ex-info (if (own m)
+                                             (str where " cannot be mounted (" real "): " why ".")
+                                             (str "relay.edn's :house cannot mount " m " (" real "): " why "."))
+                                           {:relay/usage true})))
+                         [real m])))
+         _ (when (house-role key)
+             ;; As the disk has them: a link or other letter case must not
+             ;; put an untrusted mount into a house that edits your files.
+             (when-let [[m u] (first (for [m (distinct (concat (map second mounts) (edit-folders config (house-role key))))
+                                           um (house-mounts config shared)
+                                           :let [u (mount-path um)]
+                                           :when (and (not (mount-trusted? um)) (string? u) (fs/exists? m) (same-place-overlap? m u))]
+                                       [m u]))]
+               (throw (ex-info (str "The shell of " (house-role key) " mounts " m ", and the :house mount " u " is not marked :trusted,"
+                                    " yet on the disk one is or holds the other. What is there may be outside text, so relay"
+                                    " does not start this shell.")
+                               {:relay/usage true}))))
+         argv (run-argv house names mounts)]
+     {:house house :key key :names names :run-argv argv :spec (spec argv (:mounts house)) :data-dir data-dir})))
 
 (defn running?
   "Whether the container answers."
@@ -581,10 +730,10 @@
   :running when it already did, :started when relay started it. A
   container started with other settings is replaced; a new container has
   an empty scratch directory, and so no scratch labels."
-  [{:keys [data-dir spec house names run-argv] :as ctx}]
-  (with-lock data-dir
+  [{:keys [spec house names run-argv] :as ctx}]
+  (with-lock ctx
     (fn []
-      (let [st (read-state data-dir)]
+      (let [st (read-state ctx)]
         (if (and (= spec (:spec st)) (running? ctx))
           :running
           (do
@@ -595,45 +744,81 @@
             (let [r (run-runner! run-argv {:ms 120000 :limit 65536})]
               (when-not (zero? (:exit r))
                 (throw (ex-info (str "The shell would not start: " (runner-said r)) {:relay/usage true}))))
-            (write-state! data-dir {:spec spec :scratch-labels []})
+            (write-state! ctx {:spec spec :scratch-labels [] :container (:container names)
+                                 :runner (vec (:runner (merge defaults house)))})
             :started))))))
 
 (defn down!
   "Removes the container, and its scratch directory with it. Returns
   :stopped, or :absent when nothing was running."
-  [{:keys [data-dir house names] :as ctx}]
-  (with-lock data-dir
+  [{:keys [house names] :as ctx}]
+  (with-lock ctx
     (fn []
       (let [was (running? ctx)]
         (run-runner! (remove-argv house names) {:ms 60000 :limit 4096})
-        (fs/delete-if-exists (state-file data-dir))
+        (fs/delete-if-exists (state-file ctx))
         (if was :stopped :absent)))))
+
+(defn remove-image!
+  "Removes the data directory's image when relay named it; an image
+  :house names is the operator's, perhaps shared, and is kept. Returns
+  :removed, :kept or :absent."
+  [{:keys [house names] :as ctx}]
+  (cond
+    (:image house) :kept
+    (not (image-present? ctx)) :absent
+    :else (let [r (run-runner! (image-remove-argv house names) {:ms 120000 :limit 4096})]
+            (when-not (zero? (:exit r))
+              (throw (ex-info (str "The shell's image " (:image names) " could not be removed: "
+                                   (runner-said r))
+                              {:relay/usage true})))
+            :removed)))
 
 (defn remove!
   "Removes the container and, when relay named it, its image, so a data
-  directory leaves nothing behind. An image :house names is the
-  operator's, perhaps shared, and is kept. Returns {:container
-  :stopped|:absent :image :removed|:kept|:absent}."
-  [{:keys [house names] :as ctx}]
-  (let [container (down! ctx)
-        image (cond
-                (:image house) :kept
-                (not (image-present? ctx)) :absent
-                :else (let [r (run-runner! (image-remove-argv house names) {:ms 120000 :limit 4096})]
-                        (when-not (zero? (:exit r))
-                          (throw (ex-info (str "The shell's image " (:image names) " could not be removed: "
-                                               (runner-said r))
-                                          {:relay/usage true})))
-                        :removed))]
-    {:container container :image image}))
+  directory leaves nothing behind. Returns {:container
+  :stopped|:absent :image :removed|:kept|:absent}. With several houses,
+  which share the image, use remove-all!."
+  [ctx]
+  (let [container (down! ctx)]
+    {:container container :image (remove-image! ctx)}))
+
+(defn remove-all!
+  "Removes every house's container, then the image they share. `ctxs` are
+  the houses' contexts. Returns {:containers {house-key :stopped|:absent}
+  :image :removed|:kept|:absent}."
+  [ctxs]
+  (let [containers (into (sorted-map) (for [c ctxs] [(:key c) (down! c)]))]
+    {:containers containers :image (remove-image! (first ctxs))}))
+
+(defn retire-stale!
+  "Removes the containers of houses relay.edn no longer calls for (a role
+  that lost :edit, or a data directory with no role left on the shared
+  shell), found by the state each house keeps beside its container, and
+  forgets that state. Returns the names of the containers it removed."
+  [data-dir config]
+  (let [real (real-data-dir data-dir)
+        live (set (for [k (keys (houses config))] (:house-dir (names {} real k))))
+        root (fs/path data-dir "shell")]
+    (vec (when (fs/directory? root)
+           (for [d (fs/list-dir root)
+                 :when (and (fs/directory? d) (not (live (str (fs/file-name d)))))
+                 :let [f (fs/path d "container.edn")
+                       st (when (fs/exists? f)
+                            (try (let [x (edn/read-string (slurp (str f)))] (when (map? x) x))
+                                 (catch Exception _ nil)))]
+                 :when (and (string? (:container st)) (argv? (:runner st)))]
+             (do (run-runner! (into (vec (:runner st)) ["rm" "--force" (:container st)]) {:ms 60000 :limit 4096})
+                 (fs/delete-if-exists f)
+                 (:container st)))))))
 
 (defn status
   "{:running :current :image-present}: whether it answers, whether it runs
   with the current settings, and whether the image is built."
-  [{:keys [data-dir spec] :as ctx}]
+  [{:keys [spec] :as ctx}]
   (let [running (running? ctx)]
     {:running running
-     :current (and running (= spec (:spec (read-state data-dir))))
+     :current (and running (= spec (:spec (read-state ctx))))
      :image-present (image-present? ctx)}))
 
 (defn containerfile
@@ -643,17 +828,41 @@
     (when-not r (throw (ex-info "relay cannot find its Containerfile (resources/house)." {})))
     (str (fs/path (io/file r)))))
 
-(defn build!
-  "Builds the image, which needs the network, then restarts the container
-  if it was running, so it runs the new image. Returns {:restarted bool}."
-  [{:keys [house names] :as ctx}]
+(defn build-image!
+  "Builds the image, which needs the network. Every house of the data
+  directory runs it."
+  [{:keys [house names]}]
   (let [cf (containerfile)
         r (run-runner! (build-argv house names cf (str (fs/parent cf))) {:ms (* 30 60 1000) :limit 200000})]
     (when-not (zero? (:exit r))
-      (throw (ex-info (str "The shell's image did not build: " (runner-said r)) {:relay/usage true})))
-    (if (running? ctx)
-      (do (down! ctx) (up! ctx) {:restarted true})
-      {:restarted false})))
+      (throw (ex-info (str "The shell's image did not build: " (runner-said r)) {:relay/usage true})))))
+
+(defn- restart-if-running! [ctx]
+  (if (running? ctx)
+    (do (down! ctx) (up! ctx) true)
+    false))
+
+(defn build!
+  "Builds the image, then restarts the container if it was running, so it
+  runs the new image. Returns {:restarted bool}."
+  [ctx]
+  (build-image! ctx)
+  {:restarted (restart-if-running! ctx)})
+
+(defn build-all!
+  "Builds the image once, then restarts each of the houses `ctxs` that was
+  running. Returns {:restarted [house-key ...]}."
+  [ctxs]
+  (build-image! (first ctxs))
+  {:restarted (vec (for [c ctxs :when (restart-if-running! c)] (:key c)))})
+
+(defn contexts
+  "A context for each house relay.edn calls for, in key order, or [] when
+  nothing has the shell."
+  [data-dir config]
+  (if (:house config)
+    (vec (for [k (keys (houses config))] (context data-dir config k)))
+    []))
 
 (defn- record-session!
   "Notes that a session holding `session-labels` is about to run a command,
@@ -661,20 +870,20 @@
   Every writer records before its command runs, so a command that reads
   the scratch labels again when it ends (scratch-labels) sees every
   session that could have written to scratch while it ran."
-  [data-dir session-labels]
-  (with-lock data-dir
+  [ctx session-labels]
+  (with-lock ctx
     (fn []
-      (let [st (read-state data-dir)
+      (let [st (read-state ctx)
             before (vec (:scratch-labels st))
             now (vec (sort (distinct (concat before session-labels))))]
         (when (and st (not= now before))
-          (write-state! data-dir (assoc st :scratch-labels now)))
+          (write-state! ctx (assoc st :scratch-labels now)))
         before))))
 
 (defn- scratch-labels
   "The scratch labels as they stand now, read under the lock."
-  [data-dir]
-  (with-lock data-dir #(vec (:scratch-labels (read-state data-dir)))))
+  [ctx]
+  (with-lock ctx #(vec (:scratch-labels (read-state ctx)))))
 
 (defn run-in-shell!
   "Runs one thing in the container for a session holding `session-labels`,
@@ -686,15 +895,15 @@
   :labels :sources} (provenance); throws when the shell cannot be reached
   at all. sh! and relay.repl both run through it, so a result of either
   carries the same labels."
-  [{:keys [data-dir house spec] :as ctx} session-labels run]
+  [{:keys [house spec] :as ctx} session-labels run]
   (let [{:keys [timeout-seconds] :as h} (merge defaults house)
-        _ (when-not (= spec (:spec (read-state data-dir))) (up! ctx))
+        _ (when-not (= spec (:spec (read-state ctx))) (up! ctx))
         ;; What the command could copy into scratch: the session's own
         ;; labels and the untrusted folders'. Recorded before it runs, so
         ;; scratch keeps it whatever relay.edn says of the folders later.
         writes (:labels (provenance house session-labels))
         attempt (fn []
-                  (let [before (record-session! data-dir writes)]
+                  (let [before (record-session! ctx writes)]
                     [before (run)]))
         [before r] (let [[_ r :as first-try] (attempt)]
                      ;; A failure with the container gone means the command
@@ -706,7 +915,7 @@
         ;; session running beside it could have written there before it
         ;; ended. A container replaced meanwhile empties the second part,
         ;; never the first.
-        {:keys [labels sources]} (provenance house (concat before (scratch-labels data-dir)))]
+        {:keys [labels sources]} (provenance house (concat before (scratch-labels ctx)))]
     (when (:timed-out r)
       (throw (ex-info "The shell did not answer." {:relay/labels labels})))
     {:content (result-text (assoc r :timed-out (and (contains? #{124 137} (:exit r))
@@ -725,11 +934,13 @@
                         {:ms (* 1000 (+ timeout-seconds 30)) :limit output-limit}))))
 
 (defn scratch-labels-now
-  "The labels scratch holds now: the union of every session that ran
-  something in the container since it started. relay.edit refuses to
-  copy out of scratch while any of them names outside text."
-  [{:keys [data-dir]}]
-  (scratch-labels data-dir))
+  "The labels the house's scratch directory holds now: the union of every
+  session that ran something in its container since it started.
+  relay.edits refuses to copy out of scratch while any of them names
+  outside text. In a house of an :edit role only that role's own sessions
+  can have written there."
+  [ctx]
+  (scratch-labels ctx))
 
 (def max-file-bytes
   "The most bytes relay.edit takes from scratch in one file."

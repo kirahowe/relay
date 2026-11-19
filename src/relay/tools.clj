@@ -1191,22 +1191,29 @@
   [state config role-id]
   (= :script (get-in config [:harnesses (keyword (core/harness-of state config role-id)) :kind])))
 
+(defn- house-context
+  "The shell house the acting role works in (relay.shell/house-of): its
+  own when it is granted :edit, the shared one otherwise."
+  [sys actor]
+  (shell/context (:data-dir sys) (:config sys) (shell/house-of (:config sys) actor)))
+
 (defn shell-tool
-  "The `sh` tool, for a role granted :shell: a command run in the steward's
-  shell (relay.shell), its output read back by the role itself. It changes
-  nothing outside the container, whose own files are all in memory."
-  [config]
+  "The `sh` tool, for a role granted :shell: a command run in the role's
+  shell house (relay.shell), its output read back by the role itself. It
+  changes nothing outside the container, whose own files are all in
+  memory."
+  [config role-id]
   {:class :read
    :acp-kind "execute"
-   :description (shell/tool-description (:house config))
+   :description (shell/tool-description (shell/house-settings config (shell/house-of config role-id)))
    :parameters (obj {:command {:type "string" :description "The command, run with sh -c in /scratch."}}
                     "command")
-   :run (fn [sys _ session-labels {:keys [command]}]
+   :run (fn [sys actor session-labels {:keys [command]}]
           ;; Its sources are the mounted folders not marked trusted, which
           ;; may hold what a stranger wrote (relay.shell/provenance).
           ;; Scratch is no source of its own; its labels still say
           ;; everything scratch may hold.
-          (shell/sh! (shell/context (:data-dir sys) (:config sys)) session-labels command))})
+          (shell/sh! (house-context sys actor) session-labels command))})
 
 (defn files-tool
   "`files_move`, for a role granted :files: moves and renames inside the
@@ -1231,16 +1238,17 @@
 
 (defn repl-tool
   "`clojure_eval`, for a role granted :shell: evaluates Clojure in the REPL
-  that keeps running in the shell's container (relay.repl). Its results
-  carry exactly the labels and sources an sh result does."
-  [config]
+  that keeps running in the container of the role's shell house
+  (relay.repl). Its results carry exactly the labels and sources an sh
+  result does."
+  [config role-id]
   {:class :read
    :acp-kind "execute"
-   :description (repl/tool-description (:house config))
+   :description (repl/tool-description (shell/house-settings config (shell/house-of config role-id)))
    :parameters (obj {:code {:type "string" :description "The Clojure to evaluate, in the REPL's current namespace."}}
                     "code")
-   :run (fn [sys _ session-labels {:keys [code]}]
-          (repl/eval! (shell/context (:data-dir sys) (:config sys)) session-labels code))})
+   :run (fn [sys actor session-labels {:keys [code]}]
+          (repl/eval! (house-context sys actor) session-labels code))})
 
 (defn file-write-tool
   "`file_write`, for a role granted :edit: writes a file made in the
@@ -1472,15 +1480,15 @@
     (merge (into {} (filter #(holds? (:grant (val %))) builtin))
            (when (and (:shell (config/grants config role-id)) (:house config)
                       (not (config/public? config role-id)))
-             {"sh" (shell-tool config)
-              "clojure_eval" (repl-tool config)})
+             {"sh" (shell-tool config role-id)
+              "clojure_eval" (repl-tool config role-id)})
            (when-let [roots (and (not (config/public? config role-id))
                                  (seq (:edit (config/grants config role-id))))]
              {"file_write" (file-write-tool (vec roots))})
            (when-let [roots (and (not (config/public? config role-id))
                                  (seq (:files (config/grants config role-id))))]
-             {"files_move" (files-tool (vec roots) (mapv shell/mount-path (filter shell/mount-trusted? (:mounts (:house config))))
-                                     (shell/mount-paths (:house config)))
+             {"files_move" (files-tool (vec roots) (mapv shell/mount-path (filter shell/mount-trusted? (shell/place-mounts config)))
+                                     (mapv shell/mount-path (shell/place-mounts config)))
               "files_moves" files-moves-tool})
            (when (and (not (config/public? config role-id)) (seq (ingest/sources-for config role-id calendar-kinds)))
              {"your_calendar" your-calendar-tool})

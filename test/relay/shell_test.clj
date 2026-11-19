@@ -622,11 +622,11 @@
     (is (str/includes? (:ok r) "evil.example"))
     (is (= ["contaminated" "files:notes" "private"] (:labels r)))
     (testing "the tool says which folder it came from"
-      (is (= ["files:notes"] (:sources ((:run (tools/shell-tool (:config sys))) sys "hub" ["private"] {:command "true"})))))
+      (is (= ["files:notes"] (:sources ((:run (tools/shell-tool (:config sys) "hub")) sys "hub" ["private"] {:command "true"})))))
     (testing "a folder marked trusted is the operator's own"
       (let [sys (assoc-in sys [:config :house :mounts] [{:path (str *dir* "/notes") :trusted true}])]
         (is (= ["private"] (:labels (sh sys ["private"] "true"))))
-        (is (= [] (:sources ((:run (tools/shell-tool (:config sys))) sys "hub" ["private"] {:command "true"}))))))))
+        (is (= [] (:sources ((:run (tools/shell-tool (:config sys) "hub")) sys "hub" ["private"] {:command "true"}))))))))
 
 (deftest what-an-untrusted-folder-shaped-is-flagged-and-its-links-broken
   (let [sys (untrusted-data!)
@@ -661,7 +661,7 @@
     (is (= ["contaminated" notes-label "private"]
            (:labels (sh sys ["private"] (str "cp " *dir* "/notes/todo.txt copied.txt")))))
     (is (= ["contaminated" notes-label "private"]
-           (vec (:scratch-labels (edn/read-string (slurp (str *dir* "/data/shell/container.edn"))))))
+           (vec (:scratch-labels (edn/read-string (slurp (str *dir* "/data/shell/shared/container.edn"))))))
         "recorded in scratch, not only in the result")
     (testing "with the folder trusted but the container the same, the copy is still outside text"
       (let [trusted (assoc-in (:config sys) [:house :mounts] [{:path (str *dir* "/notes") :trusted true}])

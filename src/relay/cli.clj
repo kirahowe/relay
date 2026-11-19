@@ -204,12 +204,15 @@ Every command needs the data directory, from --data <dir> or from the file
                                       a file changed since stays, and is named.
                                       A number from relay edits restores that
                                       file as it was, or refuses if it changed since
-  relay house build|up|down|remove|status
-                                      the steward's shell, from relay.edn's :house:
-                                      build its image (this needs the network),
-                                      start it, stop it, stop it and delete its
-                                      image, or say how it is and what it sees
-                                      (the tick starts it when it is missing)
+  relay house build|remove|up|down|status [<role>]
+                                      the shell, from relay.edn's :house. Roles
+                                      with :shell share one; a role with :edit
+                                      has a shell of its own. build the image
+                                      every shell runs (this needs the network),
+                                      remove all shells and the image; up, down
+                                      and status take a role and act on the
+                                      shell it works in, or on all of them
+                                      (the tick starts each when it is missing)
   relay changes [-n <count>]          the latest changes roles made to how they
                                       work (skills, routines, notes, roles),
                                       with the number a daily note gave each
@@ -596,36 +599,93 @@ id public too.")
             :item [:string] :row [:string] :column [:string] :state :string :seen :long :archived :boolean
             :path :string :value :string :surface :string}})
 
+(defn- cap [s] (str (str/upper-case (subs s 0 1)) (subs s 1)))
+
+(defn- house-contexts
+  "The shell houses `relay house <sub> [<role>]` acts on: the house `role`
+  works in, or every house relay.edn calls for. With no role holding the
+  shell there is no house to name, so the shared one stands in: the image
+  can still be built and the shell tried before a role is granted it."
+  [sys role]
+  (let [config (:config sys)
+        all (shell/contexts (:data-dir sys) config)]
+    (cond
+      (nil? role) (if (seq all) all [(shell/context (:data-dir sys) config)])
+      (not (some #{role} (shell/shell-roles config)))
+      (fail! (str "Role " role " has no :shell, so it works in no shell. relay house status says which"
+                  " roles have one."))
+      :else [(shell/context (:data-dir sys) config (shell/house-of config role))])))
+
 (defn- house!
-  "relay house build|up|down|status."
-  [sys [sub]]
-  (let [ctx #(shell/context (:data-dir sys) (:config sys))]
+  "relay house build|up|down|remove|status [<role>]. A role with :edit has
+  a shell house of its own, so `up`, `down` and `status` take the role
+  whose house is meant; with none they act on every house. `build` and
+  `remove` act on the image, which every house shares, so they take no
+  role."
+  [sys [sub role]]
+  (let [config (:config sys)
+        keys-in-use (vec (keys (shell/houses config)))
+        label #(shell/house-label (:key %) keys-in-use)
+        mounts-of #(get-in % [:house :mounts])
+        sees (fn [c]
+               (if (seq (mounts-of c))
+                 (cons "It sees, read-only:"
+                       (map #(str "  " (shell/mount-path %) (when (shell/mount-trusted? %) " (trusted)")) (mounts-of c)))
+                 ["It sees none of your folders: it has no mounts."]))]
+    (when (and role (#{"build" "remove"} sub))
+      (fail! (str "relay house " sub " takes no role: the image is shared by every shell. Use relay house up|down|status "
+                  role " for one role's shell.")))
     (case sub
-      "build" (let [{:keys [restarted]} (shell/build! (ctx))]
-                (result 0 (if restarted "Built the shell's image, and restarted the shell with it." "Built the shell's image.")))
-      "up" (result 0 (case (shell/up! (ctx)) :running "The shell is already running." :started "Started the shell."))
-      "down" (result 0 (case (shell/down! (ctx)) :stopped "Stopped the shell. Its scratch files are gone." :absent "The shell was not running."))
-      "remove" (let [{:keys [container image]} (shell/remove! (ctx))]
-                 (result 0 (str (case container :stopped "Stopped the shell" :absent "The shell was not running")
+      "build" (let [ctxs (house-contexts sys nil)
+                    {:keys [restarted]} (shell/build-all! ctxs)]
+                (result 0 (cond
+                            (empty? restarted) "Built the shell's image."
+                            (and (= 1 (count ctxs)) (= 1 (count restarted))) "Built the shell's image, and restarted the shell with it."
+                            :else (str "Built the shell's image, and restarted "
+                                       (str/join " and " (map #(shell/house-label % keys-in-use) restarted)) " with it."))))
+      "up" (apply result 0
+                  (for [c (house-contexts sys role)]
+                    (case (shell/up! c)
+                      :running (str (cap (label c)) " is already running.")
+                      :started (str "Started " (label c) "."))))
+      "down" (apply result 0
+                    (for [c (house-contexts sys role)]
+                      (case (shell/down! c)
+                        :stopped (str "Stopped " (label c) ". Its scratch files are gone.")
+                        :absent (str (cap (label c)) " was not running."))))
+      "remove" (let [ctxs (house-contexts sys nil)
+                     retired (shell/retire-stale! (:data-dir sys) config)
+                     {:keys [containers image]} (shell/remove-all! ctxs)
+                     stopped (filter (fn [[_ v]] (= :stopped v)) containers)]
+                 (result 0 (str (if (seq containers)
+                                  (if (seq stopped)
+                                    (str "Stopped " (str/join " and " (map #(shell/house-label (key %) keys-in-use) stopped)))
+                                    (str (cap (label (first ctxs))) " was not running"))
+                                  "Nothing was running")
+                                (when (seq retired) (str " (and removed " (count retired) " left from a role that no longer has its own)"))
                                 (case image
                                   :removed ", and removed its image. relay house build makes it again."
                                   :absent ", and it has no image."
-                                  :kept (str ". Its image " (get-in (ctx) [:house :image])
+                                  :kept (str ". Its image " (get-in (first ctxs) [:house :image])
                                              " is named in relay.edn, so it is kept.")))))
-      "status" (let [c (ctx)
-                     {:keys [running current image-present]} (shell/status c)
-                     mounts (get-in c [:house :mounts])]
-                 (apply result 0
-                        (cond
-                          (and running current) "The shell is running."
-                          running "The shell is running with older settings. relay house up restarts it."
-                          (not image-present) "The shell is not running, and its image is not built. Run relay house build."
-                          :else "The shell is not running. relay house up starts it.")
-                        (if (seq mounts)
-                          (cons "It sees, read-only:"
-                                (map #(str "  " (shell/mount-path %) (when (shell/mount-trusted? %) " (trusted)")) mounts))
-                          ["It sees none of your folders: :house has no :mounts."])))
-      (fail! "usage: relay house build|up|down|remove|status"))))
+      "status" (let [ctxs (house-contexts sys role)
+                     lines (fn [c]
+                             (let [{:keys [running current image-present]} (shell/status c)]
+                               (concat
+                                [(cond
+                                   (and running current) (str (cap (label c)) " is running.")
+                                   running (str (cap (label c)) " is running with older settings. relay house up"
+                                                (when (shell/house-role (:key c)) (str " " (shell/house-role (:key c))))
+                                                " restarts it.")
+                                   (not image-present) (str (cap (label c)) " is not running, and its image is not built. Run relay house build.")
+                                   :else (str (cap (label c)) " is not running. relay house up"
+                                              (when (shell/house-role (:key c)) (str " " (shell/house-role (:key c))))
+                                              " starts it."))]
+                                (when-let [rs (and (next keys-in-use) (seq (get (shell/houses config) (:key c))))]
+                                  [(str "It is used by: " (str/join ", " rs) ".")])
+                                (sees c))))]
+                 (apply result 0 (mapcat lines ctxs)))
+      (fail! "usage: relay house build|up|down|remove|status [<role>]"))))
 
 (defn- run-routine!
   "relay routine run [<role>] <name>: sends the routine's run now, as the
@@ -807,7 +867,7 @@ id public too.")
   [sys]
   (let [config (:config sys)]
     (when (shell/image-check? config)
-      (let [present (try (shell/image-present? (shell/context (:data-dir sys) config))
+      (let [present (try (shell/image-present? (or (first (shell/contexts (:data-dir sys) config)) (shell/context (:data-dir sys) config)))
                          (catch Exception e {:error (or (ex-message e) (str (class e)))}))]
         (some-> (shell/image-notice config present) vector)))))
 
@@ -1015,7 +1075,7 @@ id public too.")
       "house" (house! sys more)
       "calendar" (calendar! sys more opts)
       "moves" (lines (files/calls-lines (core/move-calls (state)) zone))
-      "edits" (lines (edit/call-lines (core/edit-calls (state)) zone))
+      "edits" (lines (edit/call-lines (core/edit-calls (state)) zone #(edits/read-notes (:data-dir sys) %)))
       "undo" (let [[n & names] more
                    id (some-> n parse-long)
                    usage "usage: relay undo <move> [<file>...], a number from relay moves, and the files of it to put back"]

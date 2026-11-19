@@ -28,13 +28,18 @@
 
 (def ^:private stopped (delay (some-> container-bin service/stopped)))
 
-(defn- settings [folder]
+(defn- settings
+  "Books edits `folder` and works in a shell of its own, which mounts the
+  folder without :house naming it; the steward shares the house's
+  untrusted `downloads` mount (relay#385)."
+  [folder downloads]
   {:timezone "UTC"
    :default-harness :agentloop
    :harnesses {:agentloop {:kind :agentloop :api-key-command ["true"] :bin "/nonexistent/agentloop"}}
-   :house {:runner [container-bin] :mounts [{:path folder :trusted true}]
+   :house {:runner [container-bin] :mounts [downloads]
            :timeout-seconds 170 :cpus 2 :memory "2G"}
-   :grants {"books" {:shell true :edit [folder]}}})
+   :grants {"books" {:shell true :edit [folder]}
+            "steward" {:shell true}}})
 
 (defn- fixture [n] (slurp (str "test/fixtures/sheets/" n ".txt")))
 
@@ -62,13 +67,16 @@
     (let [dir (str (fs/real-path (fs/create-temp-dir {:prefix "relay-repl-live"})))
           data (str dir "/data")
           folder (str dir "/finance")
-          _ (do (fs/create-dirs folder) (log/init! data)
-                (spit (str data "/relay.edn") (pr-str (settings folder))))
+          downloads (str dir "/downloads")
+          _ (do (fs/create-dirs folder) (fs/create-dirs downloads) (log/init! data)
+                (spit (str data "/relay.edn") (pr-str (settings folder downloads))))
           sys (inbound/system data)
-          ctx (shell/context data (:config sys))
+          ctx (shell/context data (:config sys) (shell/house-of (:config sys) "books"))
+          steward-ctx (shell/context data (:config sys) (shell/house-of (:config sys) "steward"))
           ev (fn [code] (tools/call! sys "books" "clojure_eval" {:code code} ["private"] "c" nil))
           sh (fn [command] (tools/call! sys "books" "sh" {:command command} ["private"] "c" nil))]
       (inbound/submit! sys {:type :role/add :actor "operator" :args {:id "books" :title "Books" :instructions "x"}})
+      (inbound/submit! sys {:type :role/add :actor "operator" :args {:id "steward" :title "Steward" :instructions "x"}})
       (try
         (is (= {:restarted false} (shell/build! ctx)) "the image builds, fetching the REPL's libraries")
         (is (= :started (shell/up! ctx)))
@@ -146,16 +154,30 @@
         (testing "the write tool cannot be pointed at what is not scratch"
           (let [r (tools/call! sys "books" "file_write" {:from "/etc/passwd" :to (str folder "/x.csv")} ["private"] "c" nil)]
             (is (re-find #"not under /scratch" (str (:error r))) (pr-str r))))
-        (testing "scratch that has held outside text stops the writes"
+        (testing "each role's shell sees its own folders and nothing of the other's"
+          (is (= :started (shell/up! steward-ctx)))
+          (is (not (str/includes? (:ok (sh (str "ls " folder))) "No such file")) "Books sees its folder")
+          (is (str/includes? (:ok (sh (str "ls " downloads))) "No such file") "and not the steward's untrusted mount")
+          (let [r (tools/call! sys "steward" "sh" {:command (str "ls " folder)} ["private"] "c" nil)]
+            (is (str/includes? (:ok r) "No such file") "the steward does not see Finance"))
+          (let [r (tools/call! sys "steward" "sh" {:command (str "ls " downloads)} ["private"] "c" nil)]
+            (is (= ["contaminated" "files:downloads" "private"] (:labels r)) "its own results are outside text")))
+        (testing "a steward that ran a command in its shell does not stop Books writing"
+          (tools/call! sys "steward" "sh" {:command "echo x > /scratch/leak.csv"} ["private" "contaminated" "mail:eve@example.org"] "c" nil)
+          (sh "echo a,b > /scratch/m.csv")
+          (is (:ok (tools/call! sys "books" "file_write" {:from "/scratch/m.csv" :to (str folder "/m.csv")} ["private"] "c" nil)))
+          (let [r (tools/call! sys "books" "file_write" {:from "/scratch/leak.csv" :to (str folder "/leak.csv")} ["private"] "c" nil)]
+            (is (:error r) "the steward's file is not in Books' scratch")
+            (is (not (fs/exists? (str folder "/leak.csv"))))))
+        (testing "scratch of Books' own that has held outside text stops the writes"
           (sh "echo a,b > /scratch/n.csv")
           (is (:ok (tools/call! sys "books" "file_write" {:from "/scratch/n.csv" :to (str folder "/n.csv")} ["private"] "c" nil)))
-          (sh "true")
-          (let [cx (assoc-in sys [:config :house :mounts] [(str dir "/finance")])
-                dirty (tools/call! cx "books" "sh" {:command "echo x > /scratch/y.csv"} ["private" "contaminated"] "c" nil)]
+          (let [dirty (tools/call! sys "books" "sh" {:command "echo x > /scratch/y.csv"} ["private" "contaminated"] "c" nil)]
             (is (:ok dirty))
             (let [r (tools/call! sys "books" "file_write" {:from "/scratch/y.csv" :to (str folder "/y.csv")} ["private"] "c" nil)]
               (is (re-find #"held text from outside" (str (:error r))) (pr-str r)))))
         (finally
           (shell/run-runner! (shell/remove-argv (:house ctx) (:names ctx)) {:ms 60000})
+          (shell/run-runner! (shell/remove-argv (:house steward-ctx) (:names steward-ctx)) {:ms 60000})
           (shell/run-runner! [container-bin "image" "rm" (:image (:names ctx))] {:ms 60000})
           (fs/delete-tree dir))))))

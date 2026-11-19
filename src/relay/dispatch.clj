@@ -924,9 +924,14 @@
      ;; A shell that will not start stops nothing else: the reason goes
      ;; to the tick's log, and `relay house status` says it.
      (when (:house config)
-       (try (shell/up! (shell/context (:data-dir sys) config))
+       (try (shell/retire-stale! (:data-dir sys) config)
             (catch Exception e
-              (binding [*out* *err*] (println "relay tick: the shell is not running:" (ex-message e))))))
+              (binding [*out* *err*] (println "relay tick: a shell no role needs any more was not removed:" (ex-message e)))))
+       ;; Each house on its own, so one that will not start stops no other.
+       (doseq [k (keys (shell/houses config))]
+         (try (shell/up! (shell/context (:data-dir sys) config k))
+              (catch Exception e
+                (binding [*out* *err*] (println (str "relay tick: " (shell/house-label k (keys (shell/houses config))) " is not running:") (ex-message e)))))))
      ;; What came in from outside becomes memos before anyone is woken,
      ;; so the role that reads them is woken by this tick.
      (when (seq (:ingest config))
