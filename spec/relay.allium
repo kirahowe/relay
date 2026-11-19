@@ -385,6 +385,7 @@ enum Label { private | contaminated }
 enum FactChange { added | superseded | corrected | retracted }
 enum CalendarChange { added | changed | removed }
 enum MoveStatus { moving | moved }
+enum WriteStatus { writing | written | failed }
 enum ReminderCallStatus { changing | changed | failed }
 enum CardKind { checklist | tracker | note | surface }
 enum CardStatus { active | archived }
@@ -493,6 +494,12 @@ entity Role {
     -- own moves with files_moves. Separate from the shell's read-only
     -- mounts. Never a public role's.
     files: List<String>
+    -- Granted :edit in the settings: the folders whose files the role may
+    -- change with file_write (WriteFile), a file it made in the shell's
+    -- scratch directory. Separate from files, which only moves. Never a
+    -- public role's, and only with :shell. Refused for any role that can
+    -- read outside text (RolesAreSplitByTask).
+    edit: List<String>
     -- The wake to carry on from, when the last one was cut short.
     interrupted_wake: Wake?
     -- Set when a wake's MCP tools could not be set up, until a wake of
@@ -1039,6 +1046,27 @@ entity MoveCall {
     stopped: String?
     -- The folders the moves left empty, which relay never removes.
     emptied: List<String>
+}
+
+entity WriteCall {
+    -- One file_write call. The id is the seq of its edit/writing event,
+    -- recorded before the file changes; edit/written or edit/failed
+    -- records what happened. A call relay never finished stays writing,
+    -- and undo then tells the operator to check the file by hand.
+    actor: Role
+    -- The real path written, inside one of the actor's edit folders.
+    target: String
+    existed: Boolean
+    -- Size and SHA-256 of the file before (when it existed) and after.
+    before: Fingerprint?
+    after: Fingerprint
+    -- The scratch path it was read from.
+    from: String
+    status: WriteStatus
+    undone: Boolean
+    -- Kept in the data directory: edits/<id>/original (when the file
+    -- existed) and edits/<id>/written.
+    why: String?
 }
 
 value MovePlan {
@@ -3736,6 +3764,62 @@ rule ServeCalendarFeed {
 
 -- Organizing files
 
+rule WriteFile {
+    when: FileWriteRequested(caller, from, to)
+
+    -- relay's own code writes the file on the host; the model and the
+    -- container never touch the disk. relay reads `from` out of the
+    -- shell's scratch directory itself, as bytes.
+    requires: caller.kind = role and not caller.role.is_public and caller.role.edit.count > 0
+    requires: not outside(caller.labels)
+        -- The backstop of RolesAreSplitByTask: a session that holds any
+        -- outside label never writes.
+    requires: not outside(shell_scratch_labels)
+        -- Scratch may hold what a session of another role read.
+    requires: is_plain_scratch_file(from)
+        -- links resolved inside the container, and still under /scratch
+    requires: roots_pass_place_checks(caller.role.edit)
+    requires: target_allowed(to, caller.role.edit)
+        -- real(to) lies inside one of the folders and is none of them;
+        -- it is a plain file or nothing, never a link, and its folder
+        -- exists
+    requires: content_matches(to, from)
+        -- the name ends in csv, xlsx or ods; xlsx and ods are zip
+        -- archives, csv is UTF-8 text with no NUL; not empty, at most
+        -- 50 MB
+
+    ensures: WriteCall.created(actor: caller.role, target: real(to), status: written)
+        -- recorded as writing, with the fingerprints, before anything
+        -- changes; the old bytes and the new are kept in the data
+        -- directory; the file is replaced by renaming a temporary file
+        -- over it (permissions kept), or linked into place when new, so
+        -- a stop leaves the old file or the new; then recorded as
+        -- written, after reading the file back
+
+    @guidance
+        -- No press is asked. Both events carry the session's labels and
+        -- private, since the paths are the operator's.
+}
+
+rule UndoWrite {
+    when: WriteUndoRequested(call)
+    -- Asked by the operator, with relay undo or _relay/undo, which take
+    -- the number of a write as they take a move's.
+
+    requires: call.status = written and not call.undone
+    requires: unchanged_since(call)
+        -- the target is a plain file at its real path whose fingerprint
+        -- is call.after; changed since, moved, gone or swapped for a
+        -- link: refused with why, nothing touched
+    requires: call.existed implies kept_original_fingerprint(call) = call.before
+
+    ensures: call.undone = true
+        -- an existing file is restored byte for byte from the kept
+        -- original; a file the write made is removed, the written bytes
+        -- staying in the data directory. The role is sent a memo, so it
+        -- does not describe the file as it was after its write.
+}
+
 rule MoveFiles {
     when: FilesMoveRequested(caller, moves)
 
@@ -4571,6 +4655,39 @@ invariant StewardShell {
             ("contaminated" in result.labels
              and result.sources = result.container.untrusted_mounts.map(m => mount_label(m)))
         result.container.untrusted_mounts = [] implies result.sources = []
+}
+
+invariant RolesAreSplitByTask {
+    -- decision 14. A role granted :edit never reads outside text, so its
+    -- sessions are never contaminated and a write into a trusted folder
+    -- needs no extra rule. relay.edn is refused when such a role is
+    -- public, has no :shell, or has any of: a tool whose labels include
+    -- contaminated, or an egress tool; an :ingest source routed to it
+    -- (mail, GitHub, calendar, reminders); an untrusted shell mount; or
+    -- others' writing (the dead letter handler, :may-add, the daily
+    -- note's writer). Every role with :shell shares one container, REPL
+    -- and scratch directory, so the same test applies to every other
+    -- role with :shell, and the house's mounts count for all. A memo
+    -- carrying outside text is not delivered to such a role. A role that needs an answer from outside text asks
+    -- another role; relay has no role-to-role ask yet.
+    for role in Roles where role.edit != []:
+        not role.is_public
+        and role.has_shell
+        and not reads_outside_text(role)
+    for call in WriteCalls:
+        not outside(call.labels)
+        and inside(call.target, call.actor.edit)
+}
+
+invariant EveryWriteCanBeUndone {
+    -- Before replacing a file relay keeps its old bytes; undoing a write
+    -- whose file is unchanged since restores them exactly, and undoing
+    -- every write of a file in reverse order restores the first. What
+    -- comes back is the bytes, the permissions and the extended
+    -- attributes (Finder tags); relay ready lists each write with its
+    -- undo number.
+    for call in WriteCalls where call.status = written:
+        call.existed implies kept_original_fingerprint(call) = call.before
 }
 
 invariant NothingTheStewardDoesDestroys {

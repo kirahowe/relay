@@ -1014,6 +1014,12 @@ tools, each one a `relay tool <name>` call made as that role:
   `:may-add`
 - `sh`, for a house role granted `:shell`: a command run in the steward's
   shell, a Linux container with no network (see The steward's shell)
+- `clojure_eval`, for a house role granted `:shell`: Clojure evaluated in a
+  REPL that keeps running in the steward's shell (see Working on
+  spreadsheets)
+- `file_write`, for a house role granted `:edit`: writes a file the role
+  made in the shell's scratch directory into a folder you chose, which you
+  can undo (see Working on spreadsheets)
 - `files_move`, for a house role granted `:files`: moves and renames
   inside the folders you chose, which you can undo (see Organizing files)
 - `files_moves`, for the same role: its own moves as they stand now,
@@ -1509,8 +1515,8 @@ it is. Do not rely on such a value for integrity.
 An optional `<data>/AGENTS.md` adds the operator's own instructions to
 every role's system prompt, except a public role's (see below).
 
-A role's grants are `:tools`, `:may-add`, `:public`, `:shell` and
-`:files`, and relay refuses any other key, so a typo cannot change what
+A role's grants are `:tools`, `:may-add`, `:public`, `:shell`, `:files`
+and `:edit`, and relay refuses any other key, so a typo cannot change what
 a role may hold. relay.edn's top-level keys are checked the same way: a
 key relay does not know is refused, with the one you most likely meant
 (see Upgrading). So are a tool's: `:comand` in a tool is refused with
@@ -1740,8 +1746,12 @@ The container and its image are named after the data directory, so two
 data directories never share one. On macOS, start Apple's container
 service first with `container system start`. `relay house build` builds the image
 from `resources/house/Containerfile` (Alpine with coreutils, find, grep,
-rg, awk, sed, python3, sqlite3, jq, pdftotext, file, tar and zip); that
-needs the network, running it does not. `relay house up` starts the
+rg, awk, sed, python3, sqlite3, jq, pdftotext, file, tar and zip, and a JDK
+with the Clojure CLI and the libraries of the REPL, see Working on
+spreadsheets); that needs the network and takes a few minutes the first time,
+running it does not. The container's main process is the image's own
+`relay-house-start`, which keeps the REPL running, so an image built before
+the REPL needs `relay house build` again. `relay house up` starts the
 shell, `relay house down` removes it with its scratch files, `relay
 house remove` does that and deletes the image too, so a data directory
 you are done with leaves nothing behind, and `relay house status` says
@@ -1773,6 +1783,108 @@ of how the container runs, so changing it starts a new container with an
 empty scratch. relay reads those labels when a
 command starts and again when it ends, so a command that runs while
 another session writes to scratch carries that session's labels too.
+
+### Working on spreadsheets
+
+A house role can work on a workbook you already have, and in time own
+the finances it was built for. Two things make that possible, and one rule
+keeps it safe.
+
+**A Clojure REPL in the shell.** The shell's image carries a JDK, the
+Clojure CLI, noj (tablecloth, tech.ml.dataset and dataset-io, which brings
+Apache POI), docjure and ODF Toolkit's odfdom. `relay house build` fetches
+them into the image, which needs the network and is the only time they are
+fetched: the container runs with no network. A REPL keeps running in the
+container (nREPL on its own loopback), and a role granted `:shell` reaches
+it with the `clojure_eval` tool. The tool is ClojureMCP's REPL tool: the
+MCP server runs inside the container, relay starts it for each call
+through the runner's `exec` over stdio, asks for `clojure_eval` and
+nothing else, and ClojureMCP's file and shell tools are not enabled. relay
+composes every argument the runner gets, and the model's code travels only
+as data on that connection. A result carries exactly the labels and sources
+an `sh` result does: your files are private, an untrusted mount
+contaminates, and what any session could have left in scratch carries over
+(see The steward's shell). A REPL that does not answer in `:timeout-seconds`
+is an error, not a hang. An evaluation that runs on past it is stopped
+by ClojureMCP, not killed: `relay house down` and the next call start a
+fresh REPL.
+
+**An edit grant and a write tool.** `:edit` is a second grant, separate
+from `:files`, which only moves:
+
+```clojure
+:house {:mounts [{:path "/Users/you/Documents/Finance" :trusted true}]}
+:grants {"books" {:shell true
+                  :edit ["/Users/you/Documents/Finance"]}}
+```
+
+The role reads the workbook from the shell (mount the folder, `:trusted
+true`), works on a copy in `/scratch`, and hands the result to
+`file_write` with the full path it belongs at. relay's own code, on the
+Mac, writes it: never the model, never the container. A write makes a new
+file or replaces one, and the file is a CSV, an xlsx or an ODS (the name
+ends in `.csv`, `.xlsx` or `.ods`, and the bytes are text or a zip
+archive). No press is asked, because everything about it is kept:
+
+- relay keeps the old bytes in the data directory
+  (`edits/<number>/original`, and the new bytes beside them);
+- the log records the write with a number, the file before and after, and a
+  fingerprint of each (size and SHA-256), as a move is recorded, once
+  before anything changes and once after;
+- `relay edits` lists the writes, and `relay undo <number>` restores the
+  original exactly (its bytes, permissions and extended attributes such as
+  Finder tags), or removes a file the write made. If the file
+  changed since the write (you edited it, moved it, or swapped it), undo
+  refuses, says why and touches nothing; the files of two writes to one
+  file go back newest first. The role that wrote gets a memo;
+- `relay ready` and the client's inbox list each write with its undo
+  number, so a write you did not ask for is in front of you, not only in
+  `relay edits`.
+
+The walls are the move tool's: relay refuses `:edit` for a public role, and
+a folder that is, holds or sits inside a secret, the home directory, the
+data directory or the data volume. Every path is taken with its links
+resolved and must be inside one of your folders, never the folder itself,
+never a symbolic link, and its folder must exist already. A write is
+atomic: a temporary file beside the target is renamed over it, or linked
+into place when the file is new, so a stop leaves the old file or the new
+one. relay reads the file out of `/scratch` itself, as bytes, and only
+from there.
+
+**Roles are split by task, and relay enforces it.** A role with `:edit`
+never reads outside text. relay refuses the grant in `relay.edn` for a role
+that has any of: a tool whose `:labels` include `"contaminated"` (the web,
+a connection or MCP tool whose results are outside text), a source
+in `:ingest` routed to it (mail, GitHub, a calendar, reminders), an
+untrusted shell mount, or other roles' writing (it is the
+`:dead-letter-handler`, it may add roles, or it writes the daily note).
+It also needs `:shell`, since the tool takes files made there. Every role
+with `:shell` shares one container, one REPL and one scratch directory, so
+the same test applies to each of them: relay refuses `:edit` while any
+other role with `:shell` has such a tool, source or role, and the house's
+`:mounts` count for all of them. If a Downloads folder is mounted
+untrusted, no role may edit until you take it out or mark it `:trusted
+true`. Such a role's sessions are therefore never contaminated by what it
+reads, nor by what a sibling shell reads, and a write into
+a trusted folder needs no further rule. As a backstop, a write is refused
+outright, in the tool and again in the log's rules, while the session holds
+any outside label or the shell's scratch directory has ever held text from
+outside (a session of another role that read a stranger's mail and then
+used the shell leaves that mark until the shell restarts: `relay house
+down`). When such a role needs an answer from outside text, it asks
+another role, and the answer comes back as a typed value or an id for free
+text that only you read. relay has no role-to-role ask yet. A memo
+that carries outside text (from a role whose session holds it, or from a
+public role) is not delivered to a role with `:edit`: the sender is told
+so. Memos from you and from roles with only your own text go through.
+
+`resources/AGENTS.md` ("Working on a spreadsheet") tells a role how: read and
+compute with tablecloth, change cells through POI (xlsx) or odfdom (ODS) so
+formulas, formatting and other sheets survive, since tablecloth and
+tech.ml.dataset cannot write an xlsx and a CSV written from values would
+lose them, force a recalculation after an edit, save to scratch, then
+`file_write`. The live test checks that path on an artificial xlsx and
+ODS: one edited cell, and every other cell, formula and style unchanged.
 
 ### Organizing files
 
