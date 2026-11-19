@@ -198,7 +198,7 @@
            (= (count volumes) (count (:mounts house)))
            (every? #(str/ends-with? % ":ro") volumes)
            (= (set (map #(str % ":" % ":ro") paths)) (set volumes))
-           (= ["sleep" "infinity"] (take-last 2 argv))))))
+           (= [shell/start-command] (take-last 1 argv))))))
 
 (def gen-data-path
   (gen/fmap #(str "/" (str/join "/" %))

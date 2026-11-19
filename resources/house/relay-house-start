@@ -1,0 +1,12 @@
+#!/bin/sh
+# The container's main process (relay.shell run-argv). It keeps a Clojure
+# REPL running on the container's own loopback, restarting it if it stops,
+# and otherwise sleeps. Nothing here listens outside the container.
+(
+  while :; do
+    java -XX:MaxRAMPercentage=60 -cp "$(cat /opt/house/classpath)" \
+      clojure.main -m nrepl.cmdline --bind 127.0.0.1 --port 7888 >/dev/null 2>&1
+    sleep 2
+  done
+) &
+exec sleep infinity

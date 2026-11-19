@@ -1,0 +1,16 @@
+;; What the steward's REPL has on its classpath. The image build fetches
+;; every one of these once; the container has no network, so nothing is
+;; fetched when it runs (relay.shell).
+{:mvn/local-repo "/opt/house/m2"
+ :deps {org.clojure/clojure {:mvn/version "1.12.1"}
+        nrepl/nrepl {:mvn/version "1.3.1"}
+        ;; tablecloth and tech.ml.dataset read a sheet as values;
+        ;; dataset-io brings Apache POI, which changes cells in an xlsx.
+        org.scicloj/noj {:mvn/version "2-beta24"}
+        dk.ative/docjure {:mvn/version "1.22.0"}
+        ;; ODS: changes cells and keeps formulas and styles.
+        org.odftoolkit/odfdom-java {:mvn/version "0.12.0"}}
+ :aliases
+ {;; ClojureMCP is the way roles reach the REPL (clojure_eval, and only
+  ;; that: relay.repl asks for no other tool).
+  :mcp {:extra-deps {io.github.bhauman/clojure-mcp {:git/sha "2b0213f079ab59e3b204c539ead12b63db54e223"}}}}}

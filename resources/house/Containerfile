@@ -1,13 +1,28 @@
 # The steward's shell: a small Linux with the usual tools for reading and
-# sorting files. relay runs it with no network, a read-only root, Kira's
-# files mounted read-only and a scratch directory in memory (relay.house).
-# Building needs the network, to fetch the packages; running never does.
+# sorting files, and a Clojure REPL for working on spreadsheets. relay runs
+# it with no network, a read-only root, Kira's files mounted read-only and
+# a scratch directory in memory (relay.shell). Building needs the network,
+# to fetch the packages and the libraries; running never does.
 FROM docker.io/library/alpine:3.20
 
 RUN apk add --no-cache coreutils findutils grep ripgrep gawk sed python3 \
         sqlite jq poppler-utils file tar zip unzip util-linux \
+        openjdk21-jdk git curl bash \
     && adduser -D -u 1000 -h /scratch -s /bin/sh steward
+
+RUN curl -fsSL -o /tmp/clojure-install.sh \
+        https://github.com/clojure/brew-install/releases/download/1.12.0.1530/linux-install.sh \
+    && chmod +x /tmp/clojure-install.sh && /tmp/clojure-install.sh && rm /tmp/clojure-install.sh
+
+# Everything the REPL needs is fetched here, into the image. The classpath
+# is written out so the container starts the REPL with java directly.
+ENV GITLIBS=/opt/house/gitlibs CLJ_CONFIG=/opt/house/clj-config CLJ_CACHE=/tmp/clj-cache
+COPY deps.edn /opt/house/deps.edn
+RUN cd /opt/house && clojure -P -A:mcp && clojure -Spath -A:mcp > /opt/house/classpath
+
+COPY relay-house-start relay-house-mcp /usr/local/bin/
+RUN chmod 755 /usr/local/bin/relay-house-start /usr/local/bin/relay-house-mcp
 
 USER steward
 WORKDIR /scratch
-CMD ["sleep", "infinity"]
+CMD ["relay-house-start"]

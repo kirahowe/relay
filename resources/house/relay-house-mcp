@@ -1,0 +1,13 @@
+#!/bin/sh
+# ClojureMCP's REPL tool, on stdio, for relay.repl. relay starts it with
+# the runner's exec, one call at a time; it connects to the REPL that
+# relay-house-start keeps running. Only clojure_eval is enabled.
+i=0
+while ! nc -z 127.0.0.1 7888 2>/dev/null; do
+  i=$((i + 1))
+  if [ "$i" -gt 240 ]; then echo "the REPL did not start" >&2; exit 1; fi
+  sleep 0.5
+done
+exec java -XX:MaxRAMPercentage=25 -cp "$(cat /opt/house/classpath)" clojure.main -e \
+  '(require (quote clojure-mcp.main))
+   (clojure-mcp.main/start {:port 7888 :config-profile :repl :enable-tools [:clojure_eval] :project-dir "/scratch"})'

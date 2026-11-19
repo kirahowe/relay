@@ -306,6 +306,19 @@
      :container (str "relay-shell-" h)
      :image (or (:image house) (str "relay-shell-" h ":latest"))}))
 
+(def start-command
+  "What the container runs as its main process: the image's own script,
+  which keeps the REPL running (resources/house/relay-house-start) and
+  sleeps."
+  "relay-house-start")
+
+(def mcp-command
+  "The image's script that starts ClojureMCP's REPL tool on stdio, which
+  connects to the REPL start-command keeps (resources/house/relay-house-mcp)."
+  "relay-house-mcp")
+
+(def repl-port "Where the REPL listens, on the container's own loopback." 7888)
+
 (defn run-argv
   "The command that starts the container. Every option is relay's:
   no network, a read-only root, scratch and /tmp in memory, and each
@@ -321,7 +334,7 @@
         (into (when cpus ["--cpus" (str cpus)]))
         (into (when memory ["--memory" memory]))
         (into (mapcat (fn [[source target]] ["--volume" (str source ":" target ":ro")]) mounts))
-        (into [image "sleep" "infinity"]))))
+        (into [image start-command]))))
 
 (defn exec-argv
   "The command that runs `command` with sh in the container, as the
@@ -332,6 +345,29 @@
   (into (vec (:runner (merge defaults house)))
         ["exec" "--interactive" "--user" user "--workdir" scratch container
          "timeout" "-k" "5" (str seconds) "sh" "-c" command]))
+
+(defn mcp-argv
+  "The command that starts the REPL's MCP server inside the container, on
+  stdio, as the unprivileged user, for at most `seconds`. Every word but
+  the runner's program is relay's: no model text reaches it."
+  [house {:keys [container]} seconds]
+  (into (vec (:runner (merge defaults house)))
+        ["exec" "--interactive" "--user" user "--workdir" scratch container
+         "timeout" "-k" "5" (str seconds) mcp-command]))
+
+(def read-script
+  "What reads one file of scratch for relay.edit: the path is $1, taken
+  as its real path, and it must be a plain file under /scratch."
+  (str "p=$(readlink -f -- \"$1\") || exit 4; "
+       "case \"$p\" in /scratch/*) ;; *) echo \"not in /scratch\" >&2; exit 3;; esac; "
+       "[ -f \"$p\" ] && [ ! -L \"$p\" ] || { echo \"not a file\" >&2; exit 4; }; "
+       "exec cat -- \"$p\""))
+
+(defn read-argv
+  "The command that prints the bytes of the file at `path` in scratch."
+  [house {:keys [container]} path]
+  (into (vec (:runner (merge defaults house)))
+        ["exec" "--user" user "--workdir" scratch container "sh" "-c" read-script "sh" path]))
 
 (defn probe-argv [house {:keys [container]}]
   (into (vec (:runner (merge defaults house))) ["exec" container "true"]))
@@ -640,13 +676,18 @@
   [data-dir]
   (with-lock data-dir #(vec (:scratch-labels (read-state data-dir)))))
 
-(defn sh!
-  "Runs `command` in the container for a session holding `session-labels`.
-  Starts the container first when relay has not started it with the
-  current settings. Returns {:content :labels :sources} (provenance);
-  throws when the shell cannot be reached at all."
-  [{:keys [data-dir house names spec] :as ctx} session-labels command]
-  (let [{:keys [timeout-seconds output-limit] :as h} (merge defaults house)
+(defn run-in-shell!
+  "Runs one thing in the container for a session holding `session-labels`,
+  with the provenance an sh result has. Starts the container first when
+  relay has not started it with the current settings. `run` is called with
+  no arguments, once or twice, and returns what run-runner! does ({:exit
+  :out :err :out-cut :err-cut :timed-out :ms}); it is called a second
+  time when the first failed with the container gone. Returns {:content
+  :labels :sources} (provenance); throws when the shell cannot be reached
+  at all. sh! and relay.repl both run through it, so a result of either
+  carries the same labels."
+  [{:keys [data-dir house spec] :as ctx} session-labels run]
+  (let [{:keys [timeout-seconds] :as h} (merge defaults house)
         _ (when-not (= spec (:spec (read-state data-dir))) (up! ctx))
         ;; What the command could copy into scratch: the session's own
         ;; labels and the untrusted folders'. Recorded before it runs, so
@@ -654,8 +695,7 @@
         writes (:labels (provenance house session-labels))
         attempt (fn []
                   (let [before (record-session! data-dir writes)]
-                    [before (run-runner! (exec-argv house names timeout-seconds command)
-                                         {:ms (* 1000 (+ timeout-seconds 30)) :limit output-limit})]))
+                    [before (run)]))
         [before r] (let [[_ r :as first-try] (attempt)]
                      ;; A failure with the container gone means the command
                      ;; never ran: start it and run the command once more.
@@ -675,6 +715,56 @@
      :labels labels
      :sources sources}))
 
+(defn sh!
+  "Runs `command` in the container for a session holding `session-labels`
+  (run-in-shell!)."
+  [{:keys [house names] :as ctx} session-labels command]
+  (let [{:keys [timeout-seconds output-limit]} (merge defaults house)]
+    (run-in-shell! ctx session-labels
+          #(run-runner! (exec-argv house names timeout-seconds command)
+                        {:ms (* 1000 (+ timeout-seconds 30)) :limit output-limit}))))
+
+(defn scratch-labels-now
+  "The labels scratch holds now: the union of every session that ran
+  something in the container since it started. relay.edit refuses to
+  copy out of scratch while any of them names outside text."
+  [{:keys [data-dir]}]
+  (scratch-labels data-dir))
+
+(def max-file-bytes
+  "The most bytes relay.edit takes from scratch in one file."
+  50000000)
+
+(defn read-scratch!
+  "The bytes of the plain file at `path` under /scratch, read by relay
+  itself with the runner: {:bytes ...}, or {:error why} when it is not
+  such a file, is too big, or cannot be reached. Binary safe."
+  [{:keys [house names]} path]
+  (let [argv (read-argv house names path)
+        proc (p/process (into [(program argv)] (rest argv))
+                        {:in "" :out :stream :err :stream
+                         :env {"PATH" "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+                               "HOME" (System/getProperty "user.home")}})
+        err (future (read-bounded (:err proc) 4096))
+        kept (ByteArrayOutputStream.)
+        buf (byte-array 65536)
+        in ^InputStream (:out proc)
+        cut? (loop []
+               (let [n (.read in buf)]
+                 (cond (neg? n) false
+                       (> (+ (.size kept) n) max-file-bytes) true
+                       :else (do (.write kept buf 0 n) (recur)))))]
+    (if cut?
+      (do (p/destroy-tree proc) {:error (str "it is more than " max-file-bytes " bytes")})
+      (let [exit (:exit (deref proc 30000 {:exit -1}))
+            [e _] (deref err 5000 ["" false])]
+        (if (zero? exit)
+          {:bytes (.toByteArray kept)}
+          {:error (case exit
+                    3 "it is not under /scratch"
+                    4 "it is not a plain file"
+                    (let [m (str/trim e)] (if (str/blank? m) "relay could not read it from the shell" m)))})))))
+
 ;; --- the tool
 
 (defn tool-description [house]
@@ -685,5 +775,6 @@
            "None of the operator's files are mounted. ")
          "Write only under " scratch ", which is the working directory and is kept between"
          " commands until the machine restarts. It has coreutils, find, grep, rg, awk, sed, python3,"
-         " sqlite3, jq, pdftotext, file, tar, zip and unzip. A command may run " timeout-seconds
+         " sqlite3, jq, pdftotext, file, tar, zip and unzip. A role with clojure_eval also has a Clojure REPL"
+         " with tablecloth, POI, docjure and odfdom. A command may run " timeout-seconds
          " seconds; output past " output-limit " bytes is cut.")))
