@@ -78,3 +78,10 @@ Now (P1), option 1 (a house per :edit role). Kira's own setup, a steward with :s
 ## Kira, 2026-11-19
 
 Separate role, own shell: the finance role (say Books) gets its own shell container and REPL; about 2 GB while it runs is fine. Dispatch option 1.
+
+## Orchestrator, 2026-11-20: P5b's open calls
+
+- An untrusted :house mount that is, holds or sits inside an :edit folder is refused at load. Kept: :edit means the folder holds only Kira's own files, and the conservative side keeps a stranger's file from reaching the editing role as her words. Easy to relax later; hard to take back writes made under it.
+- One :house :memory and :cpus for every house, for now. A per-house value waits until real use shows the steward's house should be smaller (relay#366).
+- ACLs are reported, not restored (Kira, relay#376).
+- The tick no longer starts a shared container when no role holds :shell. Kept: cheaper, and nothing used it.
