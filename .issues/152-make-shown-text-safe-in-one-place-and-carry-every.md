@@ -103,3 +103,5 @@ relay-tui's render/cardrefs.go escapes Markdown specials in a card ref's
 title so a Markdown reader will not make a link, but the renderer draws
 that text raw, so the backslashes show. It is the per-reader escaping
 this issue replaces.
+
+- 2026-11-19 (architect, P2i triage): relay#400 joins as a symptom. relay-tui wraps the operator's message in an ended conversation before render.Defang breaks its links, so the broken link runs past the bubble. Text relay sent already safe would leave the client only wrapping.

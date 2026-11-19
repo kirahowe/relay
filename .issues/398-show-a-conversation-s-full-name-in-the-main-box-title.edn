@@ -1,0 +1,11 @@
+{:id 398
+ :title "Show a conversation's full name in the main box title"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "398-show-a-conversation-s-full-name-in-the-main-box-title.md"}

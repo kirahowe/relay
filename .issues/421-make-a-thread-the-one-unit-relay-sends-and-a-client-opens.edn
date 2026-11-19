@@ -1,0 +1,11 @@
+{:id 421
+ :title "Make a thread the one unit relay sends and a client opens, not a join of the thread list and the conversation roster"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#394" "relay#396" "relay#397" "relay#399" "relay#401" "relay#402" "relay#403" "relay#412" "relay#415" "relay#417" "relay#418" "relay#420"}
+ :details "421-make-a-thread-the-one-unit-relay-sends-and-a-client-opens.md"}

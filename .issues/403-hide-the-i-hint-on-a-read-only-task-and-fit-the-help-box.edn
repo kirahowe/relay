@@ -1,0 +1,11 @@
+{:id 403
+ :title "Hide the i hint on a read-only task and fit the help box"
+ :status :blocked
+ :type :bug
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "403-hide-the-i-hint-on-a-read-only-task-and-fit-the-help-box.md"}

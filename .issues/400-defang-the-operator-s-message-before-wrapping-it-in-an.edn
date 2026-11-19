@@ -1,0 +1,11 @@
+{:id 400
+ :title "Defang the operator's message before wrapping it in an ended conversation"
+ :status :blocked
+ :type :bug
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{152}
+ :related #{"relay#152"}
+ :details "400-defang-the-operator-s-message-before-wrapping-it-in-an.md"}

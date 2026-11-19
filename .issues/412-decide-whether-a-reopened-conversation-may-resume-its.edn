@@ -1,0 +1,11 @@
+{:id 412
+ :title "Decide whether a reopened conversation may resume its session"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#421"}
+ :details "412-decide-whether-a-reopened-conversation-may-resume-its.md"}

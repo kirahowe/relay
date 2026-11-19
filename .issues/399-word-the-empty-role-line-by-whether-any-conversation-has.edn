@@ -1,0 +1,11 @@
+{:id 399
+ :title "Word the empty-role line by whether any conversation has ended"
+ :status :blocked
+ :type :bug
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "399-word-the-empty-role-line-by-whether-any-conversation-has.md"}

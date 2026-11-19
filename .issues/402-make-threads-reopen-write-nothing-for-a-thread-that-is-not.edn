@@ -1,0 +1,11 @@
+{:id 402
+ :title "Make threads/reopen write nothing for a thread that is not retired"
+ :status :ready
+ :type :bug
+ :priority :p3
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#421"}
+ :details "402-make-threads-reopen-write-nothing-for-a-thread-that-is-not.md"}

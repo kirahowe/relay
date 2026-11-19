@@ -1,0 +1,11 @@
+{:id 420
+ :title "Show the operator's first message while the reply arrives"
+ :status :ready
+ :type :bug
+ :priority :p1
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#421"}
+ :details "420-show-the-operator-s-first-message-while-the-reply-arrives.md"}

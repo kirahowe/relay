@@ -1,0 +1,11 @@
+{:id 396
+ :title "Leave Chats end out of task and ended-conversation borders"
+ :status :blocked
+ :type :bug
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "396-leave-chats-end-out-of-task-and-ended-conversation-borders.md"}

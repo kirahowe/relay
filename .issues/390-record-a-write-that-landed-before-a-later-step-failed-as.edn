@@ -1,8 +1,8 @@
 {:id 390
  :title "Record a write that landed before a later step failed as written, so undo works"
- :status :inbox
+ :status :ready
  :type :feature
- :priority :p2
+ :priority :p1
  :created "2026-11-19"
  :updated "2026-11-19"
  :tags #{}

@@ -14,3 +14,5 @@ Now (P1). P2b cannot be marked ready for review without the full gate, as with r
 - 2026-11-18, from phase P2e (kind: deferred): Live Haiku form-entry-is-recorded eval not rerun: relay's code is unchanged by relay#315, so the earlier 3/3 run stands.
 - 2026-11-18, from phase P2e (kind: deferred): The full `bb verify` gate and the form-entry-is-recorded live Haiku run were not repeated in this fix round.
 - 2026-11-19 (P5a, a role that works on your files, decision 14): The full `lockf -k /tmp/relay-verify.lock bb test` run did not finish: it was queued behind another stream's bb test on the shared lock, with no output. It must be re-run, followed by the final `bb verify`.
+
+- 2026-11-19 (from phase P2i Threads, deferred): bb verify and the adversarial/full review were not run in this fix round (only the tier-1 bb test gate and go test ./...)

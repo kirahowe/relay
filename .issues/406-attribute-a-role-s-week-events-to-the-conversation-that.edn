@@ -1,0 +1,11 @@
+{:id 406
+ :title "Attribute a role's week events to the conversation that made them"
+ :status :ready
+ :type :bug
+ :priority :p3
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "406-attribute-a-role-s-week-events-to-the-conversation-that.md"}

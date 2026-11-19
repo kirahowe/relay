@@ -1,0 +1,11 @@
+{:id 393
+ :title "Drop the unused tools parameter from message-entries"
+ :status :ready
+ :type :chore
+ :priority :p3
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "393-drop-the-unused-tools-parameter-from-message-entries.md"}

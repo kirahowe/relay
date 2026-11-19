@@ -7,11 +7,7 @@
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
-| [370](370-decide-which-roles-may-not-hold-edit.md) | Decide which roles may not hold :edit | feature | P2 |
-| [388](388-refuse-formulas-and-links-that-send-cell-data-out-in-a.md) | Refuse formulas and links that send cell data out in a written workbook | feature | P2 |
-| [389](389-count-envelope-tools-that-report-contamination-at-run-time.md) | Count envelope tools that report contamination at run time in the :edit check | feature | P2 |
-| [390](390-record-a-write-that-landed-before-a-later-step-failed-as.md) | Record a write that landed before a later step failed as written, so undo works | feature | P2 |
-| [391](391-offer-no-undo-on-a-write-stuck-in-writing.md) | Offer no undo on a write stuck in writing | feature | P2 |
+| [412](412-decide-whether-a-reopened-conversation-may-resume-its.md) | Decide whether a reopened conversation may resume its session | feature | P2 |
 
 ### Ready
 
@@ -63,6 +59,12 @@
 | [376](376-decide-whether-acls-must-survive-a-replace-or-undo.md) | Decide whether ACLs must survive a replace or undo | feature | P1 |
 | [377](377-let-kira-turn-a-feature-on-in-the-app-with-a-preview.md) | Let Kira turn a feature on in the app, with a preview | feature | P1 |
 | [385](385-give-a-role-that-edits-files-a-shell-of-its-own-not-the.md) | Give a role that edits files a shell of its own, not the house's shared one | chore | P1 |
+| [388](388-refuse-formulas-and-links-that-send-cell-data-out-in-a.md) | Refuse formulas and links that send cell data out in a written workbook | feature | P1 |
+| [389](389-count-envelope-tools-that-report-contamination-at-run-time.md) | Count envelope tools that report contamination at run time in the :edit check | feature | P1 |
+| [390](390-record-a-write-that-landed-before-a-later-step-failed-as.md) | Record a write that landed before a later step failed as written, so undo works | feature | P1 |
+| [404](404-make-the-week-s-role-summary-keep-labels-for-naming-only.md) | Make the week's role summary keep labels for naming-only roles | bug | P1 |
+| [420](420-show-the-operator-s-first-message-while-the-reply-arrives.md) | Show the operator's first message while the reply arrives | bug | P1 |
+| [421](421-make-a-thread-the-one-unit-relay-sends-and-a-client-opens.md) | Make a thread the one unit relay sends and a client opens, not a join of the thread list and the conversation roster | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -108,6 +110,11 @@
 | [384](384-make-the-workbook-to-agent-link-work-without-hand-fed.md) | Make the workbook-to-agent link work without hand-fed snippets | feature | P2 |
 | [386](386-load-the-spreadsheet-helpers-as-a-tested-namespace-in-the.md) | Load the spreadsheet helpers as a tested namespace in the REPL, not code in AGENTS.md | chore | P2 |
 | [387](387-keep-file-writes-and-moves-as-one-record-of-changes-to-kira.md) | Keep file writes and moves as one record of changes to Kira's files | chore | P2 |
+| [398](398-show-a-conversation-s-full-name-in-the-main-box-title.md) | Show a conversation's full name in the main box title | feature | P2 |
+| [405](405-fix-the-flaky.md) | Fix the flaky TestPlanBottomKeepsTheInputAndCutsTheQueueToACount | bug | P2 |
+| [408](408-stream-a-running-task-s-transcript-as-it-grows.md) | Stream a running task's transcript as it grows | feature | P2 |
+| [417](417-say-which-key-goes-next-on-the-first-screen-with-no-role-in.md) | Say which key goes next on the first screen with no role in focus | feature | P2 |
+| [419](419-open-a-task-at-its-answer-not-at-the-system-block.md) | Open a task at its answer, not at the system block | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -174,6 +181,14 @@
 | [372](372-decide-whether-a-runaway-repl-evaluation-needs-a-restart.md) | Decide whether a runaway REPL evaluation needs a restart command | feature | P3 |
 | [373](373-check-ods-recalculation-in-a-real-spreadsheet-app.md) | Check ODS recalculation in a real spreadsheet app | feature | P3 |
 | [383](383-let-a-reviewer-see-the-changed-file-before-the-script-pauses.md) | Let a reviewer see the changed file before the script pauses | feature | P3 |
+| [391](391-offer-no-undo-on-a-write-stuck-in-writing.md) | Offer no undo on a write stuck in writing | feature | P3 |
+| [393](393-drop-the-unused-tools-parameter-from-message-entries.md) | Drop the unused tools parameter from message-entries | chore | P3 |
+| [395](395-explain-the-script-harness-branch-in-name-conversation.md) | Explain the script harness branch in name-conversation! | chore | P3 |
+| [402](402-make-threads-reopen-write-nothing-for-a-thread-that-is-not.md) | Make threads/reopen write nothing for a thread that is not retired | bug | P3 |
+| [406](406-attribute-a-role-s-week-events-to-the-conversation-that.md) | Attribute a role's week events to the conversation that made them | bug | P3 |
+| [407](407-make-older-threads-readable-past-the-200-per-role-cap.md) | Make older threads readable past the 200-per-role cap | feature | P3 |
+| [410](410-include-naming-calls-in-the-relay-week-report.md) | Include naming calls in the relay.week report | feature | P3 |
+| [414](414-decide-which-model-names-a-conversation.md) | Decide which model names a conversation | feature | P3 |
 
 ### Blocked
 
@@ -267,6 +282,15 @@
 | [379](379-make-sheet-listing-readable-without-nil-or-raw-class-errors.md) | Make sheet listing readable, without nil or raw class errors | feature | P2 |
 | [380](380-tell-the-user-when-a-re-saved-xlsx-may-change-formatting.md) | Tell the user when a re-saved xlsx may change formatting | feature | P2 |
 | [381](381-explain-write-numbers-in-the-write-result.md) | Explain write numbers in the write result | feature | P2 |
+| [394](394-keep-one-retirement-check-and-drop-the-unused-threads.md) | Keep one retirement check and drop the unused threads-request argument | chore | P2 |
+| [396](396-leave-chats-end-out-of-task-and-ended-conversation-borders.md) | Leave Chats end out of task and ended-conversation borders | bug | P2 |
+| [397](397-focus-an-empty-open-conversation-when-n-is-pressed-again.md) | Focus an empty open conversation when n is pressed again | bug | P2 |
+| [399](399-word-the-empty-role-line-by-whether-any-conversation-has.md) | Word the empty-role line by whether any conversation has ended | bug | P2 |
+| [400](400-defang-the-operator-s-message-before-wrapping-it-in-an.md) | Defang the operator's message before wrapping it in an ended conversation | bug | P2 |
+| [401](401-reconcile-sessionid-for-ended-threads-and-fall-back-to.md) | Reconcile sessionId for ended threads and fall back to reading | bug | P2 |
+| [403](403-hide-the-i-hint-on-a-read-only-task-and-fit-the-help-box.md) | Hide the i hint on a read-only task and fit the help box | bug | P2 |
+| [415](415-decide-whether-idle-retired-conversation-processes-stop.md) | Decide whether idle retired conversation processes stop | feature | P2 |
+| [418](418-show-which-role-n-starts-a-conversation-for.md) | Show which role n starts a conversation for | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -414,7 +438,13 @@
 | [313](313-decide-whether-enter-edits-a-checklist-item-and-renames-a.md) | Decide whether Enter edits a checklist item and renames a tracker row | feature | P2 |
 | [321](321-stop-the-status-tick-redrawing-while-a-focused-button-is.md) | Stop the status tick redrawing while a focused button is off screen | feature | P2 |
 | [364](364-plan-finance-pages-or-widgets-out-of-scope-for-now.md) | Plan finance pages or widgets, out of scope for now | feature | P2 |
+| [370](370-decide-which-roles-may-not-hold-edit.md) | Decide which roles may not hold :edit | feature | P2 |
 | [382](382-check-that-workbook-undo-and-cleanup-leave-no-residue.md) | Check that workbook undo and cleanup leave no residue | feature | P2 |
+| [392](392-test-probe-to-read-the-add-output.md) | Test probe to read the add output | chore | P2 |
+| [409](409-expect-relay-tui-hub-go-conflicts-when-landing-the-live.md) | Expect relay-tui hub.go conflicts when landing the live branch | chore | P2 |
+| [411](411-land-the-relay-tui-p2i-commits-left-for-the-orchestrator.md) | Land the relay-tui.p2i commits left for the orchestrator | chore | P2 |
+| [413](413-decide-whether-tasks-retire-by-the-14-day-rule.md) | Decide whether tasks retire by the 14-day rule | feature | P2 |
+| [416](416-decide-the-thread-sidebar-width-at-80-columns.md) | Decide the thread sidebar width at 80 columns | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

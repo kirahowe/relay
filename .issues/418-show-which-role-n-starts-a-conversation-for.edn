@@ -1,0 +1,11 @@
+{:id 418
+ :title "Show which role n starts a conversation for"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "418-show-which-role-n-starts-a-conversation-for.md"}

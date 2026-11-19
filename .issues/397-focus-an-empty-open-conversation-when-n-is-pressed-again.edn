@@ -1,0 +1,11 @@
+{:id 397
+ :title "Focus an empty open conversation when n is pressed again"
+ :status :blocked
+ :type :bug
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "397-focus-an-empty-open-conversation-when-n-is-pressed-again.md"}

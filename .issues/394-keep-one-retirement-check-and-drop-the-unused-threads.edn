@@ -1,0 +1,11 @@
+{:id 394
+ :title "Keep one retirement check and drop the unused threads-request argument"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "394-keep-one-retirement-check-and-drop-the-unused-threads.md"}

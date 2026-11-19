@@ -1,0 +1,11 @@
+{:id 415
+ :title "Decide whether idle retired conversation processes stop"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{421}
+ :related #{"relay#421"}
+ :details "415-decide-whether-idle-retired-conversation-processes-stop.md"}

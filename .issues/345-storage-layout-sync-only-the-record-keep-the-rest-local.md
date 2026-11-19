@@ -91,3 +91,7 @@ never touch `log/`, config, or anything still resumable or read by
 ## Triage after P5a (2026-11-19, product)
 
 P5a adds a constraint: undo originals live under the data directory's edits/<n>/. Retention pruning or moving files out of ~/Sync/relay must never prune or strand edits/, or relay undo loses the original of Kira's files.
+
+## Seen again
+
+- 2026-11-19 (from phase P2i Threads, stumble): I saw no way to delete or reap old conversations and no age or limit shown, which the user asked for.

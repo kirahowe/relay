@@ -1,0 +1,11 @@
+{:id 419
+ :title "Open a task at its answer, not at the system block"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "419-open-a-task-at-its-answer-not-at-the-system-block.md"}

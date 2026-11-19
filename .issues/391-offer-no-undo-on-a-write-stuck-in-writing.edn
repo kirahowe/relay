@@ -1,8 +1,8 @@
 {:id 391
  :title "Offer no undo on a write stuck in writing"
- :status :inbox
+ :status :ready
  :type :feature
- :priority :p2
+ :priority :p3
  :created "2026-11-19"
  :updated "2026-11-19"
  :tags #{}

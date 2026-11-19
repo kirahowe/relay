@@ -23,3 +23,7 @@ Left in the inbox for Kira (owner question in the P5a triage log). Recommendatio
 ## Kira, 2026-11-19
 
 Keep the list. The finance role is its own role, coordinated by the steward (see #385).
+
+## Triage after P2i (2026-11-19, product)
+
+Dropped: Kira answered on 2026-11-19 (keep the list), and the list is what P5a built. No work is left.
