@@ -88,18 +88,20 @@
             #"mailbox"]
            ["a calendar" #(assoc-in % [:ingest "cal"] {:kind :ics :url "https://example.org/a.ics" :to "books"})
             #"cal"]
-           ["an untrusted mount" #(assoc-in % [:house :mounts] ["/Users/someone/Downloads"]) #"without :trusted"]
-           ["an untrusted mount written as a map"
-            #(assoc-in % [:house :mounts] [{:path "/Users/someone/Downloads" :trusted false}]) #"without :trusted"]
+           ["an untrusted mount over its folder" #(update-in % [:house :mounts] conj "/Users/someone/Finance/inbox")
+            #"not marked :trusted"]
+           ["an untrusted mount that holds its folder"
+            #(update-in % [:house :mounts] conj {:path "/Users/someone" :trusted false}) #"not marked :trusted"]
            ["dead letters" #(assoc % :dead-letter-handler "books") #"dead-letter-handler"]
            ["other roles' writing" #(assoc-in % [:grants "books" :may-add] true) #"add roles"]
            ["the daily note" #(assoc % :daily-note {:role "books" :at "08:00"}) #"daily note"]]]
     (let [msg (problem (change base))]
       (is (and msg (re-find #"cannot have :edit" msg) (re-find why msg)) (str what ": " msg))))
-  (testing "another role's shell is the same shell, so its reading counts"
-    (let [msg (problem (-> base (assoc-in [:grants "other"] {:shell true})
-                          (assoc-in [:ingest "m3"] {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "other"})))]
-      (is (and msg (re-find #"cannot have :edit" msg) (re-find #"shares its shell" msg) (re-find #"take the untrusted mount out" msg)) msg)))
+  (testing "another role's shell is not its shell, so that role's reading does not count (relay#385)"
+    (is (nil? (problem (-> base (assoc-in [:grants "other"] {:shell true})
+                           (assoc-in [:ingest "m3"] {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "other"})))))
+    (is (nil? (problem (assoc-in base [:house :mounts] ["/Users/someone/Downloads" {:path "/Users/someone/Finance" :trusted true}])))
+        "nor does an untrusted mount elsewhere: the role's house mounts only its folders and trusted mounts"))
   (testing "a role that only works on your own files is fine, whatever others do"
     (is (nil? (problem (-> base
                            (assoc-in [:tools "t"] {:class :read :labels [] :description "d" :command ["true"]})
@@ -122,16 +124,13 @@
    :mail #(assoc-in % [:ingest "m"] {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "books"})
    :github #(assoc-in % [:ingest "g"] {:kind :github :repos ["o/r"] :credentials-command ["true"] :to "books"})
    :calendar #(assoc-in % [:ingest "c"] {:kind :ics :url "https://example.org/a.ics" :to "books"})
-   :untrusted-mount #(update-in % [:house :mounts] conj "/Users/someone/Downloads")
-   :untrusted-map-mount #(update-in % [:house :mounts] conj {:path "/Users/someone/Inbox" :trusted false})
+   ;; An untrusted mount over the folder the role edits says it may hold a
+   ;; stranger's text; the grant says it is the operator's own.
+   :untrusted-mount-inside #(update-in % [:house :mounts] conj "/Users/someone/Finance/inbox")
+   :untrusted-map-mount-around #(update-in % [:house :mounts] conj {:path "/Users/someone" :trusted false})
    :dead-letters #(assoc % :dead-letter-handler "books")
    :may-add #(assoc-in % [:grants "books" :may-add] true)
-   :daily-note #(assoc % :daily-note {:role "books" :at "08:00"})
-   ;; Another role with the shell shares its container, REPL and scratch.
-   :sibling-shell-mail #(-> % (assoc-in [:grants "other"] {:shell true})
-                            (assoc-in [:ingest "m3"] {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "other"}))
-   :sibling-shell-web #(assoc-in % [:grants "other2"] {:shell true :tools ["web"]})
-   :sibling-shell-dead-letters #(-> % (assoc-in [:grants "other3"] {:shell true}) (assoc :dead-letter-handler "other3"))})
+   :daily-note #(assoc % :daily-note {:role "books" :at "08:00"})})
 
 (def safe-features
   {:clean-tool #(-> % (assoc-in [:tools "clean"] {:class :read :labels [] :description "d" :command ["true"]})
@@ -144,6 +143,17 @@
    :scout #(assoc-in % [:grants "scout"] {:public true :tools ["web"]})
    :steward-may-add identity
    :sibling-shell-clean #(assoc-in % [:grants "helper"] {:shell true})
+   ;; Each has a shell of its own to the :edit role (relay#385): what the
+   ;; others read, and the mounts they carry, never reach it.
+   :sibling-shell-mail #(-> % (assoc-in [:grants "other"] {:shell true})
+                            (assoc-in [:ingest "m3"] {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "other"}))
+   :sibling-shell-outside-tool #(-> % (assoc-in [:tools "ct2"] {:class :read :labels ["contaminated"] :description "d" :command ["true"]})
+                                    (assoc-in [:grants "other2"] {:shell true :tools ["ct2"]}))
+   ;; leaves a handler already set (outside :dead-letters makes it books) alone
+   :sibling-shell-dead-letters #(cond-> (assoc-in % [:grants "other3"] {:shell true})
+                                  (not= "books" (:dead-letter-handler %)) (assoc :dead-letter-handler "other3"))
+   :untrusted-mount #(update-in % [:house :mounts] conj "/Users/someone/Downloads")
+   :untrusted-map-mount #(update-in % [:house :mounts] conj {:path "/Users/someone/Inbox" :trusted false})
    :sibling-mail-without-shell #(-> % (assoc-in [:grants "reader"] {})
                                     (assoc-in [:ingest "m4"] {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "reader"}))})
 
@@ -487,6 +497,78 @@
             (is (:ok (edits/undo! sys id)))
             (is (= (seq (zip-bytes "old")) (seq (file-bytes to))))
             (is (= (b64 "Finance") (get (edit/read-xattrs to) "user.relay.tag")) "put back by undo")))))))
+
+;; --- what a write or an undo could not keep (relay#358, relay#376)
+
+(def b64 #(.encodeToString (java.util.Base64/getEncoder) (.getBytes ^String % "UTF-8")))
+
+(deftest an-attribute-the-disk-refuses-is-named-not-dropped
+  (let [p (str *dir* "/f.xlsx")]
+    (spit p "x")
+    (with-redefs [edit/xattr-view (fn [_] nil)]
+      (is (= ["user.relay.tag"] (edit/set-xattrs! p {"user.relay.tag" (b64 "a") "com.apple.provenance" (b64 "b")}))
+          "the system's own attribute is not a loss to tell about"))
+    (is (= [] (edit/set-xattrs! p {})))))
+
+(defspec a-loss-is-always-said 100
+  (prop/for-all [lost (gen/vector (gen/elements ["user.a" "com.apple.metadata:_kMDItemUserTags" "user.c"]) 0 3)
+                 acl (gen/vector (gen/elements ["group:everyone allow read" "user:x allow write"]) 0 2)]
+    (let [lines (edit/loss-notes {:lost-xattrs lost :acl acl})
+          text (str/join "\n" lines)]
+      (and (= (empty? lines) (and (empty? lost) (empty? acl)))
+           (every? #(str/includes? text %) lost)
+           (every? #(str/includes? text %) acl)))))
+
+(deftest a-write-and-its-undo-say-what-they-could-not-keep
+  (with-scratch
+    (let [[sys folder] (system!)
+          to (str folder "/budget.xlsx")]
+      (Files/write (fs/path to) ^bytes (zip-bytes "old") (make-array java.nio.file.OpenOption 0))
+      (swap! scratch assoc "/scratch/b.xlsx" (zip-bytes "new"))
+      (testing "an extended attribute the new file could not be given"
+        (with-redefs [edit/read-xattrs (fn [_] {"user.relay.tag" (b64 "Finance")})
+                      edit/set-xattrs! (fn [_ attrs] (vec (keys attrs)))]
+          (let [r (write! sys "/scratch/b.xlsx" to)
+                id (:id (first (core/edit-calls (state sys))))]
+            (is (re-find #"Not kept: .*user\.relay\.tag" (:ok r)) (pr-str r))
+            (is (some #(re-find #"Not kept: .*user\.relay\.tag" %)
+                      (edit/call-lines (core/edit-calls (state sys)) java.time.ZoneOffset/UTC
+                                       #(edits/read-notes (str *dir* "/data") %)))
+                "relay edits shows it")
+            (let [u (edits/undo! sys id)]
+              (is (:ok u))
+              (is (some #(re-find #"user\.relay\.tag" %) (:ok u)) "and so does the undo")
+              (is (= (seq (zip-bytes "old")) (seq (file-bytes to))) "the bytes still came back")))))
+      (testing "a write that kept everything says nothing of it"
+        (swap! scratch assoc "/scratch/c.xlsx" (zip-bytes "newer"))
+        (let [r (write! sys "/scratch/c.xlsx" to)]
+          (is (not (re-find #"Not kept" (:ok r))))))
+      (testing "kept extended attributes that cannot be read stop the undo, touching nothing"
+        (let [id (:id (last (core/edit-calls (state sys))))
+              _ (spit (str *dir* "/data/edits/" id "/original.xattrs") "{:unbalanced")
+              before (seq (file-bytes to))
+              r (edits/undo! sys id)]
+          (is (re-find #"cannot be read" (str (first (:refused r)))) (pr-str r))
+          (is (= before (seq (file-bytes to)))))))))
+
+(deftest an-acl-is-reported-since-relay-does-not-keep-it
+  (with-scratch
+    (let [[sys folder] (system!)
+          to (str folder "/budget.xlsx")]
+      (Files/write (fs/path to) ^bytes (zip-bytes "old") (make-array java.nio.file.OpenOption 0))
+      (if-not (zero? (:exit (try (babashka.process/sh ["chmod" "+a" "everyone allow read" to]) (catch Exception _ {:exit 1}))))
+        (println "SKIPPED: this system has no ACLs to set")
+        (do
+          (is (seq (edit/read-acl to)))
+          (swap! scratch assoc "/scratch/b.xlsx" (zip-bytes "new"))
+          (let [r (write! sys "/scratch/b.xlsx" to)
+                id (:id (first (core/edit-calls (state sys))))]
+            (is (re-find #"access control list" (:ok r)) (pr-str r))
+            (is (empty? (edit/read-acl to)) "the new file has none, as the report says")
+            (let [u (edits/undo! sys id)]
+              (is (:ok u))
+              (is (some #(re-find #"access control list.*everyone" %) (:ok u)) (pr-str u))
+              (is (= (seq (zip-bytes "old")) (seq (file-bytes to)))))))))))
 
 ;; --- the state machine
 
