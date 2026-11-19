@@ -98,7 +98,7 @@
   (let [h (-> (fresh) (opened 1))
         [h] (say h 1 (req 1 "initialize" {:protocolVersion 1 :clientCapabilities {:fs {}}}))
         [h fx] (say h 1 (req 2 "session/new" {:cwd "/w" :mcpServers [] :_meta {"relay/role" "clerk"}}))
-        _ (is (= [{:effect :start :role "clerk"}] fx))
+        _ (is (= [{:effect :start :role "clerk" :conv "clerk"}] fx))
         [h fx] (run h {:event :conversation-started :role "clerk" :wake 7 :labels []})
         [init] (map parse (sends fx "clerk"))
         _ (is (= ["initialize" {"protocolVersion" 1 "clientCapabilities" {"fs" {}}}] [(get init "method") (get init "params")])
@@ -115,7 +115,7 @@
       (let [[_ fx] (say (opened (fresh) 2) 2 (req 3 "session/new" {:cwd "/"}))]
         (is (= -32602 (get-in (first (writes fx 2)) ["error" "code"]))))
       (let [[_ fx] (say (opened (fresh) 2 :role "hub") 2 (req 3 "session/new" {:cwd "/"}))]
-        (is (= [{:effect :start :role "hub"}] fx)))
+        (is (= [{:effect :start :role "hub" :conv "hub"}] fx)))
       (let [[_ fx] (say (opened (fresh) 2) 2 (req 3 "session/new" {:_meta {"relay/role" "nobody"}}))]
         (is (str/includes? (get-in (first (writes fx 2)) ["error" "message"]) "no role called nobody"))))
     (testing "a role whose conversation could not open says why"
@@ -130,10 +130,10 @@
                                        :default-role "hub"})))]
     (testing "a session/new with no role goes to the default role"
       (let [[_ fx] (say (ws) 2 (req 3 "session/new" {:cwd "/"}))]
-        (is (= [{:effect :start :role "hub"}] fx))))
+        (is (= [{:effect :start :role "hub" :conv "hub"}] fx))))
     (testing "_meta relay/role still wins"
       (let [[_ fx] (say (ws) 2 (req 3 "session/new" {:cwd "/" :_meta {"relay/role" "clerk"}}))]
-        (is (= [{:effect :start :role "clerk"}] fx))))
+        (is (= [{:effect :start :role "clerk" :conv "clerk"}] fx))))
     (testing "and the connection has no role of its own: a request with no sessionId is not routed to it"
       (let [h (ws)]
         (is (nil? (get-in h [:conns 2 :role])))

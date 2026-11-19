@@ -512,7 +512,7 @@
     (testing "an open conversation still keeps the role from being removed"
       (is (= :busy (:rejected (run w "operator" :role/remove {:id "clerk"})))))))
 
-(deftest a-conversation-may-open-while-a-wake-works-but-only-one-at-a-time
+(deftest a-conversation-may-open-while-a-wake-works-and-so-may-several
   (let [w (-> (seed) (run "operator" :memo/send {:to "clerk" :subject "a" :body "b"})
               (run "dispatcher" :wake/start {:role "clerk" :dispatched true}))
         w (run w "operator" :wake/start {:role "clerk" :chat true})]
@@ -521,7 +521,15 @@
     (is (core/open-conversation (:state w) "clerk"))
     (is (= (:id (core/working-wake (:state w) "clerk")) (:id (support/calling-wake (:state w) "clerk")))
         "a role's call is taken to come from the wake that works")
-    (is (= :busy (:rejected (run w "operator" :wake/start {:role "clerk" :chat true}))))
+    (testing "a role keeps several conversations open, up to a bound"
+      (let [w (reduce (fn [w _] (run w "operator" :wake/start {:role "clerk" :chat true}))
+                      w (range (dec core/max-open-conversations)))]
+        (is (nil? (:rejected w)))
+        (is (= core/max-open-conversations (count (core/open-conversations (:state w) "clerk"))))
+        (is (= :busy (:rejected (run w "operator" :wake/start {:role "clerk" :chat true}))))
+        (is (= (:id (last (core/open-conversations (:state w) "clerk")))
+               (:id (core/open-conversation (:state w) "clerk")))
+            "choosing the role opens its latest")))
     (testing "another role's conversation is its own"
       (is (nil? (:rejected (run w "operator" :wake/start {:role "hub" :chat true})))))))
 
@@ -776,7 +784,8 @@
                     ;; Refused only for a reason the rules give.
                     (cond-> w'
                       (and chat (:rejected w') (not (or (core/in-turn? chat) (not (string? session))
-                                                        (core/working-wake (:state w) (:role chat)))))
+                                                        (core/working-wake (:state w) (:role chat))
+                                                        (some core/in-turn? (core/open-conversations (:state w) (:role chat))))))
                       (assoc :problem [:turn-refused (:rejected-message w')])))
       :turn-end (let [[n reason] args
                       chat (nth-or (open-chats w) n)]
@@ -882,13 +891,14 @@
         batch (:last after)
         problems (transient [])
         fail! #(conj! problems %)]
-    ;; A role works in one wake at a time and keeps one conversation open
-    ;; at a time, and takes one turn at a time: no conversation turn runs
-    ;; while a wake works.
+    ;; A role works in one wake at a time, keeps a bounded number of
+    ;; conversations open, and takes one turn at a time: no conversation
+    ;; turn runs while a wake works, and no two run together.
     (doseq [[r ws] (group-by :role (filter #(= :running (:status %)) wakes))
             :let [{chats true working false} (group-by (comp boolean :chat) ws)]]
       (when (> (count working) 1) (fail! [:two-wakes r]))
-      (when (> (count chats) 1) (fail! [:two-conversations r]))
+      (when (> (count chats) core/max-open-conversations) (fail! [:too-many-conversations r]))
+      (when (> (count (filter core/in-turn? chats)) 1) (fail! [:two-turns r]))
       (when (and (seq working) (some core/in-turn? chats)) (fail! [:turn-while-working r])))
     ;; A turn starts only while no wake of its role works, and a wake starts
     ;; only while no turn of its role runs.
@@ -1114,7 +1124,7 @@
                                    steps)
           ;; Every conversation still open ends, as relay acp ends it.
           closed (reduce (fn [w _] (step (dissoc w :problem) [:chat-close 0 0 ["s1"] nil]))
-                         final role-pool)]
+                         final (range (* (count role-pool) core/max-open-conversations)))]
       (and (empty? problems)
            (empty? (check-step final closed))
            (not-any? #(and (:chat %) (= :running (:status %))) (vals (:wakes (:state closed))))

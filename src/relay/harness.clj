@@ -128,7 +128,7 @@
 ;;   system_prompt  path of a file with the system prompt
 ;;   tools_file     path of a file with the tools, as JSON
 ;;   report         path where the program may write a JSON report
-;;                  ({outcome, session, said, resets_at}); without one, a
+;;                  ({outcome, session, said, resets_at, cost_usd}); without one, a
 ;;                  run counts as having got to work. A report that is not
 ;;                  an object, or names an outcome relay does not know,
 ;;                  counts as a crash.
@@ -177,9 +177,13 @@
       (crash (str "The program reported an outcome relay does not know: " (pr-str outcome) "."))
 
       :else
-      {:outcome (or outcome "ran")
+      (cond->
+       {:outcome (or outcome "ran")
        :exit exit
        :crashed (not= 0 exit)
        :session (text (:session parsed))
        :said said
-       :resets-at (instant-text (or (:resets_at parsed) (:resets-at parsed)))})))
+       :resets-at (instant-text (or (:resets_at parsed) (:resets-at parsed)))}
+        ;; What the run cost, when the program says: a number of dollars.
+        (and (map? parsed) (core/wake-cost (:cost_usd parsed)))
+        (assoc :cost-usd (core/wake-cost (:cost_usd parsed)))))))

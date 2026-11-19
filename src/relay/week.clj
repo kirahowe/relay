@@ -134,7 +134,11 @@
       "wake/started" (-> acc (assoc-in [:running (:role data) (if (:chat data) :chat :wake)] seq)
                          (assoc-in [:wakes seq :start] seq))
       "wake/ended" (let [{:keys [role chat]} (get-in after [:wakes (:wake data)])]
-                     (-> acc (update-in [:running role] dissoc (if chat :chat :wake))
+                     ;; A role may have several conversations open: only the one
+                     ;; the walk takes a role's events to come from leaves with it.
+                     (-> acc (update-in [:running role]
+                                        (fn [m] (let [k (if chat :chat :wake)]
+                                                  (if (= (:wake data) (get m k)) (dissoc m k) m))))
                          (assoc-in [:wakes (:wake data) :tools-unavailable] (some? (:tools-error data)))))
       ("message/created" "notification/created")
       ;; What relay told the operator; an older relay called it a
@@ -280,25 +284,39 @@
 
 (defn- usd-sum [xs] (reduce + 0M (map bigdec xs)))
 
-(defn role-summary [role rows]
+(defn naming-rows
+  "The model calls that named a conversation, which are no wake, that
+  ended in the window. relay status counts them; so must the report."
+  [{:keys [state]} win]
+  (vec (filter #(in-window? win (:ended-at %)) (:naming-spend state))))
+
+(defn role-summary
+  "One role's wakes and conversations, with `naming`, what the calls
+  that named its conversations cost. That cost is in :cost-usd and
+  :conversation-cost-usd and also alone in :naming-cost-usd; a call with
+  no cost known counts under :unpriced."
+  [role rows naming]
   (let [wakes (remove :chat rows)
         chats (filter :chat rows)
         priced (filter :cost-usd wakes)
         sum #(reduce + 0 (map % wakes))
-        cost (usd-sum (keep :cost-usd rows))]
+        naming-cost (usd-sum (keep :cost-usd naming))
+        cost (+ naming-cost (usd-sum (keep :cost-usd rows)))]
     {:role role
      :role-labels (:role-labels (first rows))
+     :naming-cost-usd naming-cost
      :wakes (count wakes) :conversations (count chats)
      :memos-closed (sum :closed) :memos-blocked (sum :blocked) :memos-left-open (sum :left-open)
      :memos-dead-lettered (sum :dead-lettered)
      :cut-short (count (filter :cut-short wakes)) :crashed (count (filter :crashed wakes))
      :tools-unavailable (count (filter :tools-unavailable wakes))
      :cost-usd cost
-     :conversation-cost-usd (usd-sum (keep :cost-usd chats))
+     :conversation-cost-usd (+ naming-cost (usd-sum (keep :cost-usd chats)))
      :priced-wakes (count priced)
      :cost-per-wake (when (seq priced) (with-precision 10 (/ (usd-sum (map :cost-usd priced)) (count priced))))
      ;; Ran with no cost known: never counted as free.
-     :unpriced (count (filter #(and (nil? (:cost-usd %)) (= "ran" (:outcome %)) (= :ended (:status %))) rows))}))
+     :unpriced (+ (count (filter #(and (nil? (:cost-usd %)) (= "ran" (:outcome %)) (= :ended (:status %))) rows))
+                 (count (filter #(and (nil? (:cost-usd %)) (= "ran" (:outcome %))) naming)))}))
 
 (defn report
   "The report for a window ({:from :until}, either nil for no bound) of
@@ -307,13 +325,16 @@
   [events ^ZoneId zone ^Instant now win facts]
   (let [walked (walk-log events)
         as-of (if (and (:until win) (.isBefore ^Instant (:until win) now)) (:until win) now)
-        rows (wake-rows walked win facts)]
+        rows (wake-rows walked win facts)
+        naming (group-by :role (naming-rows walked win))]
     {:window win
      :zone (str zone)
      :interruptions (interruptions walked win as-of)
      :actions (into (sorted-map) (frequencies (map :action (filter #(in-window? win (:at %)) (:actions walked)))))
      :messages (messages walked win zone)
-     :roles (vec (for [[role rs] (sort-by key (group-by :role rows))] (role-summary role rs)))
+     :roles (let [by-role (group-by :role rows)]
+                (vec (for [role (sort (distinct (concat (keys by-role) (keys naming))))]
+                       (role-summary role (get by-role role []) (get naming role [])))))
      :health (vec (for [r rows :let [failed (failed-checks r)] :when (seq failed)]
                     (assoc (select-keys r [:id :role :role-labels :chat :started-at]) :failed failed)))
      :flags (vec (for [w (sort-by :id (vals (:wakes (:state walked))))

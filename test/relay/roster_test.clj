@@ -86,8 +86,8 @@
        (every? (fn [{:keys [id working? conversation] :as e}]
                  (let [chat (core/open-conversation s id)]
                    (and (= #{:id :title :labels :working? :conversation} (set (keys e)))
-                        ;; Busy iff a wake works or a turn runs.
-                        (= (core/busy? s id) (or working? (= :running (:turn conversation))))
+                        ;; Busy iff a wake works or a turn runs, in any of its conversations.
+                        (= (core/busy? s id) (boolean (or working? (some core/in-turn? (core/open-conversations s id)))))
                         (= working? (some? (core/working-wake s id)))
                         ;; A conversation is shown iff one is open.
                         (= (some? conversation) (some? chat))

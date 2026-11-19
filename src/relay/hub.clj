@@ -8,7 +8,15 @@
   proxy (relay.dispatch/proxy!), and the hub is that proxy's client side.
   Clients are connections. One connection may attach to several
   conversations and one conversation may have several connections
-  attached.
+  attached. A role may have several conversations, each its own agent
+  and session; the operator starts another with session/new naming
+  _meta relay/new, and one without it attaches to the role's latest.
+
+  A conversation is known by its key: its role's id for a role's first,
+  and role#n for another. In the conversation functions below a
+  parameter called `role` is that key, and `conv-role` gives the role.
+  The events and effects that name a conversation, :agent-line and
+  :stop and the rest, carry the key as :role for the same reason.
 
   Two tables hold everything that is owed:
 
@@ -55,9 +63,16 @@
     :submit-result      {:ok :changed :state | :rejection :message}
                                             the result of the oldest submit
                                             not yet answered
-    :log-changed        {:roster :state}    relay.roster/roster and the
-                                            core state, now
-    :tick               {}                  time passes: retry what failed
+    :thread-read-result {:rid :thread :ok :entries | :rejection :message}
+                                            a thread's transcript has been
+                                            read (the :read-thread effect),
+                                            off the hub's loop
+    :log-changed        {:roster :threads :state :now}
+                                            relay.roster/roster, relay.threads/
+                                            threads and the core state, now
+    :tick               {:now}              time passes: retry what failed,
+                                            and retire what is due (:now is
+                                            optional)
 
   Effects, maps with :effect:
     :write   {:conn :line}         a line to a connection
@@ -69,7 +84,12 @@
     :undo    {:move}               undo a file move (relay.moves/undo!);
                                    its result is the next :submit-result,
                                    with :lines when it was undone
-    :start   {:role}               open the role's conversation
+    :start   {:role :conv}         open a conversation of the role, under
+                                   the key :conv
+    :read-thread {:thread :rid}    read a thread's transcript
+                                   (relay.threads/entries); its result is
+                                   a :thread-read-result for the request
+                                   :rid, whenever it is ready
     :wake    {:role}               start a dispatched wake of the role now,
                                    if it has work waiting (a press)
     :stop    {:role}               end it
@@ -95,6 +115,7 @@
             [relay.refs :as refs]
             [relay.roster :as roster]
             [relay.text :as text]
+            [relay.threads :as threads]
             [relay.workspace :as workspace]))
 
 (def default-replay-cap
@@ -127,7 +148,7 @@
     (throw (ex-info "A hub's mode is :service or :embedded." {:mode mode})))
   {:mode mode :replay-cap replay-cap :max-pending max-pending :max-per-conversation max-per-conversation
    :timezone timezone :main-role main-role
-   :conns {} :convs {} :requests {} :next-rid 0 :roster [] :state nil :awaiting clojure.lang.PersistentQueue/EMPTY})
+   :conns {} :convs {} :requests {} :next-rid 0 :roster [] :threads [] :now nil :state nil :awaiting clojure.lang.PersistentQueue/EMPTY})
 
 ;; --- effects and lines
 
@@ -218,6 +239,32 @@
 
 (defn- active-role? [h role] (some #(= role (:id %)) (:roster h)))
 
+(defn conv-role
+  "The role a conversation, known by its key, is with."
+  [h key]
+  (or (get-in h [:convs key :role]) key))
+
+(defn conv-keys
+  "The keys of a role's conversations that have not begun to end, oldest
+  first."
+  [h role]
+  (->> (:convs h)
+       (filter (fn [[_ c]] (and (= role (:role c)) (not= :ending (:status c)))))
+       (sort-by (comp :n val))
+       (mapv key)))
+
+(defn latest-conv
+  "The key of a role's latest conversation, the one choosing the role
+  opens, or nil."
+  [h role]
+  (peek (conv-keys h role)))
+
+(defn- new-conv-key
+  "A key for a role's new conversation: the role's id when it has none
+  (so a role's first is keyed as it always was), else role#n."
+  [h role]
+  (if (contains? (:convs h) role) (str role "#" (:conv-count h 0)) role))
+
 ;; --- the roster
 
 (defn roles-wire
@@ -227,7 +274,8 @@
   [h]
   (vec (for [e (:roster h)
              :let [w (roster/wire-role e)
-                   c (get-in h [:convs (:id e)])]]
+                   k (latest-conv h (:id e))
+                   c (get-in h [:convs k])]]
          (if (and c (get w "conversation"))
            (update w "conversation"
                    (fn [wc]
@@ -235,8 +283,120 @@
                        (and (nil? (get wc "sessionId")) (:session c)) (assoc "sessionId" (:session c))
                        ;; Only while it waits for the role: a prompt relay is
                        ;; about to start is not shown waiting.
-                       (and (= "idle" (get wc "turn")) (:blocked c) (seq (queued h (:id e)))) (assoc "turn" "queued"))))
+                       (and (= "idle" (get wc "turn")) (:blocked c) (seq (queued h k))) (assoc "turn" "queued"))))
            w))))
+
+;; --- the threads
+
+(defn- conv-of-wake
+  "[key conversation] of the hub's conversation for a wake, or nil."
+  [h wake]
+  (some (fn [[k c]] (when (= wake (:wake c)) [k c])) (:convs h)))
+
+(defn- compute-threads-wire [h]
+  (let [now (:now h)]
+    (vec (for [t (:threads h)
+               :let [t (cond-> t now (assoc :retired? (threads/retired? t now)))
+                     w (threads/wire-thread t)
+                     [k c] (when (= :conversation (:kind t)) (conv-of-wake h (:id t)))]]
+           (if (and c (= :live (:state t)))
+             (cond-> w
+               (and (nil? (get w "sessionId")) (:session c)) (assoc "sessionId" (:session c))
+               (and (= "idle" (get w "turn")) (:blocked c) (seq (queued h k))) (assoc "turn" "queued"))
+             w)))))
+
+(defn- threads-inputs
+  "Everything the threads' wire form is made of besides the thread list
+  itself: which threads have retired as of the hub's clock, and what the
+  hub says of each conversation. Cheap, so it can be compared on every
+  event."
+  [h]
+  [(when-let [now (:now h)] (mapv #(threads/retired? % now) (:threads h)))
+   (vec (for [[k c] (sort-by key (:convs h))]
+          [(:wake c) (:session c) (boolean (:blocked c)) (boolean (and (:blocked c) (seq (queued h k))))]))])
+
+(defn- with-threads-wire
+  "The hub with its threads' wire form up to date. The wire form is made
+  again only when the thread list, a retirement or what the hub says of a
+  conversation changed: a streamed reply changes none of them, so it costs
+  nothing here."
+  [h]
+  (let [memo (:threads-memo h)
+        inputs (threads-inputs h)]
+    (if (and memo (identical? (:threads memo) (:threads h)) (= inputs (:inputs memo)))
+      h
+      (assoc h :threads-memo {:threads (:threads h) :inputs inputs :wire (compute-threads-wire h)}))))
+
+(defn threads-wire
+  "The threads as _relay/threads sends them, with what only the hub knows
+  laid over them: a conversation's session before its first turn, and a
+  turn that waits for its role as queued. Retirement is as of the hub's
+  clock, the time of the last event that carried one."
+  [h]
+  (:wire (:threads-memo (with-threads-wire h))))
+
+(defn- threads-changes
+  "Sends each connection that asked for the threads the whole list when
+  any part of it changed since it was last sent. Nothing is made when no
+  connection asked."
+  [h]
+  (if-not (some :threads (vals (:conns h)))
+    h
+    (let [h (with-threads-wire h)
+          now (:wire (:threads-memo h))]
+      (reduce (fn [h [cid c]]
+                (if (and (:threads c) (not= now (:threads c)))
+                  (-> h (assoc-in [:conns cid :threads] now)
+                      (write cid (workspace/notification-line "_relay/threads/changed" {"threads" now})))
+                  h))
+              h (sort-by key (:conns h))))))
+
+(defn- thread-known?
+  "Whether the id names a thread relay lists."
+  [h id]
+  (and (string? id) (some #(= id (str (:id %))) (:threads h))))
+
+(defn- threads-request [h rid msg]
+  (let [cid (:conn (record h rid))
+        now (threads-wire h)]
+    (if (nil? (:state h))
+      (refuse h rid -32000 "relay has not read its threads yet. Try again.")
+      (-> h (assoc-in [:conns cid :threads] now)
+          (answer rid {"threads" now})))))
+
+(defn- thread-read
+  "_relay/threads/read: a thread's transcript, read by relay's shell
+  (the :read-thread effect). A task or a conversation, live or ended;
+  the answer is data, and nothing can be written into a thread by it."
+  [h rid msg]
+  (let [id (get (params-of msg) "thread")]
+    (if-not (thread-known? h id)
+      (refuse h rid -32602 (str "There is no thread " (pr-str id) "."))
+      ;; Read on a thread of its own, so a long run never holds the hub:
+      ;; its answer comes back as :thread-read-result.
+      (fx h {:effect :read-thread :thread id :rid rid}))))
+
+(defn- thread-read-result
+  "The answer to a read of a thread, for a request that is still there (a
+  client that has gone has nothing to be told)."
+  [h {:keys [rid thread ok entries rejection message]}]
+  (cond
+    (not (record h rid)) h
+    ok (answer h rid {"thread" (some #(when (= thread (get % "id")) %) (threads-wire h))
+                      "entries" (vec entries)})
+    :else (refuse h rid (if (= :not-found rejection) -32602 -32000)
+                  (or message "relay could not read the thread."))))
+
+(defn- thread-reopen
+  "_relay/threads/reopen: the operator reopens a thread that retired, so
+  it counts from now. A client opens a retired thread this way."
+  [h rid msg]
+  (let [id (get (params-of msg) "thread")
+        t (when (thread-known? h id) (first (filter #(= id (str (:id %))) (:threads h))))]
+    (if-not t
+      (refuse h rid -32602 (str "There is no thread " (pr-str id) "."))
+      (submit h {:type :thread/reopen :actor core/operator :args {:wake (:id t)}}
+              {:kind :reply :rid rid}))))
 
 (defn- roster-changes
   "Sends each connection that asked for the roster the whole list when
@@ -249,6 +409,23 @@
                     (write cid (workspace/notification-line "_relay/roles/changed" {"roles" now})))
                 h))
             h (sort-by key (:conns h)))))
+
+;; --- naming
+
+(defn- name-pending
+  "Asks, once for each live conversation, for a name once its first turn
+  has ended and the log says it has none. relay's shell names it from the
+  first exchange (:name-thread). A name that could not be made is not
+  asked for again."
+  [h]
+  (reduce (fn [h [k c]]
+            (let [t (when (:wake c) (some #(when (= (:wake c) (:id %)) %) (:threads h)))]
+              (if (and t (= :conversation (:kind t)) (nil? (:name t)) (pos? (:turns t 0))
+                       (= :idle (:turn t)) (not (:naming c)))
+                (-> h (assoc-in [:convs k :naming] true)
+                    (fx {:effect :name-thread :wake (:wake c) :role (:role c)}))
+                h)))
+          h (sort-by key (:convs h))))
 
 ;; --- the board
 
@@ -752,38 +929,52 @@
       (and s role (contains? mine role)) [role nil]
       s [nil (str "There is no live conversation " s " on this connection.")]
       (= 1 (count mine)) [(first mine) nil]
-      (and (empty? mine) own (get-in h [:convs own :wake]) (not= :ending (get-in h [:convs own :status]))) [own nil]
+      (and (empty? mine) own (latest-conv h own) (get-in h [:convs (latest-conv h own) :wake])) [(latest-conv h own) nil]
       :else [nil "Name the conversation with sessionId."])))
 
 (def ^:private full-message
   "This conversation has as many requests waiting as it takes. Wait for some to be answered.")
 
-(defn- new-session [h rid msg]
+(defn- new-session
+  "session/new for a role: with _meta relay/new, a conversation of its own
+  (up to core/max-open-conversations); without it, the role's latest
+  conversation, attached to, or the role's first if it has none."
+  [h rid msg]
   (let [cid (:conn (record h rid))
         params (params-of msg)
-        meta-role (let [m (get params "_meta")] (when (map? m) (get m "relay/role")))
+        meta* (let [m (get params "_meta")] (when (map? m) m))
+        meta-role (get meta* "relay/role")
+        fresh? (true? (get meta* "relay/new"))
         role (or meta-role (get-in h [:conns cid :role]) (get-in h [:conns cid :default-role]))
-        c (get-in h [:convs role])]
+        k (when (string? role) (when-not fresh? (latest-conv h role)))
+        c (get-in h [:convs k])]
     (cond
       (not (string? role))
       (refuse h rid -32602 "session/new needs a role: _meta relay/role, or a connection for one role.")
       (not (active-role? h role))
       (refuse h rid -32602 (str "There is no role called " role "."))
-      (and c (:session c) (not= :ending (:status c)))
+      (and c (:session c))
       (-> h (answer rid {"sessionId" (:session c) "_meta" {"relay/attached" true}})
-          (replay cid role)
-          (attach cid role))
-      (and c (= :ending (:status c)))
-      (refuse h rid -32000 (str role "'s conversation is ending. Try again once it has."))
-      ;; One per connection and role: the first will be answered.
-      (seq (records h #(and (= cid (:conn %)) (= role (:role %)) (#{:waiting :upstream} (:state %)) (contains? #{nil :new} (:kind %)))))
+          (replay cid k)
+          (attach cid k))
+      ;; One per connection and conversation: the first will be answered.
+      (and k (seq (records h #(and (= cid (:conn %)) (= k (:role %)) (#{:waiting :upstream} (:state %)) (contains? #{nil :new} (:kind %))))))
       (refuse h rid -32600 (str "A session for " role " is already being opened on this connection."))
-      (full? h role) (refuse h rid -32000 full-message)
-      c (-> h (update-record rid :state :waiting :role role :params params) (create-session role))
+      (and k (full? h k)) (refuse h rid -32000 full-message)
+      k (-> h (update-record rid :state :waiting :role k :params params) (create-session k))
+      ;; A role whose only conversation is ending has none to attach to; a
+      ;; new one waits for the old to go, as it always has.
+      (and (not fresh?) (some #(and (= role (:role %)) (= :ending (:status %))) (vals (:convs h))))
+      (refuse h rid -32000 (str role "'s conversation is ending. Try again once it has."))
+      (>= (count (conv-keys h role)) core/max-open-conversations)
+      (refuse h rid -32000 (str role " already has " core/max-open-conversations
+                                " conversations open. End one first."))
       :else
-      (-> h (assoc-in [:convs role] {:role role :status :starting :init :none :next-id 0})
-          (update-record rid :state :waiting :role role :params params)
-          (fx {:effect :start :role role})))))
+      (let [key (new-conv-key h role)]
+        (-> h (update :conv-count (fnil inc 0))
+            (assoc-in [:convs key] {:role role :status :starting :init :none :next-id 0 :n (inc (:conv-count h 0))})
+            (update-record rid :state :waiting :role key :params params)
+            (fx {:effect :start :conv key :role role}))))))
 
 (defn- load-session [h rid msg]
   (let [cid (:conn (record h rid))
@@ -807,16 +998,22 @@
   it: a phone that lists with \"/\" sees the conversation relay-tui opened
   in ~/code, and a directory no conversation is in or under lists none."
   [h rid msg]
-  (let [cwd (get (params-of msg) "cwd")]
+  (let [cwd (get (params-of msg) "cwd")
+        roles (into {} (map (juxt :id identity)) (:roster h))
+        thread-of (fn [wake] (some #(when (= wake (:id %)) %) (:threads h)))]
     (answer h rid
-            {"sessions" (vec (for [{:keys [id title labels conversation]} (:roster h)
-                                   :let [c (get-in h [:convs id])
+            {"sessions" (vec (for [[k c] (sort-by (comp :n val) (:convs h))
+                                   :let [{:keys [id title labels conversation]} (get roles (:role c))
+                                         t (thread-of (:wake c))
                                          dir (or (:cwd c) "/")]
-                                   :when (and (:session c) (not= :ending (:status c))
-                                              (or (not (string? cwd)) (under? cwd dir)))]
-                               (cond-> {"sessionId" (:session c) "cwd" dir "title" (text/safe-line labels title)
+                                   :when (and id (:session c) (not= :ending (:status c))
+                                              (or (not (string? cwd)) (under? cwd dir)))
+                                   :let [active (or (:last-activity t) (:last-activity conversation))]]
+                               (cond-> {"sessionId" (:session c) "cwd" dir
+                                        "title" (or (when-let [n (:name t)] (text/safe-line (:name-labels t) n))
+                                                    (text/safe-line labels title))
                                         "_meta" {"relay/role" id}}
-                                 (:last-activity conversation) (assoc "updatedAt" (str (:last-activity conversation))))))})))
+                                 active (assoc "updatedAt" (str active)))))})))
 
 (defn- drop-prompts
   "Answers waiting prompts cancelled, each to its own connection."
@@ -928,6 +1125,9 @@
       "session/prompt" (prompt h rid msg)
       "_relay/roles" (let [now (roles-wire h)]
                        (-> h (assoc-in [:conns cid :roles] now) (answer rid {"roles" now})))
+      "_relay/threads" (threads-request h rid msg)
+      "_relay/threads/read" (thread-read h rid msg)
+      "_relay/threads/reopen" (thread-reopen h rid msg)
       "_relay/seen" (seen h rid msg)
       "_relay/conversations/end" (end-request h rid msg)
       "_relay/cards" (cards-request h rid msg)
@@ -1416,7 +1616,8 @@
               (-> (if (get-in h [:convs role])
                     h
                     ;; One opened before the hub asked (relay acp <role>).
-                    (assoc-in h [:convs role] {:role role :init :none :next-id 0}))
+                    (-> h (update :conv-count (fnil inc 0))
+                        (assoc-in [:convs role] {:role role :init :none :next-id 0 :n (inc (:conv-count h 0))})))
                   (update-in [:convs role] assoc :status :running :wake (:wake e)
                              :start-labels (some-> (:labels e) vec))
                   (create-session role)))
@@ -1426,21 +1627,23 @@
             :agent-line (agent-line h (:role e) (:line e))
             :conversation-gone (end-conversation h (:role e))
             :submit-result (submit-result h e)
+            :thread-read-result (thread-read-result h e)
             :log-changed
             (as-> h h
-              (assoc h :roster (vec (:roster e)))
+              (assoc h :roster (vec (:roster e)) :threads (vec (:threads e)) :now (or (:now e) (:now h)))
               (take-state h (:state e))
               (board-changes h)
               (messages-changes h)
               (ready-changes h)
               (retry-turn-ends h)
               (wake-pending h)
+              (name-pending h)
               (reduce (fn [h role] (-> h (assoc-in [:convs role :blocked] false) (pump role)))
                       h (sort (keys (:convs h)))))
-            :tick (-> h retry-turn-ends wake-pending))
+            :tick (-> (cond-> h (:now e) (assoc :now (:now e))) retry-turn-ends wake-pending))
         ;; The roster is sent once relay has decided what this event led
         ;; to, never in between.
-        h (if (empty? (:awaiting h)) (roster-changes h) h)]
+        h (if (empty? (:awaiting h)) (-> h roster-changes threads-changes) h)]
     [(dissoc h ::fx) (::fx h)]))
 
 (defn drive

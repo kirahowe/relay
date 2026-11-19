@@ -568,20 +568,22 @@
               (is (= core/conversation-gone (:said wake))))
             (is (not (core/open? (state) "clerk")) "the role is free again")))))))
 
-(deftest a-role-with-a-conversation-open-is-refused-before-any-traffic
+(deftest a-role-with-as-many-conversations-open-as-it-may-is-refused-before-any-traffic
   ;; A wake that works no longer keeps a conversation from opening
-  ;; (relay#63; relay.turns-acp-test), but a second conversation is refused.
+  ;; (relay#63; relay.turns-acp-test), and a role keeps several open (a
+  ;; second is not refused), but not more than core/max-open-conversations.
   (when bin
     (with-world {} slow-model
       (fn []
-        (inbound/submit! *sys* {:type :wake/start :actor "operator"
-                                :args (merge {:role "clerk" :chat true} (dispatch/current-process))})
+        (dotimes [_ core/max-open-conversations]
+          (inbound/submit! *sys* {:type :wake/start :actor "operator"
+                                  :args (merge {:role "clerk" :chat true} (dispatch/current-process))}))
         (let [{:keys [exit out err]} @(p/process [relay-bin "acp" "clerk" "--data" (data)]
                                                  {:in "" :out :string :err :string :dir *dir*})]
           (is (= 1 exit))
           (is (= "" out))
           (is (not (str/blank? err)))
-          (is (= 1 (count (vals (:wakes (state))))) "no conversation was started"))))))
+          (is (= core/max-open-conversations (count (vals (:wakes (state))))) "no conversation was started"))))))
 
 (deftest an-agent-that-cannot-start-ends-the-conversation-without-a-byte-on-stdout
   (with-world {:bin "/nonexistent/agentloop"} slow-model

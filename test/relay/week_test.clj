@@ -68,6 +68,21 @@
     (is (= {:role "clerk" :wakes 1 :memos-left-open 1 :cost-usd 0.5M :cost-per-wake 0.5M :unpriced 0}
            (select-keys (first roles) [:role :wakes :memos-left-open :cost-usd :cost-per-wake :unpriced])))))
 
+(deftest naming-calls-count-in-a-roles-week-total
+  (let [w (-> (seeded) (ct/run "operator" :wake/start {:role "clerk" :chat true}))
+        chat (:id (support/calling-wake (:state w) "clerk"))
+        w (-> w
+              (ct/run "dispatcher" :thread/name-spent {:wake chat :outcome "ran" :cost-usd 0.25})
+              (ct/run "dispatcher" :thread/name-spent {:wake chat :outcome "ran"}))
+        clerk (first (filter #(= "clerk" (:role %)) (:roles (report w))))]
+    (is (= 0.25M (:cost-usd clerk)))
+    (is (= 0.25M (:conversation-cost-usd clerk)))
+    (is (= 0.25M (:naming-cost-usd clerk)))
+    (is (= 1 (:unpriced clerk)) "a naming call with no cost is unpriced")
+    (testing "a window that excludes it leaves it out"
+      (let [later {:from (.plusSeconds ^Instant (:now w) 3600) :until nil}]
+        (is (empty? (:roles (report w later))))))))
+
 (deftest a-conversation-ending-mid-wake-leaves-the-wake-its-work
   ;; relay#63: the walk kept one running wake per role, so a conversation
   ;; that ended while a wake of its role worked made the wake's later

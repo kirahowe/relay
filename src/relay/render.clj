@@ -291,7 +291,7 @@
      (text/for-operator (core/id-labels state id) (str "Public role " id " cannot run: " why)))
    (let [budget (get-in config [:budget :weekly-usd])]
      (when (or budget (seq (:wakes state)))
-       (spend state zone (spend/weekly (vals (:wakes state)) zone now spend-weeks) budget)))
+       (spend state zone (spend/weekly (core/spend-rows state) zone now spend-weeks) budget)))
    (when-let [recent (seq (take-last 5 (sort-by :id (vals (:wakes state)))))]
      (list* "" "Recent wakes"
            (for [{:keys [id role started-at status outcome crashed chat]} recent]

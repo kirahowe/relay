@@ -33,6 +33,8 @@
             [relay.edits :as edits]
             [relay.ready :as ready]
             [relay.roster :as roster]
+            [relay.thread-files :as thread-files]
+            [relay.threads :as threads]
             [relay.websocket :as ws]
             [relay.workspace :as workspace]
             [babashka.process :as p]
@@ -181,9 +183,11 @@
      :taken! (fn [n] (swap! backlog - n))}))
 
 (defn- roster-event [{:keys [sys]}]
-  (let [state (inbound/current-state sys)]
-    {:event :log-changed :state state
-     :roster (roster/roster state (:config sys) ((:clock sys)))}))
+  (let [state (inbound/current-state sys)
+        now ((:clock sys))]
+    {:event :log-changed :state state :now now
+     :roster (roster/roster state (:config sys) now)
+     :threads (threads/threads state now)}))
 
 (defn- submit-result
   "Carries out a submit: the result as the hub takes it, with the state
@@ -209,6 +213,39 @@
 
 (declare start-conversation!)
 
+(defn- read-thread-result
+  "Carries out a client's read of a thread: the result as the hub takes
+  it, :entries when it was read, else the reason as the refusal."
+  [sys id]
+  (try (let [{:keys [entries problem]} (thread-files/read-thread sys (inbound/current-state sys) id)]
+         (if problem
+           {:rejection :not-found :message problem}
+           {:ok true :entries entries}))
+       (catch Exception e
+         {:rejection :error :message (or (ex-message e) (str (class e)))})))
+
+(defn- read-thread!
+  "Reads a thread on a thread of its own: a long run takes a while to
+  read, and the hub's loop never waits for it. The result comes back to
+  the hub as :thread-read-result."
+  [eng id rid]
+  (daemon (str "relay-thread-read-" rid)
+          (fn []
+            (enqueue! eng (merge {:event :thread-read-result :rid rid :thread id}
+                                 (read-thread-result (:sys eng) id))))))
+
+(defn- name-thread!
+  "Names a conversation on a thread of its own: it is a model call, which
+  the hub's loop never waits for. The name lands in the log, and the hub
+  sees it as any change to the log."
+  [{:keys [sys]} wake]
+  (daemon (str "relay-naming-" wake)
+          (fn []
+            (try (thread-files/name-conversation! sys wake)
+                 (catch Exception e
+                   (binding [*out* *err*]
+                     (println "relay could not name conversation" wake ":" (or (ex-message e) (str (class e))))))))))
+
 (defn- wake-now!
   "Starts a dispatched wake of `role` now, as relay tick would, when the
   role has work waiting and is not busy (relay.core/roles-to-wake says),
@@ -230,7 +267,9 @@
     :submit (merge {:event :submit-result} (submit-result (:sys eng) (:command f) (:with-state f)))
     :undo (merge {:event :submit-result} (undo-result (:sys eng) (:move f)))
     :warn (do (binding [*out* *err*] (println (:text f))) nil)
-    :start (do (start-conversation! eng (:role f) nil) nil)
+    :start (do (start-conversation! eng (:conv f) (:role f) nil) nil)
+    :name-thread (do (name-thread! eng (:wake f)) nil)
+    :read-thread (do (read-thread! eng (:thread f) (:rid f)) nil)
     :wake (do (wake-now! eng (:role f)) nil)
     :stop (do (when-let [c (get @(:convs eng) (:role f))] ((:stop! c))) nil)))
 
@@ -282,7 +321,7 @@
               (when (= ::waiting (deref stop 250 ::waiting))
                 (let [now-ms (System/currentTimeMillis)
                       tick? (>= (- now-ms last-tick) tick-ms)]
-                  (when tick? (enqueue! eng {:event :tick}))
+                  (when tick? (enqueue! eng {:event :tick :now ((:clock (:sys eng)))}))
                   ;; It only signals: the loop reads the state.
                   (recur (try (let [now (dispatch/log-stamp (:data-dir (:sys eng)))]
                                 (when (not= now stamp) (enqueue! eng ::log-moved))
@@ -300,7 +339,7 @@
   :conversation-failed when it never started. `started` is delivered
   {:wake} once it runs, or {:error} when it could not start; the
   conversation's result once it has ended is in the returned promise."
-  [{:keys [sys] :as eng} role started]
+  [{:keys [sys] :as eng} key role started]
   (let [q (LinkedBlockingQueue.)
         result (promise)
         ran (atom false)
@@ -310,25 +349,25 @@
         stop! (fn [] (deliver stop :stopped) (.put q ::eof))
         {:keys [send! taken!]} (bounded-sender q write-backlog
                                                #(do (binding [*out* *err*]
-                                                      (println (str "relay stopped " role "'s conversation: its agent stopped reading.")))
+                                                      (println (str "relay stopped " role "'s conversation " key ": its agent stopped reading.")))
                                                     (stop!)))
-        out (line-output-stream #(enqueue! eng {:event :agent-line :role role :line %}))]
-    (swap! (:convs eng) assoc role {:send! send! :stop! stop!})
-    (daemon (str "relay-conversation-" role)
+        out (line-output-stream #(enqueue! eng {:event :agent-line :role key :line %}))]
+    (swap! (:convs eng) assoc key {:send! send! :stop! stop!})
+    (daemon (str "relay-conversation-" key)
             (fn []
               (let [r (try (dispatch/run-conversation!
                             sys role {:in (queue-input-stream q taken!) :out out :stop stop
                                       :on-started (fn [wake labels]
                                                     (reset! ran true)
-                                                    (enqueue! eng {:event :conversation-started :role role :wake wake
+                                                    (enqueue! eng {:event :conversation-started :role key :wake wake
                                                                    :labels labels})
                                                     (some-> started (deliver {:wake wake})))})
                            (catch Throwable t {:error (or (ex-message t) (str (class t)))}))]
                 (.put q ::eof)
-                (swap! (:convs eng) dissoc role)
+                (swap! (:convs eng) dissoc key)
                 (enqueue! eng (if @ran
-                                {:event :conversation-gone :role role}
-                                {:event :conversation-failed :role role :message (:error r)}))
+                                {:event :conversation-gone :role key}
+                                {:event :conversation-failed :role key :message (:error r)}))
                 (some-> started (deliver r))
                 (deliver result r))))
     result))
@@ -742,7 +781,7 @@
   (let [eng (engine sys :embedded)
         tracer (dispatch/tracer trace)
         started (promise)
-        result (when role (start-conversation! eng role started))]
+        result (when role (start-conversation! eng role role started))]
     (process! eng (roster-event eng))
     (if-let [error (and role (:error @started))]
       (do (println error) 1)

@@ -268,11 +268,17 @@
 (defn memo [state id] (get-in state [:memos id]))
 
 ;; A role runs at most one wake that works through its memos (dispatched,
-;; or asked for by hand) and keeps at most one conversation open with the
-;; operator. A conversation holds the role only while a turn of it runs,
-;; so the two may be open at once, but the role still takes one turn at a
-;; time: no turn starts while a wake works, and no wake starts while a
-;; turn runs.
+;; or asked for by hand) and keeps up to max-open-conversations
+;; conversations open with the operator, each its own session. A
+;; conversation holds the role only while a turn of it runs, so a wake and
+;; the conversations may be open at once, but the role still takes one turn
+;; at a time: no turn starts while a wake works or another conversation's
+;; turn runs, and no wake starts while a turn runs.
+
+(def max-open-conversations
+  "The most conversations a role keeps open at once. Each is a process of
+  its own, so the operator ends one to open another past it."
+  8)
 
 (defn- running-wakes [state role-id]
   (->> (vals (:wakes state))
@@ -284,10 +290,16 @@
   [state role-id]
   (first (remove :chat (running-wakes state role-id))))
 
-(defn open-conversation
-  "The role's open conversation, a running wake with :chat, or nil."
+(defn open-conversations
+  "The role's open conversations, running wakes with :chat, oldest first."
   [state role-id]
-  (first (filter :chat (running-wakes state role-id))))
+  (filterv :chat (running-wakes state role-id)))
+
+(defn open-conversation
+  "The role's latest open conversation, the one choosing the role opens,
+  or nil."
+  [state role-id]
+  (peek (open-conversations state role-id)))
 
 (defn in-turn?
   "Whether a turn of a conversation runs now."
@@ -299,7 +311,7 @@
   a turn of its conversation runs. The dispatcher wakes only a role that
   is not busy."
   [state role-id]
-  (boolean (or (working-wake state role-id) (in-turn? (open-conversation state role-id)))))
+  (boolean (or (working-wake state role-id) (some in-turn? (open-conversations state role-id)))))
 
 (defn open?
   "Whether the role has any running wake, an idle conversation included."
@@ -1465,6 +1477,20 @@
 (defmethod evolve* "conversation/seen" [state {:keys [data]}]
   (assoc-in state [:wakes (:wake data) :seen] (:turn data)))
 
+(defmethod evolve* "thread/named" [state {:keys [labels data]}]
+  (update-in state [:wakes (:wake data)] assoc :name (:name data) :name-labels (union labels)))
+
+(defmethod evolve* "thread/naming-spent" [state {:keys [at data]}]
+  ;; What a model call that named a conversation cost. It is no wake, so
+  ;; it is kept as a row the spend counts beside the wakes (spend-rows).
+  (let [{:keys [role outcome cost-usd]} data]
+    (update state :naming-spend (fnil conj [])
+            (cond-> {:role role :ended-at (inst at) :outcome outcome}
+              (number? cost-usd) (assoc :cost-usd cost-usd)))))
+
+(defmethod evolve* "thread/reopened" [state {:keys [at data]}]
+  (assoc-in state [:wakes (:wake data) :reopened-at] (inst at)))
+
 (defmethod evolve* "harness/paused" [state {:keys [data]}]
   (let [{:keys [harness reason until failed-tries down-since said local]} data]
     (update-in state [:harnesses harness] assoc
@@ -2482,12 +2508,13 @@
   (active-role! (:state tx) role-id)
   (when (and chat (not= operator actor))
     (reject! :forbidden "Only the operator can open a conversation."))
-  ;; A role keeps one conversation open at a time. It may open while a
-  ;; wake works: its first turn waits for the wake to end. A wake starts
-  ;; while a conversation is open, but not while a turn of it runs.
+  ;; A role keeps several conversations open. One may open while a wake
+  ;; works: its first turn waits for the wake to end. A wake starts while
+  ;; a conversation is open, but not while a turn of one runs.
   (if chat
-    (when (open-conversation (:state tx) role-id)
-      (reject! :busy (str role-id " already has a conversation open.") (id-labels (:state tx) role-id)))
+    (when (>= (count (open-conversations (:state tx) role-id)) max-open-conversations)
+      (reject! :busy (str role-id " already has " max-open-conversations " conversations open. End one first.")
+               (id-labels (:state tx) role-id)))
     (when (busy? (:state tx) role-id)
       (reject! :busy (str role-id " is already running.") (id-labels (:state tx) role-id))))
   (start-wake tx command))
@@ -2597,6 +2624,12 @@
   (when (and (number? x) (Double/isFinite (double x)) (>= (double x) 0.0))
     (double x)))
 
+(defn spend-rows
+  "What the roles' model calls cost, as relay.spend counts it: every wake,
+  and every call that named a conversation, which is no wake."
+  [state]
+  (concat (vals (:wakes state)) (:naming-spend state)))
+
 (defn- warn-of-spend
   "Tells the operator when the week's spend, all roles together, reaches
   80% of the weekly budget and when it reaches 100%, once each a week. A
@@ -2604,7 +2637,7 @@
   never stops or slows a role for what it costs."
   [{:keys [state config now] :as tx}]
   (if-let [budget (get-in config [:budget :weekly-usd])]
-    (let [{:keys [week cost-usd]} (spend/this-week (vals (:wakes state)) (config/zone config) now)
+    (let [{:keys [week cost-usd]} (spend/this-week (spend-rows state) (config/zone config) now)
           percent (spend/threshold-reached budget cost-usd (get-in state [:budget-told (str week)]))
           usd #(format "$%.2f" (double %))]
       (if-not percent
@@ -2940,9 +2973,13 @@
     (when (in-turn? w) (reject! :invalid (str "A turn of conversation " wake " is running already.")))
     (when-not (and (string? session) (re-matches session-pattern session))
       (reject! :invalid "A turn needs the ACP session it runs in."))
-    ;; The role takes one turn at a time: this one waits for the wake.
+    ;; The role takes one turn at a time: this one waits for the wake, or
+    ;; for a turn of another of its conversations.
     (when (working-wake state role)
       (reject! :busy (str role " is busy with scheduled work. Send this again once it is done.")
+               (id-labels state role)))
+    (when (some #(and (not= wake (:id %)) (in-turn? %)) (open-conversations state role))
+      (reject! :busy (str role " is busy in another conversation. Send this again once it is done.")
                (id-labels state role)))
     (emit tx "conversation/turn-started" {:wake wake :role role :session session :turn (inc turns)})))
 
@@ -2962,6 +2999,65 @@
     (if (> turn (or seen 0))
       (emit tx "conversation/seen" {:wake wake :role role :turn turn})
       tx)))
+
+(def max-thread-name
+  "The longest a conversation's name is, in code points."
+  60)
+
+(defn clean-thread-name
+  "A conversation's name as relay keeps it, from the text a model made of
+  its first exchange: hidden characters taken out, one line, trimmed of
+  quotes and a closing full stop, cut at a word to max-thread-name. Nil
+  when nothing is left. Pure."
+  [s]
+  (let [one (-> (text/without-hidden (str s))
+                (str/replace #"\s+" " ")
+                str/trim
+                (str/replace #"^[\"'`*#\s]+|[\"'`*.\s]+$" ""))
+        n (.codePointCount ^String one 0 (count one))]
+    (cond
+      (str/blank? one) nil
+      (<= n max-thread-name) one
+      :else (let [cut (subs one 0 (.offsetByCodePoints ^String one 0 max-thread-name))
+                  at-word (str/replace cut #"\s+\S*$" "")]
+              (str (if (str/blank? at-word) cut at-word) "…")))))
+
+(defmethod decide* :thread/name [{:keys [state config] :as tx} {{:keys [wake name labels]} :args}]
+  ;; relay names a conversation once, from its first exchange. The name is
+  ;; text a model made of what the session said, so it carries the labels
+  ;; the session had (as the harness reported them), or every label it
+  ;; could have had.
+  (dispatcher-only! tx)
+  (let [w (conversation! state wake)
+        cleaned (clean-thread-name name)]
+    (cond
+      (nil? cleaned) (reject! :invalid "A conversation's name needs some text.")
+      (:name w) tx
+      :else (emit tx "thread/named" {:wake wake :role (:role w) :name cleaned}
+                  (if (and (sequential? labels) (seq labels) (every? known-label? labels))
+                    (union labels)
+                    (session-labels-bound state config (:role w)))))))
+
+(defmethod decide* :thread/name-spent [{:keys [state] :as tx} {{:keys [wake outcome cost-usd usage]} :args}]
+  ;; The model call that names a conversation costs money whether or not
+  ;; it gave a title, so what it cost is recorded either way, against the
+  ;; role, and counts in the week's spend and its budget warnings.
+  (dispatcher-only! tx)
+  (let [w (conversation! state wake)]
+    (-> tx
+        (emit "thread/naming-spent"
+              (cond-> {:wake wake :role (:role w) :outcome (if (string? outcome) outcome "ran")}
+                (wake-usage usage) (assoc :usage (wake-usage usage))
+                (wake-cost cost-usd) (assoc :cost-usd (wake-cost cost-usd))))
+        (as-> tx (if (wake-cost cost-usd) (warn-of-spend tx) tx)))))
+
+(defmethod decide* :thread/reopen [{:keys [state] :as tx} {{:keys [wake]} :args}]
+  ;; Opening a conversation that retired brings it back: its last activity
+  ;; is now, so it is in the sidebar again. Nothing is rewritten.
+  (operator-only! tx "reopens a thread")
+  (let [w (get-in state [:wakes wake])]
+    (when-not w (reject! :not-found (str "There is no thread " (pr-str wake) ".")))
+    (emit tx "thread/reopened" {:wake wake :role (:role w)})))
 
 ;; flags: the operator marks a wake or a conversation to find it later
 
