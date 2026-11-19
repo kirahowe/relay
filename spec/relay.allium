@@ -534,8 +534,9 @@ entity Role {
     -- The tools it is offered, by name.
     offered_tools: Set<Tool>
     -- A role works in one wake at a time, dispatched or asked for by
-    -- hand, and keeps one conversation open at a time. A conversation
-    -- holds the role only while a turn of it runs.
+    -- hand, and keeps several conversations open (up to
+    -- config.max_open_conversations), each its own session. A
+    -- conversation holds the role only while a turn of it runs.
     working_wakes: running_wakes where not chat
     open_conversations: running_wakes where chat
     -- No other turn of the role's may start: a wake works, or a turn of
@@ -663,6 +664,31 @@ entity Wake {
     seen: Integer
     turn_session: String?
     last_activity: Timestamp
+    -- For a conversation: the title relay made of its first exchange
+    -- (NameConversation), once, and the labels it carries; and when the
+    -- operator last reopened it (ReopenThread).
+    name: String?
+    name_labels: Set<Label>
+    reopened_at: Timestamp?
+    -- Threads (relay.threads). Every wake of an active role is a thread
+    -- the operator can open: a conversation (chat) is the operator's
+    -- talk with the role, and any other wake is a task, work the role
+    -- did from a memo (of another role, or the operator's) or a
+    -- routine. A task is read-only: nothing can be sent into it,
+    -- through any client. Its name is the memo's subject or the
+    -- routine's name, and it says who asked.
+    -- When the thread last had activity: the later of its last turn
+    -- (when it opened, before its first) and when it was reopened, for a
+    -- conversation; when it ended, for a task.
+    thread_activity: Timestamp
+        = if chat: later(last_activity, reopened_at) else: ended_at
+    -- Nothing in it runs: a task ended, a conversation between turns.
+    is_at_rest: (not chat and status = ended) or (chat and turn = idle)
+    -- Retired: at rest, with no new turn for config.thread_retires_after.
+    -- A function of the log and the clock; nothing is deleted or
+    -- rewritten. A client lists a retired thread under "older", and for
+    -- now every thread is listed, routines included.
+    is_retired: is_at_rest and thread_activity + config.thread_retires_after <= now
     -- How the last turn ended: end_turn, max_tokens, max_turn_requests,
     -- refusal or cancelled (ACP's), error, ended (the conversation
     -- ended during it) or other.
@@ -752,7 +778,9 @@ value WeekSpend {
     -- The Monday the week starts on, at midnight in config.timezone, or
     -- at that Monday's first moment when a clock change skips midnight.
     week: Date
-    -- The sum of cost_usd over the wakes that ended in the week, by role.
+    -- The sum of cost_usd over the wakes that ended in the week, by role,
+    -- with what the calls that named a conversation cost in it (they are
+    -- no wakes, and are counted by when they were made).
     cost_usd: Map<Role, Decimal>
     -- The wakes that ran in the week with no cost_usd, by role. Their
     -- cost is unknown, so it is counted beside the sum, never in it.
@@ -1381,6 +1409,14 @@ config {
     -- ordinary use and is not meant to ration it.
     runaway_wakes: Integer = 30
     runaway_window: Duration = 1.hour
+
+    -- How many conversations a role keeps open at once, each a process
+    -- of its own. Fixed in relay (relay.core/max-open-conversations).
+    max_open_conversations: Integer = 8
+
+    -- How long a thread may go without a new turn before it retires
+    -- (RetiredThreads). Fixed in relay (relay.threads/retire-after).
+    thread_retires_after: Duration = 14.days
 
     -- How long a delivery due when its message was made may sit
     -- undelivered before the tick makes it. Fixed in the dispatcher, not a setting.
@@ -2391,7 +2427,7 @@ rule OpenConversation {
 
     requires: caller.is_operator
     requires: role.status = active
-    requires: role.open_conversations.count = 0
+    requires: role.open_conversations.count < config.max_open_conversations
 
     ensures: Wake.created(
         role: role,
@@ -2411,7 +2447,10 @@ rule OpenConversation {
     )
 
     @guidance
-        -- A role keeps one conversation open at a time. A conversation
+        -- A role keeps several conversations open at a time, up to
+        -- config.max_open_conversations, each its own session; the
+        -- operator starts another with a role from the client, and
+        -- choosing a role opens its latest. A conversation
         -- holds the role only while a turn of it runs (StartTurn), so a
         -- conversation left open for days does not keep the dispatcher
         -- from the role's memos. It may open while a wake of the role
@@ -2443,6 +2482,8 @@ rule StartTurn {
     -- black box: an ACP session id, 1 to 128 letters, digits and . _ : -
     requires: is_session_id(session)
     requires: wake.role.working_wakes.count = 0
+    -- The role takes one turn at a time, across its conversations.
+    requires: (wake.role.open_conversations where turn = running).count = 0
 
     ensures:
         wake.turn = running
@@ -2459,8 +2500,8 @@ rule StartTurn {
         -- sent it goes. Refused for any other reason, it is answered with
         -- relay's reason and the agent never sees it. A session takes one
         -- prompt at a time. The role takes one turn at a time: no turn
-        -- starts while a wake works, and no wake starts while a turn
-        -- runs.
+        -- starts while a wake works or a turn of another of its
+        -- conversations runs, and no wake starts while a turn runs.
 }
 
 rule EndTurn {
@@ -2502,6 +2543,47 @@ rule SeeConversation {
         -- its title and labels, whether a wake of it works, and its open
         -- conversation's turn, turns and unread reply. It is read from the state
         -- alone, and relay roles shows it.
+}
+
+rule NameConversation {
+    when: ConversationNamed(caller, wake, name, labels)
+
+    requires: caller.is_dispatcher
+    requires: wake.chat
+    requires: wake.name = null
+    requires: clean_name(name) != null   -- black box: hidden characters out, one line, quotes and a closing full stop trimmed, cut at a word to 60 characters
+
+    ensures:
+        wake.name = clean_name(name)
+        wake.name_labels = if labels is known: labels else: every label the role's session could hold
+
+    @guidance
+        -- relay names a conversation once, when its first turn has ended
+        -- (the hub asks for it): one model call with no tools through the
+        -- role's own harness and model, given the operator's first
+        -- message and the role's first reply, each cut short. It names
+        -- from text a model made of what a session said, so the name
+        -- carries the labels the session could hold, and a client is
+        -- sent it as outside text when they say so (relay.threads/wire).
+        -- A call that failed, or gave nothing, names nothing and is not
+        -- asked again. The call is no wake, but it costs money whether or
+        -- not it gave a title, so relay records what it cost (NamingSpent,
+        -- thread/naming-spent) against the conversation's role, and
+        -- WeekSpend counts it beside the wakes. A task has no name of its own to make: it takes
+        -- its memo's subject, or its routine's name.
+}
+
+rule ReopenThread {
+    when: ThreadReopened(caller, wake)
+
+    requires: caller.is_operator
+
+    ensures: wake.reopened_at = now
+
+    @guidance
+        -- Opening a thread that retired brings it back: it counts from
+        -- now, so it is in the sidebar again for another
+        -- config.thread_retires_after. Nothing is rewritten.
 }
 
 rule RunWake {
@@ -4762,16 +4844,26 @@ invariant OneWakeAtATime {
         role.working_wakes.count <= 1
 }
 
-invariant OneConversationPerRole {
+invariant RetiringDeletesNothing {
+    -- A retired thread is still a wake in the log, still listed and still
+    -- readable; reopening it (ReopenThread) is the only thing that
+    -- brings it back to the sidebar, and no wake leaves Wakes.
+    for wake in Wakes:
+        wake.is_retired implies wake in Wakes
+}
+
+invariant ConversationsPerRoleAreBounded {
     for role in Roles:
-        role.open_conversations.count <= 1
+        role.open_conversations.count <= config.max_open_conversations
 }
 
 invariant OneTurnAtATime {
     -- A conversation holds its role while a turn runs, so no wake works
-    -- alongside a running turn.
+    -- alongside a running turn, and no two of its conversations take a
+    -- turn together.
     for role in Roles:
         role.working_wakes.count = 0 or (role.open_conversations where turn = running).count = 0
+        (role.open_conversations where turn = running).count <= 1
 }
 
 invariant TurnsCountUp {
@@ -4917,6 +5009,10 @@ surface Inbound {
             when caller.is_operator
         ConversationSeen(caller, wake, turn)
             when caller.is_operator
+        ConversationNamed(caller, wake, name, labels)
+            when caller.is_dispatcher
+        ThreadReopened(caller, wake)
+            when caller.is_operator
         FactAddRequested(caller, topic?, text, valid_from?, valid_to?)
         FactSupersedeRequested(caller, fact, topic?, text, valid_from?, valid_to?)
         FactCorrectRequested(caller, fact, why, topic?, text?, valid_from?, valid_to?)
@@ -5054,10 +5150,26 @@ surface ConversationService {
         -- connection through relay acp says first, in a _relay/connect
         -- line relay acp writes itself, which role it is for; relay takes that line only
         -- as a socket connection's first, never later and never on stdio.
-        -- A role has at most one live conversation (OpenConversation).
-        -- session/new for a role opens it, or attaches the connection to
-        -- the live one; session/load attaches by session; nothing ended
-        -- is reopened. An attaching connection gets the conversation's
+        -- A role has up to config.max_open_conversations live
+        -- conversations (OpenConversation), each known to the hub by a
+        -- key of its own. session/new for a role attaches the connection
+        -- to the role's latest, or opens its first; with _meta relay/new
+        -- it opens one of its own besides the others; session/load
+        -- attaches by session; nothing ended is reopened (every
+        -- conversation starts empty). _relay/threads lists every
+        -- conversation and task of every role (see RetiredThreads), and
+        -- sends the whole list again whenever it changes, which
+        -- includes time passing past a retirement; _relay/threads/read
+        -- gives a thread's transcript as data (what the role was given,
+        -- each call, what came back and what it sent back, inert when it
+        -- may hold outside text; a result carries the id of the call it
+        -- answers, so calls made together are paired by id and never by
+        -- order) and _relay/threads/reopen is ReopenThread. A read is made
+        -- on a thread of its own, so a long run never holds the hub: its
+        -- answer comes back as an event, and the hub goes on serving every
+        -- conversation meanwhile.
+        -- No method writes into a task: a prompt, load or end naming
+        -- one is refused like any session that is not live. An attaching connection gets the conversation's
         -- updates so far, at most a bounded amount, with consecutive text
         -- chunks of one kind merged and the session's latest labels (and
         -- usage) before any of them whatever was dropped, so no text is

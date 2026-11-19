@@ -2077,11 +2077,13 @@ acp` is a bridge to it: it copies bytes between the client and the
 service's socket. Otherwise it runs the same code in its own process, and
 the conversations it opens end when the client goes.
 
-Each role has at most one live conversation, a chat wake running the
-role's agentloop behind relay's proxy. `session/new` opens the role's
-conversation, or attaches the client to it when it is already live: the
-answer then carries `_meta {"relay/attached": true}`, and what the
-conversation has said so far follows. The role is the one in the
+A role can have several live conversations, each a chat wake running the
+role's agentloop behind relay's proxy with a session of its own, up to
+eight at once. `session/new` opens the role's first, or attaches the client
+to the role's latest when one is already live: the answer then carries
+`_meta {"relay/attached": true}`, and what the conversation has said so
+far follows. With `_meta {"relay/new": true}` it opens a conversation of
+its own besides the others. The role is the one in the
 request's `_meta` (`relay/role`), else the `<role>` relay acp was given.
 `session/load` attaches to a live conversation and `session/list` lists
 them; nothing that has ended is ever reopened. Several clients may be
@@ -2101,7 +2103,44 @@ kept in `<data>/runs/<role>/conversations-labelled/` (for a public role,
 
 Every conversation starts empty, and when it ends it stays ended. What a
 role should carry from one conversation to the next goes in its notes,
-facts and journal, as it does between wakes.
+facts and journal, as it does between wakes. A role takes one turn at a
+time, so a turn in one conversation waits while another's runs, as it
+waits for a scheduled wake.
+
+#### Threads
+
+What a role has been doing that you can open is a thread, and relay keeps
+the list (`_relay/threads`, so every client shows the same one). A thread
+is a conversation, or a task: work the role did that you did not start by
+talking, from a memo another role sent you (or you sent) or from a routine.
+Each task says who asked, or which routine, and whether it still runs. A
+task is read-only everywhere: `_relay/threads/read` gives what the role was
+given, each of its tool calls with its input (each search's query, each
+fetch's address), what came back and what it sent back, and relay refuses
+anything sent into it. That transcript carries the labels it had, so outside
+text in it is inert like a conversation's: links broken, hidden characters
+shown. Each call and its result carry the call's id, so a client pairs them
+by it: calls made together are answered in any order. A long run is read on
+a thread of its own and only the entries that are sent are processed, so
+reading one never holds up a live conversation.
+
+relay names a conversation from its first exchange: when its first turn
+ends, one model call with no tools, through the role's own harness and
+model, makes a title of a few words, as Claude Code names a session. The
+title is recorded with the labels the conversation could hold and shown
+as outside text when they say so. A task takes its name from the memo's
+subject or the routine's name. A failed or empty answer names nothing, and
+relay does not ask again. The call is no wake, but it costs money, so what
+it cost counts in the week's spend and the budget warnings, even when it
+gave no title.
+
+A thread with no new turn for 14 days retires: it leaves the list a
+client shows by default and appears under "older". relay works that out
+from its log and the clock, so nothing is deleted, and a client that
+reopens one (`_relay/threads/reopen`) puts it back for another 14 days.
+For now every thread is shown, routines included. A conversation that has
+ended can be read but not carried on: its session is not resumed, since
+every conversation starts empty.
 
 To set up a client, give it the command `relay` with the arguments
 `acp <role> --data <dir>`, or leave out `--data` when
@@ -2109,14 +2148,17 @@ To set up a client, give it the command `relay` with the arguments
 no environment variables and no API key, since the key comes from
 `:api-key-command` as usual. relay ignores the client's MCP servers,
 because a role has only relay's tools. Without a service, if the role
-already has a conversation open, relay writes the reason to stderr and
-exits 1 before sending anything.
+already has as many conversations open as it may (eight), relay writes the
+reason to stderr and exits 1 before sending anything.
 
 relay adds methods of its own, which a client that knows them can use;
 `initialize` says relay offers them with `_meta {"relay/hub": 1}`, and
 with `"relay/keeps"` whether conversations outlive the client (true when
 relay serve holds them). `_relay/roles` gives every role with what it is
 doing, and `_relay/roles/changed` follows whenever that changes.
+`_relay/threads` gives each role's conversations and tasks (see
+Threads), `_relay/threads/changed` follows, and `_relay/threads/read` and
+`_relay/threads/reopen` read and reopen one.
 `_relay/seen` says the operator has read a conversation through a turn,
 `_relay/conversations/end` ends one, and `_relay/replayed` marks where a
 replay ends and live updates begin. The pane's methods (`_relay/items`

@@ -34,7 +34,7 @@ Errors are JSON-RPC errors. The codes that matter:
 |---|---|
 | -32601 | No such method. relay answers this for a `_relay/` method it does not have. A plain ACP agent answers it for every `_relay/` method, which is how a client tells relay from one. |
 | -32602 | The params are wrong: an unknown parameter (named in the message), a missing one, or a conversation that is not live or not this connection's. |
-| -32600 | The request cannot be taken: a request id already in use on this connection, `_relay/connect` anywhere but first on the socket, or a second `session/new` for a role still opening. |
+| -32600 | The request cannot be taken: a request id already in use on this connection, `_relay/connect` anywhere but first on the socket, or a second `session/new` for a conversation still opening. |
 | -32000 | relay refused it. The message is relay's reason, written for the operator, such as "The board holds at most 30 active cards. Archive one first." |
 
 A client should show an error's message escaped, as relay-tui does: it is
@@ -74,6 +74,74 @@ command line instead.
   which conversation to attach to, and when to close what a replay left
   open (the turn going idle). relay-tui asks once, right after
   `initialize`.
+
+### `_relay/threads`
+
+- Scope: connection.
+- Params: none. Asking subscribes the connection: relay then sends
+  `_relay/threads/changed` whenever the list changes.
+- Answer: `{"threads": [Thread]}`, every thread of every active role,
+  role by role in `relay roles` order, and within a role its
+  conversations first and then its tasks, each latest first (at most 200
+  of a role's, the newest; the rest stay in the log). A Thread is
+  `{"id", "kind", "role", "name", "state", "startedAt", "lastActivity",
+  "retired": bool}` and, by kind:
+  - `"conversation"`: the operator talks with the role in it. `state` is
+    `"live"` (relay holds it open) or `"ended"`. It adds `"sessionId"`
+    (null before its first turn, and for an ended one), `"turn"`
+    (`"idle"`, `"running"` or `"queued"`), `"turns"` and `"unread"`.
+    `name` is the title relay made of its first exchange with one model
+    call through the role's harness (null until it has one).
+  - `"task"`: work the role did that the operator did not start by
+    talking, from a memo (another role's, the operator's or an outside
+    one) or from a routine. `state` is `"running"` or `"done"`. It adds
+    `"askedBy": {"kind", "name"}`, `kind` being `"role"`, `"routine"`,
+    `"operator"` or `"outside"` and `name` the role's title, the
+    routine's name, null for the operator, or the sender. `name` is the
+    memo's subject, or the routine's name. A task is read-only: relay
+    refuses every prompt, load and end for it, and a task has no
+    session.
+  Names are ready to show, as a role's title is: hidden characters and
+  newlines are shown as `\u{XXXX}`, and the links of one that an outsider
+  may have shaped (a memo's subject, a title made of a conversation that
+  read outside text) are broken. A client shows a name as it is.
+- A thread **retires** when it has had no new turn for 14 days (a task
+  counts from when it ended; one that runs, and a conversation in a turn,
+  never retires). `"retired": true` is relay's, from its log and its
+  clock, and it changes with time alone, so `_relay/threads/changed`
+  follows when the day comes. Nothing is deleted: a retired thread stays
+  in the list and can be read.
+- relay-tui: the Roles box lists each role's threads under it, tasks
+  marked as tasks with who asked, and the retired ones under "older".
+
+### `_relay/threads/read`
+
+- Scope: connection.
+- Params: `{"thread"}`, a thread's id as `_relay/threads` gave it.
+- Answer: `{"thread": Thread, "entries": [Entry]}`. An Entry is
+  `{"kind", ...}`: `"given"` (`text`: what the role was given, a prompt
+  or the operator's message), `"said"` (`text`: what it sent back),
+  `"call"` (`tool` and `text`: the call's input as the model wrote it,
+  so each search's query and each fetch's address), `"result"` (`tool`,
+  `text`, `error`: what the call returned), `"refused"` (`tool`, `text`:
+  a call relay's policy refused, and why) and `"gap"` (`skipped`:
+  entries left out of the middle; the first 40 and last 359 are kept).
+  A text is cut at a word at 4000 characters. When the thread may hold
+  outside text (the labels its wake ended with say so, or it still runs,
+  or relay was told none) every text is made inert as a conversation's is:
+  links broken, hidden characters shown. Reading changes nothing.
+- Errors: -32602 "There is no thread ..." for an id relay does not list.
+- relay-tui: opens a task, or a conversation that ended, to be read, drawn
+  as a conversation is with no input.
+
+### `_relay/threads/reopen`
+
+- Scope: connection.
+- Params: `{"thread"}`.
+- Answer: `{}`. relay records that the operator reopened the thread, so it
+  counts from now and is not retired.
+- Errors: -32602 for an id relay does not list.
+- relay-tui: opening a retired thread asks for this, then reads it.
 
 ### `_relay/cards`
 
@@ -465,6 +533,7 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
 | method | scope | params | relay-tui |
 |---|---|---|---|
 | `_relay/roles/changed` | connection | `{"roles": [Role]}`, the whole roster, sent when any of it changed since this connection was last sent it | replaces the roster whole |
+| `_relay/threads/changed` | connection | `{"threads": [Thread]}`, the whole list, sent when any of it changed since this connection was last sent it, to a connection that has called `_relay/threads` | replaces the list whole; a thread being read is read again when it moved on |
 | `_relay/cards/changed` | connection | `{"rev", "cards": [Card], "pages": [Page]}`; `pages` is present only when the arrangement changed, and is all of it. `cards` is every card whose rev is not the one this connection was last sent, archived cards included so the client can drop them, and every card whose `links` changed because a link became live or was dropped since, at the same rev | updates the one board, open conversation or not; a changed card brings the board into view unless the operator is busy in the pane |
 | `_relay/messages/changed` | connection | `{"rev", "messages": [Message]}`, oldest first: every message made, or whose deliveries changed, since this connection was last sent messages, and every one whose `links` changed because a link became live or was dropped since | not used yet |
 | `_relay/ready/changed` | connection | `{"rev", "items": [Item], "gone": [id]}`: every item new or different from what this connection was last sent, and the ids of those that left (an event that ended, a card archived, an item that fell past the newest 60) | applies them to the view it holds, which is the same as asking again |
@@ -577,6 +646,7 @@ it as cancelled (or, in the hub, with -32601) and no client sees it.
 | `relay/hub` | `initialize` answer | relay | `1`: this is relay's hub, with the methods above | switches to hub mode; without it, single-agent mode |
 | `relay/keeps` | `initialize` answer | relay | whether a conversation outlives this client: true when `relay serve` holds it | says "relay service not running: conversations end when you close this" while false |
 | `relay/role` | `session/new` request | client | the role to open or attach to; without it, the `<role>` `relay acp` was given | names the role of each conversation it opens |
+| `relay/new` | `session/new` request | client | `true`: open a conversation of its own with the role, besides any it has (a role keeps up to eight open); without it, the role's latest is attached to, or the first opened | `n` on the roles asks for one |
 | `relay/role` | each `session/list` entry | relay | the role whose conversation it is | not read |
 | `relay/attached` | `session/new` answer | relay | `true`: the role's live conversation was attached to, and its replay follows | not read |
 | `relay/display` | a text block in a tool call's content | agentloop, from relay's tools | the display, `{"title", "body", "labels", "sources", "ref"}`; relay makes the block's own text inert and passes the display on unchanged | the workspace items; the block's text is not shown as the call's output |
