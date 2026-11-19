@@ -257,13 +257,15 @@ them (decision 9). A press still waits up to a minute for the steward
     memo, and nothing on screen said what the scout was doing or where.
     - The sidebar lists threads grouped by role. Kira starts as many
       conversations with a role as she likes; choosing a role opens its
-      latest. Old conversations don't pile up forever: relay retires them,
-      and a retired one leaves the sidebar but stays in the log, since
-      nothing is deleted.
+      latest. Old conversations don't pile up forever: one with no new turn
+      for 14 days retires. It leaves the sidebar but stays in the log,
+      since nothing is deleted; a role's retired ones are under "older",
+      and opening one brings it back.
     - Work a role does that Kira didn't start (a memo from another role, a
       routine) is a thread too, under the role doing it, saying who asked.
-      It is read-only, and it isn't called a chat or a conversation, since
-      nobody is talking to Kira in it. Its transcript shows what the role
+      It is read-only and is called a task ("task: grant search, asked by
+      Steward"), never a chat or a conversation, since nobody is talking
+      to Kira in it. Its transcript shows what the role
       was given, each search and fetch, and what it sent back.
     - For now every thread is shown, routines included.
     - relay names each thread itself from its opening, as Claude Code
