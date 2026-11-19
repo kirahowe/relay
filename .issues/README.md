@@ -3,13 +3,6 @@
 
 ## Open
 
-### Inbox
-
-| ID | Title | Type | Priority |
-| --- | --- | --- | --- |
-| [345](345-storage-layout-sync-only-the-record-keep-the-rest-local.md) | Storage layout: sync only the record, keep the rest local with retention | feature | P2 |
-| [346](346-fold-the-log-into-a-state-snapshot-so-reads-stay-fast-as-it.md) | Fold the log into a state snapshot so reads stay fast as it grows | feature | P2 |
-
 ### Ready
 
 | ID | Title | Type | Priority |
@@ -54,6 +47,7 @@
 | [339](339-make-a-newcomer-s-install-reach-a-first-conversation.md) | Make a newcomer's install reach a first conversation without a file or a key command | feature | P1 |
 | [343](343-give-each-part-of-relay-tui-s-conversation-panel-its-room.md) | Give each part of relay-tui's conversation panel its room before drawing, not by cutting what it drew | chore | P1 |
 | [344](344-make-core-s-boxes-follow-decision-12-no-chat-box-on-a-role.md) | Make core's boxes follow decision 12: no Chat box on a role's conversation | chore | P1 |
+| [345](345-storage-layout-sync-only-the-record-keep-the-rest-local.md) | Storage layout: sync only the record, keep the rest local with retention | feature | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -90,6 +84,7 @@
 | [340](340-make-the-installed-relay-able-to-build-pages-or-say-why-it.md) | Make the installed relay able to build pages, or say why it cannot | feature | P2 |
 | [341](341-report-the-missing-relay-edn-before-relay-tui-closes-on-an.md) | Report the missing relay.edn before relay-tui closes on an empty data dir | feature | P2 |
 | [342](342-shorten-relay-init-and-drop-the-shell-step-for-the-web.md) | Shorten relay init and drop the shell step for the web-search key | feature | P2 |
+| [349](349-let-a-phase-s-landing-move-its-issues-to-review-and-record.md) | Let a phase's landing move its issues to review and record it in the plan | chore | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -145,6 +140,7 @@
 | [316](316-rewrap-the-authority-go-header-comment-and-set-the-button.md) | Rewrap the authority.go header comment and set the button wait apart | feature | P3 |
 | [317](317-skip-the-became-write-for-press-ids-in-settlesurface.md) | Skip the Became write for press ids in settleSurface | feature | P3 |
 | [327](327-remove-or-fold-the-floating-comment-block-in-frame-go.md) | Remove or fold the floating comment block in frame.go | feature | P3 |
+| [346](346-fold-the-log-into-a-state-snapshot-so-reads-stay-fast-as-it.md) | Fold the log into a state snapshot so reads stay fast as it grows | feature | P3 |
 
 ### Blocked
 
@@ -224,6 +220,8 @@
 | [335](335-keep-a-page-s-content-rows-when-the-mini-chat-queue-is-long.md) | Keep a page's content rows when the mini chat queue is long | feature | P2 |
 | [336](336-decide-whether-chat-stays-a-separate-box-on-a-role-s.md) | Decide whether Chat stays a separate box on a role's conversation | feature | P2 |
 | [338](338-decide-where-the-embedded-chat-note-goes-when-the-top.md) | Decide where the embedded-chat note goes when the top border is full | feature | P2 |
+| [347](347-add-the-p2g-entry-to-docs-plans-app-md.md) | Add the P2g entry to docs/plans/app.md | chore | P2 |
+| [348](348-update-the-issue-files-for-343-344-and-their-related-issues.md) | Update the issue files for 343, 344 and their related issues after P2g | chore | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |

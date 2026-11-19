@@ -47,3 +47,9 @@ thrown away:
 ## Log
 
 - 2026-11-19: filed from a conversation with Kira. Related to relay#345.
+
+## Triage after P2g (2026-11-19, product)
+
+Later (P3). The live log is 20K, so reads are not slow yet and Kira does
+not feel this. It builds on relay#345's local state directory, so it comes
+after that.

@@ -58,3 +58,7 @@ relay#98, relay#141, relay#315, relay#319, relay#322, relay#323.
 ## Log
 
 - 2026-11-18 triage after P2e (relay#315), product: later, P2, option 1. Today the cut takes only the bracket and the wait note, so relay#98's rule holds and nothing breaks a guarantee. Option 1 removes the class and is a step toward relay#141. Do it in the next relay-tui phase that touches the renderer; relay#322's lost bracket is a small papercut in the meantime.
+
+## Seen again
+
+- 2026-11-19, from phase P2g (kind: deferred): relay#325 (buttons clipped in a Row) shows the same cut-after-drawing pattern. Not touched in P2g.

@@ -64,6 +64,7 @@ Now (P1), option 1. It holds relay#263, a missed experience goal (E7), and relay
 
 ## Seen again
 
+- 2026-11-19, from phase P2g (kind: decision): on a conversation, Enter with no reference chosen still starts typing even when scrolled up. Decision 10 says Enter on the input types, so a stricter reading would make Enter do nothing off the input. The conservative path was kept.
 - 2026-11-18, triage after P2c (architect): relay#290 is this cause. On a
   page, `e` on the title line opens a retitle editor filled with the
   title (`startEdit` in internal/core/board.go, `opOn("retitle")`), and

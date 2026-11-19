@@ -1,0 +1,11 @@
+{:id 347
+ :title "Add the P2g entry to docs/plans/app.md"
+ :status :blocked
+ :type :chore
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{349}
+ :related #{"relay#349"}
+ :details "347-add-the-p2g-entry-to-docs-plans-app-md.md"}

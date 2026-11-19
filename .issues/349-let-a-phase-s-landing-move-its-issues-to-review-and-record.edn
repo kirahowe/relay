@@ -1,0 +1,11 @@
+{:id 349
+ :title "Let a phase's landing move its issues to review and record it in the plan"
+ :status :ready
+ :type :chore
+ :priority :p2
+ :created "2026-11-19"
+ :updated "2026-11-19"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#324" "relay#347" "relay#348"}
+ :details "349-let-a-phase-s-landing-move-its-issues-to-review-and-record.md"}

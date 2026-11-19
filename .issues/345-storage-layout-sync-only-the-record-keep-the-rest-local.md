@@ -77,3 +77,13 @@ everything else on the Mac.
 
 - 2026-11-19: filed from a conversation with Kira about cloud storage. The
   data-directory map came from reading the code, not her live data.
+
+## Triage after P2g (2026-11-19, product)
+
+Now (P1). The architect names the no-data-loss guarantee as one the fix
+must keep: a full cloud folder stops sync with no warning, and synced lock
+files are a hazard. It moves files under `~/Sync/relay`, which needs Kira,
+and the 60-day retention for `runs/` is still unconfirmed. Questions for
+Kira are in docs/plans/log/2026-11-19-triage-P2g.md. Retention pruning must
+never touch `log/`, config, or anything still resumable or read by
+`relay week`.

@@ -1,8 +1,8 @@
 {:id 346
  :title "Fold the log into a state snapshot so reads stay fast as it grows"
- :status :inbox
+ :status :ready
  :type :feature
- :priority :p2
+ :priority :p3
  :created "2026-11-19"
  :updated "2026-11-19"
  :tags #{}

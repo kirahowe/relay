@@ -1,8 +1,8 @@
 {:id 345
  :title "Storage layout: sync only the record, keep the rest local with retention"
- :status :inbox
+ :status :ready
  :type :feature
- :priority :p2
+ :priority :p1
  :created "2026-11-19"
  :updated "2026-11-19"
  :tags #{}
