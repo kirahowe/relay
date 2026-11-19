@@ -221,6 +221,33 @@ them (decision 9). A press still waits up to a minute for the steward
       the owner's latest reply, then the input. It keeps its size when you
       are not typing in it, so the page above never jumps.
 
+14. **A role that edits your files, and the REPL it works in (Kira,
+    2026-11-19).**
+    - A new grant, `:edit [folders]`, separate from `:files`, lets a role
+      change what is inside a file. Formats: CSV, xlsx and ODS. Not
+      Numbers.
+    - Writes need no press. relay's own code writes the file, never the
+      model, and keeps the old bytes in the data directory first. The write
+      goes in the log, and `relay undo` brings the original back.
+    - Roles are split by task, and relay enforces the split (Kira: "a core
+      tenet of how this whole system bakes in security"). A role with
+      `:edit` never reads outside text: relay refuses the grant for a role
+      that has the web, mail, a connection whose tools return outside text,
+      or an untrusted shell mount. Its sessions are never contaminated, so
+      a write into a trusted folder needs no extra rule. When it needs an
+      answer from outside content, it asks another role, and the answer
+      comes back the way cleanroom returns one: a typed value, or an id
+      for free text that only Kira reads. relay has no role-to-role ask
+      yet, so that arrives as its own piece.
+    - The data work is done in Clojure, not Python. The shell image carries
+      a JDK and noj (tablecloth, tech.ml.dataset and dataset-io, which reads
+      xlsx), fetched when the image is built. The role works in a REPL that
+      keeps running in the container, through ClojureMCP's REPL tools
+      (`clojure_eval`), with the MCP server inside the container walls.
+      Tablecloth reads a sheet as values, so the role changes cells through
+      Apache POI (xlsx, already in dataset-io) or ODF Toolkit's odfdom (ODS)
+      to keep formulas and formatting.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -413,6 +440,10 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
 - relay-drawn settings screens in relay-tui (E6), and a steward proposal that
   opens relay's screen with the exact change (decision 3).
 - Done when Kira turns mail or the web on from the app without a restart (E5).
+- A folder the steward may edit (decision 14) is the first folder
+  connection: the REPL in the shell, the `:edit` grant and its write tool,
+  then the split-by-task check. It is threat-model work, so it runs in
+  autonomous mode with the full loop and an adversarial review.
 
 ### P6 Compose anywhere
 - More places, chosen by the agent: the home screen, inline in a conversation
