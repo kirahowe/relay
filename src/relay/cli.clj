@@ -23,6 +23,8 @@
             [relay.reminders :as reminders]
             [relay.log :as log]
             [relay.messages :as messages]
+            [relay.edit :as edit]
+            [relay.edits :as edits]
             [relay.moves :as moves]
             [relay.ready :as ready]
             [relay.render :as render]
@@ -195,10 +197,13 @@ Every command needs the data directory, from --data <dir> or from the file
   relay mcp-token <name> --url <url>  print an access token for a connection to
                                       that server, renewing it when needed
                                       (agentloop runs this)
+  relay edits                         the files roles wrote (edit grant), each with its number
   relay moves                         the files roles moved, each call with its number
-  relay undo <move> [<file>...]       put back what one call moved, or only the
-                                      files named (as relay moves shows them);
-                                      a file changed since stays, and is named
+  relay undo <number> [<file>...]     put back what one move call moved, or only
+                                      the files named (as relay moves shows them);
+                                      a file changed since stays, and is named.
+                                      A number from relay edits restores that
+                                      file as it was, or refuses if it changed since
   relay house build|up|down|remove|status
                                       the steward's shell, from relay.edn's :house:
                                       build its image (this needs the network),
@@ -1010,6 +1015,7 @@ id public too.")
       "house" (house! sys more)
       "calendar" (calendar! sys more opts)
       "moves" (lines (files/calls-lines (core/move-calls (state)) zone))
+      "edits" (lines (edit/call-lines (core/edit-calls (state)) zone))
       "undo" (let [[n & names] more
                    id (some-> n parse-long)
                    usage "usage: relay undo <move> [<file>...], a number from relay moves, and the files of it to put back"]
@@ -1017,11 +1023,15 @@ id public too.")
                (when-let [flag (or (some->> (keys (dissoc opts :data)) sort first name (str "--"))
                                    (first (filter #(str/starts-with? % "-") names)))]
                  (fail! (str "relay undo has no option " flag ". " usage)))
+               (when (and (core/edit-call (state) id) (seq names))
+                 (fail! (str "Write " id " is undone whole; relay undo " id " takes no file names.")))
                (let [only (when (seq names)
                             (let [c (or (core/move-call (state) id) (fail! (str "There is no move " id ". relay moves lists them.")))
                                   {:keys [only error]} (moves/steps-named c names)]
                               (or only (fail! error))))
-                     {:keys [ok refused]} (moves/undo! sys id only)]
+                     {:keys [ok refused]} (if (core/edit-call (state) id)
+                                            (edits/undo! sys id)
+                                            (moves/undo! sys id only))]
                  (if ok (lines ok) (apply result 1 refused))))
       "poll" (let [said (ingest-run/poll-now! sys (first more))]
                (dispatch/announce-github! sys)

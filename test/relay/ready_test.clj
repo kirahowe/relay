@@ -153,6 +153,27 @@
            (not (str/includes? (str/join "\n" (:lines it)) "/f/"))
            (not (str/includes? (str/join "\n" (:lines it)) "By steward"))))))
 
+(def gen-edit-call
+  (gen/let [status (gen/elements [:writing :written :failed])
+            existed gen/boolean
+            undone gen/boolean]
+    {:id 9 :actor "books" :at (Instant/parse "2026-10-26T12:00:00Z") :labels ["private"] :status status
+     :target "/f/Budget.xlsx" :existed existed :undone (and (= :written status) undone)}))
+
+(defspec a-write-reaches-the-operator-with-its-undo-while-it-can-be-undone 100
+  (prop/for-all [c gen-edit-call]
+    (let [items (filter #(= :edit (:kind %)) (ready/ready (assoc-in core/empty-state [:edits 9] c)))
+          it (first items)]
+      (case (:status c)
+        :failed (empty? items)
+        :writing (and (= 9 (:undo it)) (str/includes? (:title it) "check it by hand"))
+        :written (and (= (boolean (:undone c)) (:undone it))
+                      (= (when-not (:undone c) 9) (:undo it))
+                      (str/includes? (:title it) "/f/Budget.xlsx")
+                      (str/includes? (:title it) "books")
+                      (= (if (:existed c) true false) (str/includes? (:title it) "replaced"))
+                      (= 9 (get (ready/wire it) "edit")))))))
+
 ;; --- file moves read relative to the granted folder
 
 (deftest a-move-reads-relative-to-the-granted-folder

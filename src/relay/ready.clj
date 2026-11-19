@@ -13,6 +13,8 @@
     :finding   an active card a role put on her board
     :move      a files_move call: what moved where, by which role, and
                its undo
+    :edit      a file_write call: which file a role made or replaced, and
+               its undo
 
   An item is {:id \"message:7\" :kind :at :seq :title :lines [text]
   :labels [..] :sources [..]} and what its kind adds. A kind is one
@@ -157,6 +159,27 @@
      :undo (when (or moving? (seq left)) (:id c))
      :undone (boolean all-undone?)}))
 
+(defn- edit-item
+  "A file_write call that happened (or that relay stopped in the middle of):
+  which file the role made or replaced, and whether the operator can still
+  undo it. A write needs no press, since the old file is kept, so this is
+  how she learns that one happened."
+  [c]
+  (let [writing? (= :writing (:status c))
+        undoable? (and (= :written (:status c)) (not (:undone c)))]
+    {:id (str "edit:" (:id c)) :kind :edit :at (or (:finished-at c) (:at c)) :seq (:id c)
+     :title (cond
+              writing? (str "relay stopped while it wrote " (:target c) "; check it by hand")
+              (:undone c) (str (:actor c) " " (if (:existed c) "replaced " "made ") (:target c) " (undone)")
+              :else (str (:actor c) " " (if (:existed c) "replaced " "made ") (:target c)))
+     :lines (vec (when undoable?
+                   [(str "The old version is kept. relay undo " (:id c) " puts it back.")]))
+     :labels (vec (:labels c))
+     :sources (if (sequential? (:sources c)) (:sources c) (provenance/sources (:labels c)))
+     :edit (:id c) :role (:actor c)
+     :undo (when (or undoable? writing?) (:id c))
+     :undone (boolean (:undone c))}))
+
 (def sources
   "Where items come from: functions of the state giving items."
   [;; An alert about a trouble that is over (core/resolve-alerts) is no
@@ -169,7 +192,8 @@
      (for [c (core/board state false)
            :when (not= core/operator (:owner c))]
        (finding-item state c)))
-   (fn [state] (let [calls (core/move-calls state)] (map #(move-item calls %) calls)))])
+   (fn [state] (let [calls (core/move-calls state)] (map #(move-item calls %) calls)))
+   (fn [state] (map edit-item (remove #(= :failed (:status %)) (core/edit-calls state))))])
 
 (def default-limit 60)
 
@@ -285,7 +309,8 @@
       (:start-date it) (assoc "allDay" true "startDate" (str (:start-date it))
                               "lastDate" (str (.minusDays ^java.time.LocalDate (:end-date it) 1)))
       (:card it) (assoc "card" (:card it))
-      (:move it) (assoc "move" (:move it) "role" (:role it) "undo" (:undo it) "undone" (:undone it)))))
+      (:move it) (assoc "move" (:move it) "role" (:role it) "undo" (:undo it) "undone" (:undone it))
+      (:edit it) (assoc "edit" (:edit it) "role" (:role it) "undo" (:undo it) "undone" (:undone it)))))
 
 (defn wire
   "An item as a client is sent it: string keys, every text safe to show

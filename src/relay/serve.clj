@@ -30,7 +30,7 @@
             [relay.hub :as hub]
             [relay.ics :as ics]
             [relay.inbound :as inbound]
-            [relay.moves :as moves]
+            [relay.edits :as edits]
             [relay.ready :as ready]
             [relay.roster :as roster]
             [relay.websocket :as ws]
@@ -202,7 +202,7 @@
   (relay.moves/undo!): the result as the hub takes it, :lines when it was
   undone, else B9's reason as the refusal."
   [sys id]
-  (let [{:keys [ok refused reasons summary]} (moves/undo-outcome sys id)]
+  (let [{:keys [ok refused reasons summary]} (edits/undo-outcome sys id)]
     (if ok
       {:ok true :lines ok :summary summary}
       {:rejection :refused :message (str/join " " (map str/trim (or reasons refused)))})))

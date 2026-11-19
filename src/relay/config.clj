@@ -8,6 +8,7 @@
             [clojure.string :as str]
             [relay.connections :as connections]
             [relay.digest :as digest]
+            [relay.edit :as edit]
             [relay.files :as files]
             [relay.ingest :as ingest]
             [relay.messages :as messages]
@@ -239,7 +240,7 @@
 (def grant-keys
   "What a role can be granted. Anything else is refused, so a typo such as
   :pubic cannot leave a role able to hold private data."
-  #{:tools :may-add :public :shell :files})
+  #{:tools :may-add :public :shell :files :edit})
 
 (def removed-grant-keys
   "Grants relay no longer has: research reports, the quarantined reader and
@@ -309,6 +310,16 @@
       (when (= :script (get-in harnesses [default-harness :kind]))
         (problem! (str "Role " role " has :files, and the default harness is a :script harness, which gets"
                        " no tools. A role that organizes files needs agentloop."))))
+    ;; :edit names the folders whose files the role may change with the
+    ;; file-writing tool (relay.edit). Who may have it is decided by
+    ;; relay.edit/split-problem, below, once every grant is read.
+    (when (contains? g :edit)
+      (when-let [why (edit/grant-problem role (:edit g))] (problem! why))
+      (when (:public g)
+        (problem! (str "Role " role " is :public, so it may not have :edit: file names and contents are your private data.")))
+      (when (= :script (get-in harnesses [default-harness :kind]))
+        (problem! (str "Role " role " has :edit, and the default harness is a :script harness, which gets"
+                       " no tools. A role that edits files needs agentloop."))))
     (when-not (:public g)
       (doseq [t (distinct (:tools g))
               :let [{:keys [class protocol]} (get tools t)]]
@@ -702,6 +713,8 @@
         (when-let [why (shell/settings-problem (:house config))] (problem! why)))
      #(check-mcp config)
      #(check-grants config)
+     ;; Roles are split by task: one that edits files never reads outside text.
+     #(when-let [why (edit/split-problem config)] (problem! why))
      #(check-budget config)
      #(check-daily-note config)
      #(check-calendar config)
@@ -735,7 +748,7 @@
 (defn expand-paths
   "relay.edn's settings with a leading ~ expanded in the paths written by
   hand: the shell's :mounts (a path, or a mount's :path) and each role's
-  :files. Only a vector is
+  :files and :edit. Only a vector is
   touched, so a malformed setting is still refused as written. Pure."
   [settings home]
   (let [each #(if (vector? %) (mapv (fn [p] (expand-home p home)) %) %)
@@ -744,7 +757,9 @@
       (vector? (get-in settings [:house :mounts])) (update-in [:house :mounts] (partial mapv mount))
       (map? (:grants settings))
       (update :grants (fn [gs] (into {} (for [[r g] gs]
-                                          [r (if (and (map? g) (contains? g :files)) (update g :files each) g)])))))))
+                                          [r (if (map? g) (cond-> g
+                                                                                 (contains? g :files) (update :files each)
+                                                                                 (contains? g :edit) (update :edit each)) g)])))))))
 
 (defn read-settings
   "relay.edn's text as data. Text that is not EDN, such as a section half
@@ -819,7 +834,7 @@
           where {:home (str (fs/real-path (System/getProperty "user.home")))
                  :data-dir (str (fs/real-path data-dir))}
           here (let [c (or config (merge defaults expanded))]
-                 (try (remove nil? [(shell/mounts-problem (:house c) where) (files/roots-problem c where)])
+                 (try (remove nil? [(shell/mounts-problem (:house c) where) (files/roots-problem c where) (edit/roots-problem c where)])
                       (catch Exception _ [])))
           all (vec (distinct (concat problems here)))]
       (when (seq all)

@@ -237,8 +237,13 @@
  ;;         :timeout-seconds 60}
 
  ;; What each role is granted beyond relay's own tools: :tools, :may-add,
- ;; :public, :shell and :files, and nothing else. :files lists folders the
- ;; role may tidy, with moves you can undo (README: Organizing files). A public role, a scout, never holds
+ ;; :public, :shell, :files and :edit, and nothing else. :files lists folders the
+ ;; role may tidy, with moves you can undo (README: Organizing files). :edit
+ ;; lists folders whose CSV, xlsx and ODS files a role may change, with
+ ;; writes you can undo (README: Working on spreadsheets); only a role that
+ ;; has :shell and reads no outside text (no web, mail, calendar or untrusted
+ ;; mount) may have it, e.g. "books" {:shell true :edit ["/Users/you/Finance"]}.
+ ;; A public role, a scout, never holds
  ;; your private things, so it may search and browse. It is shown only
  ;; what is public (written with --public, or by a public role), and it
  ;; may not have :may-add, a tool whose :labels include "private", or the
