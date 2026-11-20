@@ -68,7 +68,43 @@ Linux).
    settings or `:client` at the top of relay.edn. When agentloop will
    not start, the alert and `relay status` name the binary that ran, and
    an agentloop older than relay is named as such: upgrade it.
-2. Choose a data directory and initialize it:
+2. Run `relay`. With nothing set up it opens relay-tui on relay's own
+   first-run screens, which ask two things:
+
+   - Your Anthropic API key, pasted once. relay checks that it works
+     (a call to Anthropic that lists models and costs nothing), says plainly
+     when Anthropic refuses it, and keeps it in your login keychain as the
+     item `relay-anthropic`. It is never written to a file, shown again or
+     logged.
+   - Where to keep your data, with a suggestion (`~/relay`) that Enter
+     takes. relay uses a folder that is new or empty. It will not use one
+     that already holds a relay setup or other files.
+
+   Everything else takes relay's default: the time zone from your Mac and
+   the model. The web, calendar, mail and files are not asked about; they
+   are offered later, when something you ask for needs them. relay then
+   writes `config.edn` (naming the data directory) and `relay.edn`, adds
+   the steward and its daily note, and offers to keep relay running in the
+   background: routines run and chats survive closing relay-tui. On a yes
+   it runs `brew services start relay`; on a no, relay runs only while
+   relay-tui is open, as before. Then the first screen is only your
+   conversation with the steward, with a welcome and a prompt. The sidebar
+   appears when there is something to list in it: a page, a second thread
+   or a helper's task. The welcome's words are in `resources/welcome.txt`.
+
+   First run never overwrites anything. A `~/.config/relay/config.edn`
+   that is already there is not changed: when it names a data directory
+   that has no `relay.edn`, first run sets up that directory and does not
+   ask where; when it names none, relay stops and says so. A directory
+   that already holds a `relay.edn` is never set up again. `relay --data
+   <dir>` does the same for one directory without touching the config
+   file or offering the service, which could not find a directory only
+   the command line named.
+
+   To script a setup, or to set one up without relay-tui, use `relay
+   init` (below).
+
+   Choose a data directory and initialize it by script:
 
    ```sh
    data=/path/to/data
@@ -132,14 +168,16 @@ Linux).
    The data directory is plain files, so a file-sync tool can back it up,
    as long as this Mac is its only writer. Avoid iCloud Drive, which
    evicts files to placeholders.
-3. Store the API keys in the login keychain, where `relay init` suggests
-   looking for them:
+3. For a scripted setup, store the API keys in the login keychain, where
+   `relay init` suggests looking for them (first run does this for the
+   Anthropic key itself):
 
    ```sh
    security add-generic-password -a "$USER" -s relay-anthropic -w
    security add-generic-password -a "$USER" -s relay-brave -w
    ```
-4. Start the relay service. It runs `relay serve`, which keeps
+4. Start the relay service (first run offers this; run it by hand after a
+   scripted setup). It runs `relay serve`, which keeps
    conversations going while the dashboard is closed and serves the
    agent's calendar, and `relay tick` every minute, which wakes the
    roles (see The relay service):

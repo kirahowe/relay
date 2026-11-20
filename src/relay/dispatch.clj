@@ -818,8 +818,11 @@
   "The command bare `relay` runs: the client, told which role to open
   first when one was named, given relay's own `acp` command for every
   role as its agent, with the data directory when one was named."
-  [client relay role data]
-  (vec (concat client (when role ["--open" role]) ["--" relay "acp"] (when data ["--data" data]))))
+  ([client relay role data] (client-argv client relay role data []))
+  ([client relay role data extra]
+   (vec (concat client (when role ["--open" role]) ["--" relay "acp"] (when data ["--data" data]) extra))))
+
+(declare open-client!)
 
 (defn dashboard!
   "Opens the dashboard on this terminal by running the client (the
@@ -827,8 +830,16 @@
   agent, opening `role-id` first when given. relay acp opens and ends the
   conversations, or relay serve keeps them; this only waits for the
   client. Returns the client's exit code, or 1 when there is no client."
-  [{:keys [config]} role-id {:keys [data]}]
-  (let [[program & args] (:client config)
+  [{:keys [config]} role-id opts]
+  (open-client! (:client config) role-id opts))
+
+(defn open-client!
+  "Runs `client`, a command (a program and its arguments), with `relay
+  acp` as its agent, as dashboard! does. Options: :data the data directory
+  to name, :extra more arguments for `relay acp`. Used by first run too,
+  which has no config to take the client from."
+  [client role-id {:keys [data extra]}]
+  (let [[program & args] client
         found (some-> (fs/which program) str)]
     (if-not found
       (binding [*out* *err*]
@@ -841,7 +852,7 @@
         1)
       (with-signals terminal-signals
         #(:exit (apply p/shell {:continue true}
-                       (client-argv (cons found args) (relay-bin) role-id data)))))))
+                       (client-argv (cons found args) (relay-bin) role-id data extra)))))))
 
 ;; --- the daily note (relay.digest)
 

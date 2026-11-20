@@ -18,6 +18,8 @@
             [relay.inbound :as inbound]
             [relay.json :as strict]
             [relay.files :as files]
+            [relay.firstrun :as firstrun]
+            [relay.firstrun-run :as firstrun-run]
             [relay.eventkit-run :as eventkit-run]
             [relay.ingest-run :as ingest-run]
             [relay.reminders :as reminders]
@@ -44,7 +46,7 @@
   characters, so it reads on a phone's terminal."
   "relay: your assistant, and what it has ready for you.
 
-  relay                    open the dashboard
+  relay                    open the dashboard, or set up
   relay ready              what is ready for you
   relay reply <n> -m <text>
                            answer message <n>
@@ -69,11 +71,14 @@ relay help all lists every command.")
 Every command needs the data directory, from --data <dir> or from the file
 ~/.config/relay/config.edn, which holds a map such as {:data \"~/relay-data\"}.
 
-  relay init                          make the data directory, asking for its settings
-                                      in a terminal; it writes relay.edn and adds
-                                      the steward, its daily-note routine and,
-                                      with web search, a scout. With an existing
-                                      relay.edn it only checks it
+  relay init                          for scripted setups: make the data directory,
+                                      asking for its settings in a terminal; it
+                                      writes relay.edn and adds the steward, its
+                                      daily-note routine and, with web search, a
+                                      scout. With an existing relay.edn it only
+                                      checks it. A newcomer runs plain relay
+                                      instead, which asks for the API key and
+                                      where to keep the data, and nothing else
   relay status                        roles, open work, harnesses, recent wakes
   relay inbox                         memos waiting for you
   relay ready [--all]                 what is ready for you, the 10 newest: what
@@ -108,7 +113,15 @@ Every command needs the data directory, from --data <dir> or from the file
   relay [--open <role>]               open the dashboard in this terminal, through
                                       the client (relay-tui unless relay.edn
                                       names another with :client), with <role>
-                                      in focus when given
+                                      in focus when given. With no relay.edn
+                                      there is nothing to open yet: relay-tui
+                                      shows relay's first-run screens, which ask
+                                      for the Anthropic API key (kept in the
+                                      login keychain, never in a file) and where
+                                      to keep the data, and then offer to keep
+                                      relay running in the background. They
+                                      never replace a config file or a data
+                                      directory that is there
   relay help                          the everyday commands (also relay --help)
   relay help all                      print this
   relay <command> --help              just that command's lines from this list
@@ -129,7 +142,12 @@ Every command needs the data directory, from --data <dir> or from the file
                                       listens for phone clients on 127.0.0.1.
                                       --socket and --run-dir, here and for
                                       relay run and relay acp, are for relay's
-                                      own tests only
+                                      own tests only, and so are --config-file
+                                      (a config file of its own, so a test never
+                                      reads the per-user one) and
+                                      --setup-stand-ins (first run with no
+                                      keychain, no call to Anthropic and no
+                                      brew; it needs --config-file)
   relay tick                          one dispatcher pass (relay run runs this
                                       once a minute)
   relay facts [<topic>] [--search <s>] [--as-of <t>] [--known-at <t>] [--all]
@@ -262,6 +280,13 @@ id public too.")
 (defn config-file []
   (or *config-file* (str (fs/path (System/getProperty "user.home") ".config" "relay" "config.edn"))))
 
+(defn- extra-args
+  "The options `relay acp` is given by the dashboard besides --data, which
+  it must see as the dashboard did."
+  [opts]
+  (vec (concat (when (:config-file opts) ["--config-file" (:config-file opts)])
+               (when (:setup-stand-ins opts) ["--setup-stand-ins"]))))
+
 (defn- expand-home [path]
   (let [home (System/getProperty "user.home")]
     (cond (= "~" path) home
@@ -307,23 +332,6 @@ id public too.")
   [exit & lines]
   {:exit exit :out lines})
 
-(defn- add-starters!
-  "Adds the steward, its daily-note skill and routine, and with the web
-  the scout, to a log that has no roles yet, from the texts in setup/.
-  Returns the lines to say."
-  [dir web?]
-  (let [sys (inbound/system dir)]
-    (cond
-      (seq (:roles (inbound/current-state sys))) []
-      :else
-      (if-let [texts (some-> (setup/repo-root) setup/starter-texts)]
-        (do (doseq [c (setup/starter-commands texts web?)]
-              (inbound/submit! sys (assoc c :actor core/operator)))
-            [(str "Added your steward" (when web? " and a scout that searches the web")
-                  ", and the steward's daily-note routine.")])
-        ["relay could not find its setup/ texts, so it added no roles. Add your steward with"
-         "  relay add steward --title Steward < setup/steward.md"]))))
-
 (defn- init!
   "Makes a data directory, asking for its settings when it has none, and
   adds the roles relay sets up when the log has none. An existing
@@ -360,7 +368,7 @@ id public too.")
                                        file)]
         (do (log/init! dir)
             (let [web (:web settings)
-                  added (add-starters! dir (some? web))]
+                  added (firstrun-run/add-starters! dir (some? web))]
               (apply ready
                      (concat added
                              (setup/next-steps
@@ -597,7 +605,8 @@ id public too.")
             :socket :string :run-dir :string :since :string :until :string :out :string :agentloop :string
             :client-id :string :url :string :open :string :host :string
             :item [:string] :row [:string] :column [:string] :state :string :seen :long :archived :boolean
-            :path :string :value :string :surface :string}})
+            :path :string :value :string :surface :string
+            :config-file :string :setup-stand-ins :boolean}})
 
 (defn- cap [s] (str (str/upper-case (subs s 0 1)) (subs s 1)))
 
@@ -973,7 +982,8 @@ id public too.")
                (if (or (= :idle (:result woke)) (and (= :ran (:result woke)) (= "ran" (:outcome woke))))
                  {:exit 0 :out (render/wake-result r woke)}
                  {:exit 1 :out [] :err (render/wake-result r woke)}))
-      :dashboard (result (dispatch/dashboard! sys (:open opts) {:data (when (:data opts) (str (fs/absolutize dir)))}))
+      :dashboard (result (dispatch/dashboard! sys (:open opts) {:data (when (:data opts) (str (fs/absolutize dir)))
+                                                                :extra (extra-args opts)}))
       "acp" (let [[r] more]
               (result (serve/acp! sys r {:trace (:trace opts) :socket (:socket opts) :run-dir (:run-dir opts)})))
       "serve" (result (serve/serve! sys {:socket (:socket opts) :run-dir (:run-dir opts)}))
@@ -1361,38 +1371,101 @@ id public too.")
   (let [role (main-role-name opts)]
     (str/replace short-usage "relay memo steward -s" (str "relay memo " role " -s"))))
 
+(defn- first-run-state
+  "The state first run begins in, with the env it works through, for a
+  `situation` that is not :ready. --setup-stand-ins swaps the keychain,
+  the key check and brew for stand-ins (relay's own tests and walks), and
+  insists on --config-file, so a stand-in run can never touch the
+  per-user config."
+  [opts sit]
+  (let [stand-in? (true? (:setup-stand-ins opts))]
+    (when (and stand-in? (str/blank? (:config-file opts)))
+      (fail! "--setup-stand-ins needs --config-file <file> of its own."))
+    (let [env (if stand-in?
+                (firstrun-run/stand-in-env
+                 (config-file)
+                 ;; A file named <config-file>.stored-key makes the stand-in
+                 ;; keychain hold a key already (a run that was interrupted).
+                 {:key-stored? (fs/exists? (str (config-file) ".stored-key"))})
+                (firstrun-run/real-env (config-file)))]
+      {:env env
+       :state (if (= :blocked (:mode sit))
+                (firstrun/blocked (:why sit))
+                (firstrun/start (firstrun-run/context env sit)))})))
+
+(defn- setup-situation
+  "What relay does when opened with these options (relay.firstrun-run/
+  situation), the config file being the one this command uses."
+  [opts]
+  (firstrun-run/situation {:data (:data opts) :config-file (config-file)}))
+
+(def ^:dynamic *first-run-client*
+  "The client command first run runs, or nil for relay-tui. Bound in tests,
+  which must never start the relay-tui that is installed."
+  nil)
+
+(defn- client-command
+  "The client the dashboard runs when there is no relay.edn to name one:
+  the sibling checkout's relay-tui, else relay-tui on PATH."
+  []
+  (or *first-run-client*
+      [(or (some-> (setup/relay-tui-bin) fs/absolutize str) "relay-tui")]))
+
+(defn- first-run-dashboard!
+  "Bare relay with nothing set up: the client on relay's own first-run
+  screen (the client runs relay acp, which speaks first run). When the
+  run ends with relay set up, the dashboard opens at once, as it would
+  have the next time."
+  [opts sit]
+  (let [dir (when (:data opts) (str (fs/absolutize (:data opts))))
+        code (dispatch/open-client! (client-command) nil {:data dir :extra (extra-args opts)})]
+    (if (and (zero? code) (= :ready (:mode (setup-situation opts))))
+      (run-command :dashboard [] opts)
+      (result code))))
+
 (defn execute
   "Runs one command line. Returns {:exit :out}, :out being the lines to
   print. Prints nothing itself, except what a command that talks with the
   operator directly (init, chat, acp) prints along the way."
   [args]
   (let [{:keys [cmd more opts]} (parse-line args)]
-    (cond
-      ;; Before anything reads a file, help included: help looks in the data
-      ;; directory for the main role's name.
-      (blank-data-error opts)
-      (fail! (blank-data-error opts))
-      (and (= "help" cmd) (= "all" (first more)))
-      (apply result 0 (str/split-lines usage))
-      (or (nil? cmd) (#{"help" "-h" "--help"} cmd))
-      (apply result 0 (str/split-lines (help-text opts)))
-      (contains? removed-commands cmd)
-      (result 1 (removed-commands cmd))
-      ;; A command's own help is printed before anything is loaded: no
-      ;; config file, no data directory, so asking never touches them.
-      (and (string? cmd) (or (:help opts) (:h opts)))
-      (let [lines (command-help cmd)]
-        (if (seq lines)
-          (apply result 0 lines)
-          (apply result 1 (str "relay has no command " cmd ".") "" (str/split-lines short-usage))))
-      ;; Before relay.edn is read: a file that will not load stops serve,
-      ;; but the tick still runs and says what is wrong.
-      (= "eventkit-access" cmd) (eventkit-access opts)
-      (= "run" cmd)
-      (result (run/run! (dispatch/relay-bin) (str (fs/absolutize (data-dir opts)))
-                        (select-keys opts [:socket :run-dir])))
-      :else
-      (run-command cmd more opts))))
+    (binding [*config-file* (or (some-> (:config-file opts) str/trim not-empty) *config-file*)]
+      (when (and (:config-file opts) (not (fs/absolute? (config-file))))
+        (fail! "--config-file needs a full path."))
+      (cond
+        ;; Before anything reads a file, help included: help looks in the data
+        ;; directory for the main role's name.
+        (blank-data-error opts)
+        (fail! (blank-data-error opts))
+        (and (= "help" cmd) (= "all" (first more)))
+        (apply result 0 (str/split-lines usage))
+        (or (nil? cmd) (#{"help" "-h" "--help"} cmd))
+        (apply result 0 (str/split-lines (help-text opts)))
+        (contains? removed-commands cmd)
+        (result 1 (removed-commands cmd))
+        ;; A command's own help is printed before anything is loaded: no
+        ;; config file, no data directory, so asking never touches them.
+        (and (string? cmd) (or (:help opts) (:h opts)))
+        (let [lines (command-help cmd)]
+          (if (seq lines)
+            (apply result 0 lines)
+            (apply result 1 (str "relay has no command " cmd ".") "" (str/split-lines short-usage))))
+        ;; Before relay.edn is read: a file that will not load stops serve,
+        ;; but the tick still runs and says what is wrong.
+        (= "eventkit-access" cmd) (eventkit-access opts)
+        ;; With nothing set up, the dashboard and `relay acp` are first
+        ;; run: relay's own screens, asked and checked by relay.
+        (and (#{:dashboard "acp"} cmd) (not= :ready (:mode (setup-situation opts))))
+        (let [sit (setup-situation opts)]
+          (if (= :dashboard cmd)
+            (first-run-dashboard! opts sit)
+            (let [{:keys [env state]} (first-run-state opts sit)]
+              (result (firstrun-run/serve! env state System/in System/out)))))
+        (= "run" cmd)
+        (result (run/run! (dispatch/relay-bin) (str (fs/absolutize (data-dir opts)))
+                          (select-keys opts [:socket :run-dir])))
+        :else
+        (run-command cmd more opts)))))
 
 (defn terminal-lines
   "What a command says, for a terminal: each broken link that is live

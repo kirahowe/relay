@@ -2543,7 +2543,15 @@ rule SeeConversation {
         -- roster (relay.roster) gives every client each active role with
         -- its title and labels, whether a wake of it works, and its open
         -- conversation's turn, turns and unread reply. It is read from the state
-        -- alone, and relay roles shows it.
+        -- alone, and relay roles shows it. _relay/roles adds how the main
+        -- screen starts (relay.firstrun/home): whether the steward is
+        -- alone, with nothing on the board or a page, no helper and at
+        -- most one conversation, so a client lists nothing beside it,
+        -- and the welcome (resources/welcome.txt) until the first turn.
+        -- First run itself happens before any log exists, so it is no
+        -- rule here: relay.firstrun asks two things (the API key, kept in
+        -- the login keychain, and the data directory) and writes
+        -- config.edn only when absent and relay.edn only when new.
 }
 
 rule NameConversation {
