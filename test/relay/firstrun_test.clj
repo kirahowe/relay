@@ -614,3 +614,13 @@
     (let [replies (mapv json/parse-string (remove str/blank? (str/split-lines (str out))))]
       (is (= ["stored-key" "data"] (mapv #(get-in % ["result" "step"]) replies)))
       (is (not (fs/exists? cf))))))
+
+(deftest a-stand-in-run-suggests-a-folder-beside-its-config-never-the-real-home
+  ;; Pressing Enter on the suggestion in a stand-in walk once meant writing a
+  ;; fake setup into the real ~/relay.
+  (let [d (tmp) cf (str d "/home/c.edn")
+        e (run/stand-in-env cf)
+        ctx (run/context e {:mode :setup :dir nil :writes-config? true :offers-service? true})
+        real-home (System/getProperty "user.home")]
+    (is (str/starts-with? (:suggested ctx) (str (fs/absolutize (str d "/home")) "/")) (:suggested ctx))
+    (is (not (str/starts-with? (:home ctx) real-home)) (:home ctx))))

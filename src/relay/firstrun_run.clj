@@ -248,6 +248,10 @@
    :read-key (fn [] (if stored-key-bad? {:rejected true} {:ok true}))
    :inspect-dir inspect-dir
    :finish! #(finish! %1 %2 config-file (fn [] {:ok true}))
+   ;; The folder it suggests sits beside its own config file, never in the
+   ;; real home: a walk that presses Enter on the suggestion stays in its
+   ;; sandbox.
+   :home (str (fs/parent (fs/absolutize config-file)))
    :agentloop "/nonexistent/agentloop"
    :relay-tui nil
    :brew? true})
@@ -277,7 +281,7 @@
 (defn context
   "The pure half's ctx for a situation of mode :setup."
   [env situation]
-  (let [h (home)]
+  (let [h (or (:home env) (home))]
     {:situation situation :home h
      :zone (str (ZoneId/systemDefault))
      :suggested (fr/suggest-dir h #(contains? #{:creatable :empty} (:kind (inspect-dir %))))
