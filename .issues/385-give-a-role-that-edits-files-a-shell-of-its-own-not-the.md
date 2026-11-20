@@ -85,3 +85,7 @@ Separate role, own shell: the finance role (say Books) gets its own shell contai
 - One :house :memory and :cpus for every house, for now. A per-house value waits until real use shows the steward's house should be smaller (relay#366).
 - ACLs are reported, not restored (Kira, relay#376).
 - The tick no longer starts a shared container when no role holds :shell. Kept: cheaper, and nothing used it.
+
+## Kira, 2026-11-20
+
+Require explicit trust: relay refuses :edit on a folder unless it is, or is inside, a :house mount marked :trusted. Granting :edit no longer implies trust (from P5b's adversarial review, finding 2).

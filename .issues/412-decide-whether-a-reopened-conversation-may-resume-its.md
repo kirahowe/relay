@@ -9,3 +9,7 @@ Left in the inbox for Kira: it changes what a label means, which is hers (relay 
 ## Triage after P5b (2026-11-20, product)
 
 Still left for Kira after P5b (2026-11-20): unchanged. It changes what a label means. Recommendation: keep reopened conversations read-only and let n start a new one.
+
+## Kira, 2026-11-20
+
+Read-only for now: a reopened conversation can be read whole, and n starts a new one.
