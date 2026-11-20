@@ -1822,12 +1822,14 @@ fresh REPL.
 reads outside text, and that holds only while nothing else runs where it
 works. So relay gives each role with `:edit` its own shell house: its own
 container, its own REPL, its own `/scratch`, and its own mounts, which are
-only the role's `:edit` folders and the mounts you marked `:trusted true`.
+only the mounts you marked `:trusted true`. Its `:edit` folders are among
+them, since relay refuses `:edit` on any other folder (see below).
 The roles with `:shell` and no `:edit` keep the shared house. A steward
 that reads your mail and runs shell commands therefore lives beside a
 Books role that edits your Finance folder: the steward's commands run in
-another container, cannot read or write Books' scratch, and cannot see
-Finance unless you gave it. Which house a role works in depends on that
+another container and cannot read or write Books' scratch. The shared
+house mounts every `:house` mount, so the steward does see Finance, read
+only, as the trusted folder it is. Which house a role works in depends on that
 role's grants alone, so no other role's setup can change it. About 2 GB
 of memory goes to each house while it runs (the REPL with noj is the
 heavy part): set `:house :memory "2G"` or more, since one value serves
@@ -1838,13 +1840,23 @@ each sees; `relay house up|down|status <role>` acts on one.
 from `:files`, which only moves:
 
 ```clojure
-:house {:memory "2G"}
+:house {:memory "2G"
+        :mounts [{:path "/Users/you/Documents/Finance" :trusted true}]}
 :grants {"books" {:shell true
                   :edit ["/Users/you/Documents/Finance"]}}
 ```
 
-The role reads the workbook from the shell (its house mounts the `:edit`
-folder read-only, so `:house :mounts` needs no entry for it), works on a copy in `/scratch`, and hands the result to
+An `:edit` folder must be a `:house` mount you marked `:trusted true`, or
+inside one; relay refuses any other and names the folder. Granting `:edit`
+does not by itself say the folder holds only what you wrote, and a slip
+such as `:edit ["~/Downloads"]`, or a folder others share with you, would
+otherwise let a stranger's file steer the role's rewrites as if it were
+your own words. You say a folder is yours once, on purpose, with
+`:trusted true`, and only for a folder that holds nothing someone else
+wrote.
+
+The role reads the workbook from the shell (its house mounts the trusted
+folder read-only), works on a copy in `/scratch`, and hands the result to
 `file_write` with the full path it belongs at. relay's own code, on the
 Mac, writes it: never the model, never the container. A write makes a new
 file or replaces one, and the file is a CSV, an xlsx or an ODS (the name
@@ -1892,8 +1904,8 @@ untrusted shell mount, or other roles' writing (it is the
 It also needs `:shell`, since the tool takes files made there. Its shell is
 its own, so what other roles with `:shell` read does not count: a steward
 that reads mail beside it is fine. The `:house` mounts do not count
-either, since its house mounts only its `:edit` folders and the trusted
-ones: an untrusted Downloads mount is the shared shell's alone. One
+either, since its house mounts only the trusted ones: an untrusted
+Downloads mount is the shared shell's alone. One
 mount is refused: an untrusted mount that is, holds or sits inside an
 `:edit` folder, since `:edit` says everything in the folder is yours and
 the mount says it may not be. Don't mark a folder `:trusted true` to get

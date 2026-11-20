@@ -242,16 +242,19 @@
  ;; lists folders whose CSV, xlsx and ODS files a role may change, with
  ;; writes you can undo (README: Working on spreadsheets); only a role that
  ;; has :shell and reads no outside text (no web, mail or calendar source, no
- ;; tool whose results are outside text) may have it, e.g.
- ;; "books" {:shell true :edit ["/Users/you/Finance"]}. A role with :edit has a
- ;; shell of its own (its own container, REPL and /scratch) that mounts only
- ;; its :edit folders and your :trusted mounts, so the steward may read mail and
- ;; run shell commands beside it, and an untrusted mount such as Downloads is
- ;; never in its shell. The :edit folder needs no :house :mounts entry (as a
- ;; :trusted one it would show the folder to the shared shell too), and relay
- ;; refuses an untrusted mount that covers it, since :edit says the folder holds
- ;; only your own files. :house :memory is given to each shell, so allow 2G
- ;; or more for the one with the REPL.
+ ;; tool whose results are outside text) may have it. Each :edit folder must
+ ;; be a :house mount you marked :trusted, or inside one, so a slip such as
+ ;; :edit ["~/Downloads"] is refused rather than read as your own words:
+ ;;   :house {:mounts [{:path "/Users/you/Finance" :trusted true}]}
+ ;;   "books" {:shell true :edit ["/Users/you/Finance"]}
+ ;; A role with :edit has a shell of its own (its own container, REPL and
+ ;; /scratch) that mounts only your :trusted mounts, so the steward may read
+ ;; mail and run shell commands beside it, and an untrusted mount such as
+ ;; Downloads is never in its shell. The steward's shell sees the trusted
+ ;; Finance too, read-only. relay also refuses an untrusted mount that
+ ;; covers an :edit folder, since :edit says the folder holds only your own
+ ;; files. :house :memory is given to each shell, so allow 2G or more for
+ ;; the one with the REPL.
  ;; A public role, a scout, never holds
  ;; your private things, so it may search and browse. It is shown only
  ;; what is public (written with --public, or by a public role), and it

@@ -9,8 +9,8 @@
   Houses. The roles with :shell and no :edit share one container, REPL
   and scratch directory, the shared house. A role granted :edit (relay.edit)
   has a house of its own: its own container, REPL, scratch directory and
-  state, and mounts only its :edit folders and the folders marked trusted
-  (house-of, houses, house-mounts, all pure). What another role reads or
+  state, and mounts only the folders marked trusted, which hold its :edit
+  folders (house-of, houses, house-mounts, all pure). What another role reads or
   runs therefore never reaches the scratch directory a write is taken
   from, so decision 14 holds by construction: a role that edits your files
   never reads outside text, and nothing runs beside it that does. Every
@@ -377,20 +377,15 @@
 
 (defn house-mounts
   "The :mounts a house is run with. The shared house has relay.edn's
-  :house :mounts as written. A house of an :edit role has only its own
-  :edit folders and the mounts marked :trusted, all trusted: a folder
-  that may hold what a stranger wrote is never mounted where a role that
-  edits your files works. An :edit folder already inside a trusted mount
-  is not mounted twice. Pure."
+  :house :mounts as written. A house of an :edit role has only the mounts
+  marked :trusted: a folder that may hold what a stranger wrote is never
+  mounted where a role that edits your files works. Its :edit folders are
+  among them, since relay refuses :edit on a folder that is not a trusted
+  mount or inside one (relay.edit/trust-problem). Pure."
   [config key]
   (let [ms (let [m (:mounts (when (map? (:house config)) (:house config)))] (if (sequential? m) (vec m) []))]
-    (if-let [role (house-role key)]
-      (let [trusted (filterv mount-trusted? ms)
-            held (map mount-path trusted)]
-        (into trusted
-              (for [f (edit-folders config role)
-                    :when (not-any? #(under? f %) held)]
-                {:path f :trusted true})))
+    (if (house-role key)
+      (filterv mount-trusted? ms)
       ms)))
 
 (defn house-settings
@@ -402,8 +397,8 @@
 
 (defn place-mounts
   "Every folder any house mounts, as :mounts entries, for the checks on
-  moving files: :house's mounts, and each :edit folder as a trusted one.
-  A path that is trusted anywhere counts as trusted. Pure."
+  moving files: :house's mounts, which hold every :edit folder in a
+  trusted one. A path that is trusted anywhere counts as trusted. Pure."
   [config]
   (let [all (concat (house-mounts config shared)
                     (mapcat #(house-mounts config %) (filter house-role (keys (houses config)))))]

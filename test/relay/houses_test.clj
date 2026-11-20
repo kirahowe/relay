@@ -3,8 +3,8 @@
 
   The roles with :shell and no :edit share a house. A role with :edit has
   a house of its own: its own container, REPL, scratch directory and
-  mounts (its :edit folders and the trusted mounts, never an untrusted
-  one). The assignment is a pure function of the settings; the properties
+  mounts (the trusted mounts, which hold its :edit folders, never an
+  untrusted one). The assignment is a pure function of the settings; the properties
   judge it with a model built from the generated features, never from the
   code under test. The stand-in runner keeps one scratch directory per
   container, so the tests see which house a command ran in, what it
@@ -37,14 +37,25 @@
                 :edit (gen/one-of [(gen/return nil)
                                    (gen/fmap #(vec (distinct %)) (gen/vector (gen/elements folder-pool) 1 2))])))
 
+(defn- within-any? [f paths] (some #(or (= f %) (str/starts-with? f (str % "/"))) paths))
+
+(defn- trusting-edit-folders
+  "The model with every :edit folder that no trusted mount holds added as
+  a trusted mount of its own, as relay requires of a loaded relay.edn."
+  [{:keys [roles trusted] :as spec}]
+  (let [folders (distinct (mapcat :edit (vals roles)))]
+    (assoc spec :trusted (vec (distinct (concat trusted (remove #(within-any? % trusted) folders)))))))
+
 (def gen-spec
   "A model of relay.edn: roles with a shell or not, with :edit folders or
-  not, and the house's mounts."
-  (gen/hash-map
-   :roles (gen/fmap #(into (sorted-map) %)
-                    (gen/map (gen/elements ["a" "b" "c" "d" "e" "shared"]) gen-role-spec {:max-elements 5}))
-   :trusted (gen/fmap #(vec (distinct %)) (gen/vector (gen/elements trusted-pool) 0 3))
-   :untrusted (gen/fmap #(vec (distinct %)) (gen/vector (gen/elements untrusted-pool) 0 3))))
+  not, and the house's mounts. Every :edit folder is a trusted mount or
+  inside one, as relay requires."
+  (gen/fmap trusting-edit-folders
+            (gen/hash-map
+             :roles (gen/fmap #(into (sorted-map) %)
+                              (gen/map (gen/elements ["a" "b" "c" "d" "e" "shared"]) gen-role-spec {:max-elements 5}))
+             :trusted (gen/fmap #(vec (distinct %)) (gen/vector (gen/elements trusted-pool) 0 3))
+             :untrusted (gen/fmap #(vec (distinct %)) (gen/vector (gen/elements untrusted-pool) 0 3)))))
 
 (defn- config-of
   "relay.edn's data for a model, grants in `order` (a shuffle of the roles)."
@@ -161,10 +172,10 @@
 (defn- kira
   "A steward with the shell that reads mail and works with an untrusted
   Downloads mount, beside a Books role with the shell and :edit on a
-  trusted Finance folder."
+  Finance folder the operator marked trusted."
   [& {:keys [downloads finance] :or {downloads "/Users/someone/Downloads" finance "/Users/someone/Finance"}}]
   (assoc base
-         :house {:mounts [downloads]}
+         :house {:mounts [downloads {:path finance :trusted true}]}
          :ingest {"mailbox" {:kind :pop3 :url "pop3s://pop.example.org:995" :user "u" :credentials-command ["true"] :to "steward"}}
          :grants {"steward" {:shell true :may-add true}
                   "books" {:shell true :edit [finance]}}))
@@ -179,8 +190,8 @@
     (is (= {"edit:books" ["books"] "shared" ["steward"]} (shell/houses c)))
     (is (= ["/Users/someone/Finance"] (map shell/mount-path (shell/house-mounts c "edit:books")))
         "Books sees its folder, and not Downloads")
-    (is (= ["/Users/someone/Downloads"] (map shell/mount-path (shell/house-mounts c shell/shared)))
-        "the steward's shell sees Downloads and not Finance")
+    (is (= ["/Users/someone/Downloads" "/Users/someone/Finance"] (map shell/mount-path (shell/house-mounts c shell/shared)))
+        "the steward's shell sees Downloads, and Finance as the trusted mount it is")
     (testing "Books is offered the tools of its own house and the write"
       (let [offered (tools/offered c "books")]
         (is (every? #(contains? offered %) ["sh" "clojure_eval" "file_write"]))
@@ -195,10 +206,11 @@
 
 (deftest settings-that-would-put-an-untrusted-mount-over-an-edit-folder-are-refused
   (doseq [mount ["/Users/someone/Finance/inbox" {:path "/Users/someone" :trusted false} "/Users/someone/Finance/inbox/x"]]
-    (let [msg (problem (assoc-in (kira) [:house :mounts] [mount {:path "/Users/someone/Other" :trusted true}]))]
+    (let [msg (problem (assoc-in (kira) [:house :mounts] [mount {:path "/Users/someone/Other" :trusted true}
+                                                           {:path "/Users/someone/Finance" :trusted true}]))]
       (is (and msg (re-find #"cannot have :edit" msg) (re-find #"not marked :trusted" msg)) (pr-str mount))))
   (testing "an untrusted mount beside it is not a reason"
-    (is (nil? (problem (assoc-in (kira) [:house :mounts] ["/Users/someone/Financed"]))) "a sibling with a similar name")))
+    (is (nil? (problem (assoc-in (kira) [:house :mounts] ["/Users/someone/Financed" {:path "/Users/someone/Finance" :trusted true}]))) "a sibling with a similar name")))
 
 (deftest a-role-outside-the-edit-role-s-house-cannot-reach-it-by-grants
   ;; however the steward's grants read, Books' house is Books'
@@ -320,7 +332,7 @@
       (is (= 2 (count (runs))))
       (is (not= (get-in (ctx-of sys "steward") [:names :container]) (get-in (ctx-of sys "books") [:names :container])))
       (is (str/includes? (run-args sys shared) (str downloads ":" downloads ":ro")))
-      (is (not (str/includes? (run-args sys shared) (str "--volume " finance ":"))) "the steward does not see Finance")
+      (is (str/includes? (run-args sys shared) (str finance ":" finance ":ro")) "the steward sees the trusted Finance, read only")
       (is (str/includes? (run-args sys books) (str finance ":" finance ":ro")))
       (is (not (str/includes? (run-args sys books) downloads)) "Books does not see Downloads")
       (is (not (re-find #":rw|:ro,rw" (str (run-args sys shared) (run-args sys books))))))
@@ -392,14 +404,16 @@
     (dispatch/tick! sys {:spawn! (fn [& _])})
     (is (= 2 (count (runs))) "and leaves running ones be")
     (testing "a house whose folder is gone does not start, and the other still does"
+      ;; Finance is a trusted mount, so both houses mount it; Downloads is
+      ;; the shared house's alone
       (shell/down! (ctx-of sys "steward"))
       (shell/down! (ctx-of sys "books"))
-      (fs/delete-tree (str *dir* "/finance"))
+      (fs/delete-tree (str *dir* "/downloads"))
       (let [err (java.io.StringWriter.)]
         (binding [*err* err] (dispatch/tick! sys {:spawn! (fn [& _])}))
-        (is (str/includes? (str err) "the shell of books is not running"))
+        (is (str/includes? (str err) "the shared shell is not running"))
         (is (str/includes? (str err) "which does not exist"))
-        (is (shell/running? (ctx-of sys "steward")))))))
+        (is (shell/running? (ctx-of sys "books")))))))
 
 (deftest the-operator-runs-the-houses-by-role
   (let [sys (system!)
@@ -460,19 +474,23 @@
   (doseq [mounts [[{:path "/Users/x/Docs" :trusted true} "/Users/x/Docs/Downloads"]
                   ["/Users/x/Docs/Downloads" {:path "/Users/x/Docs" :trusted true}]
                   [{:path "/Users/x/Docs/Downloads" :trusted false} {:path "/Users/x/Docs" :trusted true}]]]
-    (let [msg (problem (assoc-in (kira :finance "/Users/x/Finance") [:house :mounts] mounts))]
+    (let [msg (problem (assoc-in (kira :finance "/Users/x/Finance") [:house :mounts]
+                                 (conj mounts {:path "/Users/x/Finance" :trusted true})))]
       (is (and msg (re-find #"cannot have :edit" msg) (re-find #"Docs/Downloads" msg)) (pr-str mounts))))
   (testing "a trusted mount beside the untrusted one is fine"
     (is (nil? (problem (assoc-in (kira :finance "/Users/x/Finance") [:house :mounts]
-                                 [{:path "/Users/x/Docs" :trusted true} "/Users/x/Downloads"]))))))
+                                 [{:path "/Users/x/Docs" :trusted true} "/Users/x/Downloads"
+                                  {:path "/Users/x/Finance" :trusted true}]))))))
 
 (def ^:private overlap-pool ["/m/a" "/m/a/b" "/m/b" "/m/c/d" "/m/c" "/f/e"])
 
 (defspec no-path-an-edit-house-mounts-is-or-holds-an-untrusted-mount 300
   (prop/for-all [trusted (gen/fmap distinct (gen/vector (gen/elements overlap-pool) 0 3))
                  untrusted (gen/fmap distinct (gen/vector (gen/elements overlap-pool) 0 3))
-                 finance (gen/elements overlap-pool)]
-    (let [settings (assoc-in (kira :finance finance) [:house :mounts]
+                 finance (gen/elements overlap-pool)
+                 mark gen/boolean]
+    (let [trusted (if mark (distinct (cons finance trusted)) trusted)
+          settings (assoc-in (kira :finance finance) [:house :mounts]
                              (vec (concat (map #(hash-map :path % :trusted true) trusted)
                                           (remove (set trusted) untrusted))))]
       (if-let [_ (problem settings)]
@@ -481,6 +499,27 @@
               house (map shell/mount-path (shell/house-mounts c "edit:books"))
               unt (map shell/mount-path (remove shell/mount-trusted? (shell/house-mounts c shell/shared)))]
           (not-any? (fn [h] (some #(or (files/under? h %) (files/under? % h)) unt)) house))))))
+
+(def ^:private trust-pool ["/m/a" "/m/a/b" "/m/ab" "/m/b" "/n"])
+
+(defspec every-loaded-edit-folder-is-within-a-trusted-mount 300
+  ;; Kira, 2026-11-20: relay refuses :edit on a folder she hasn't marked
+  ;; :trusted, or put inside a folder she has. The model judges by path alone.
+  (prop/for-all [folders (gen/fmap #(vec (distinct %)) (gen/vector (gen/elements trust-pool) 1 2))
+                 trusted (gen/fmap distinct (gen/vector (gen/elements trust-pool) 0 3))
+                 untrusted (gen/fmap distinct (gen/vector (gen/elements trust-pool) 0 2))]
+    (let [settings (-> (kira)
+                       (assoc-in [:grants "books" :edit] folders)
+                       (assoc-in [:house :mounts] (vec (concat (map #(hash-map :path % :trusted true) trusted)
+                                                               (remove (set trusted) untrusted)))))
+          problems (try (config/resolve-config settings) []
+                        (catch clojure.lang.ExceptionInfo e (or (:problems (ex-data e)) [(ex-message e)])))
+          bare (remove #(within-any? % trusted) folders)]
+      (and (or (seq problems) (every? #(within-any? % trusted) folders))
+           ;; a folder no trusted mount holds is refused, by name
+           (every? (fn [f] (some #(str/includes? % (str "cannot edit in " f ": it isn't one of your trusted folders"))
+                                 problems))
+                   (take 1 bare))))))
 
 (deftest another-spelling-of-an-untrusted-mount-does-not-get-past-the-check
   (let [dl (str *dir* "/Downloads")
@@ -520,7 +559,7 @@
         (is (nil? (edit/roots-problem c {:home "/nowhere" :data-dir (str *dir* "/data")})))))))
 
 (deftest a-files-role-cannot-move-a-strangers-file-into-an-edit-folder
-  ;; Finance is only Books' :edit folder, not a :house mount; it is still trusted
+  ;; Finance is Books' :edit folder and so a trusted :house mount
   (let [docs (str *dir* "/docs")
         dl (str docs "/Downloads")
         fin (str docs "/Finance")

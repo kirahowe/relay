@@ -2,8 +2,10 @@
   "A role that edits your files: the :edit grant and the file-writing
   tool, beside relay.files (whose :files grant only moves).
 
-  The operator grants a role folders whose files it may change:
+  The operator grants a role folders whose files it may change, each a
+  :house mount she marked trusted or inside one (trust-problem):
 
+    :house {:mounts [{:path \"/Users/you/Documents/Finance\" :trusted true}]}
     :grants {\"books\" {:shell true :edit [\"/Users/you/Documents/Finance\"]}}
 
   The role works on a copy in the shell's scratch directory (relay.repl,
@@ -29,12 +31,15 @@
     mail or calendar source, a tool whose results are outside text, or
     other roles' writing (dead letters, roles it may add, the daily
     note). It works in a shell of its own (relay.shell: one container,
-    REPL and scratch directory per :edit role, mounting only its :edit
-    folders and trusted mounts), so no other role's reading, and no
-    untrusted mount, reaches it. A role that needs an answer from outside
+    REPL and scratch directory per :edit role, mounting only the trusted
+    mounts), so no other role's reading, and no untrusted mount, reaches
+    it. A role that needs an answer from outside
     text asks another role. As a backstop, a write is refused outright
     when the session or the role's own scratch directory holds outside
     text.
+  - Every :edit folder is a :house mount marked :trusted or inside one
+    (trust-problem), since the grant alone doesn't say a folder holds only
+    what the operator wrote.
   - A folder is never, never holds and never sits in a secret, the home
     directory, relay's data directory or the data volume (the checks of
     relay.files). Every path is taken as its real path, with links
@@ -107,8 +112,8 @@
   routed to the role, an untrusted shell mount, and what other roles
   wrote that may carry it (dead letters, roles it may add, the daily
   note). An untrusted shell mount is not one: a role with :edit has a
-  house of its own that mounts only its :edit folders and the trusted
-  mounts (relay.shell/house-mounts). Pure, a function of the settings
+  house of its own that mounts only the trusted mounts
+  (relay.shell/house-mounts). Pure, a function of the settings
   alone."
   [config role]
   (let [g (get-in config [:grants role])
@@ -146,8 +151,8 @@
            p)))
 
 (defn- house-paths
-  "Every path the house of `role` mounts, as written: its :edit folders
-  and every trusted :house mount."
+  "Every path the house of `role` mounts, as written: every trusted :house
+  mount, which holds its :edit folders."
   [config role]
   (map shell/mount-path (shell/house-mounts config (shell/house-of config role))))
 
@@ -183,6 +188,26 @@
                (str "Role " role " cannot edit in " r ": " why ".")))
       (real-overlap-problem config)))
 
+(defn- within? [a b] (or (= a b) (str/starts-with? a (str b "/"))))
+
+(defn trust-problem
+  "The first :edit folder that is not one of the operator's trusted
+  :house mounts or inside one, as a sentence, or nil. Pure. Granting :edit
+  doesn't by itself say a folder holds only what the operator wrote; she
+  says that once, on purpose, by marking it :trusted (Kira, 2026-11-20).
+  So a slip such as :edit on a Downloads or a shared folder is refused
+  rather than read as hers."
+  [config]
+  (let [ms (let [h (:house config) m (when (map? h) (:mounts h))] (if (sequential? m) m []))
+        trusted (keep #(when (shell/mount-trusted? %) (shell/mount-path %)) ms)]
+    (first (for [role (edit-roles config)
+                 f (shell/edit-folders config role)
+                 :when (not-any? #(within? f %) trusted)]
+             (str "Role " role " cannot edit in " f ": it isn't one of your trusted folders. relay lets a role"
+                  " edit only where everything reads as your own words, so add {:path \"" f "\" :trusted true}"
+                  " to :house :mounts, and only if " f " holds nothing someone else wrote, such as downloads"
+                  " or a shared folder.")))))
+
 (defn split-problem
   "The first reason in relay.edn that a role granted :edit may not have it,
   as a sentence, or nil. Pure. The property it keeps: no session that can
@@ -192,25 +217,26 @@
   roles with the shell read, and the house's untrusted mounts, never
   reach it."
   [config]
-  (first (for [role (edit-roles config)
-               :let [g (get-in config [:grants role])
-                     why (cond
-                           (:public g) (str "it is :public, and file names and contents are your private data")
-                           (not (true? (:shell g)))
-                           "it has no :shell, and the file-writing tool takes files made in the shell's scratch directory"
-                           :else (or (reads-outside-problem config role)
-                                     (some (fn [f]
-                                             (when-let [m (untrusted-mount-over config f)]
-                                               (str "its house mounts " f " and the :house mount " m " are the same place or one is"
-                                                    " inside the other, and the mount is not marked :trusted, so what is there may be"
-                                                    " outside text")))
-                                           (house-paths config role))))]
-               :when why]
-           (str "Role " role " cannot have :edit: " why ". A role that edits your files never reads outside"
-                " text. Its shell is its own and mounts only its :edit folders and your trusted mounts, so"
-                " another role's reading cannot reach it. Don't mark a folder :trusted to get past this:"
-                " trusted means it holds only what you wrote, and a stranger's file there would reach the"
-                " editing role as your own words."))))
+  (or (trust-problem config)
+    (first (for [role (edit-roles config)
+                 :let [g (get-in config [:grants role])
+                       why (cond
+                             (:public g) (str "it is :public, and file names and contents are your private data")
+                             (not (true? (:shell g)))
+                             "it has no :shell, and the file-writing tool takes files made in the shell's scratch directory"
+                             :else (or (reads-outside-problem config role)
+                                       (some (fn [f]
+                                               (when-let [m (untrusted-mount-over config f)]
+                                                 (str "its house mounts " f " and the :house mount " m " are the same place or one is"
+                                                      " inside the other, and the mount is not marked :trusted, so what is there may be"
+                                                      " outside text")))
+                                             (house-paths config role))))]
+                 :when why]
+             (str "Role " role " cannot have :edit: " why ". A role that edits your files never reads outside"
+                  " text. Its shell is its own and mounts only your trusted mounts, so"
+                  " another role's reading cannot reach it. Don't mark a folder :trusted to get past this:"
+                  " trusted means it holds only what you wrote, and a stranger's file there would reach the"
+                  " editing role as your own words.")))))
 
 ;; --- pure: a target and its content
 

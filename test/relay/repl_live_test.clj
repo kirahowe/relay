@@ -29,14 +29,14 @@
 (def ^:private stopped (delay (some-> container-bin service/stopped)))
 
 (defn- settings
-  "Books edits `folder` and works in a shell of its own, which mounts the
-  folder without :house naming it; the steward shares the house's
-  untrusted `downloads` mount (relay#385)."
+  "Books edits `folder`, a trusted :house mount, and works in a shell of
+  its own; the steward shares the house's untrusted `downloads` mount
+  (relay#385)."
   [folder downloads]
   {:timezone "UTC"
    :default-harness :agentloop
    :harnesses {:agentloop {:kind :agentloop :api-key-command ["true"] :bin "/nonexistent/agentloop"}}
-   :house {:runner [container-bin] :mounts [downloads]
+   :house {:runner [container-bin] :mounts [downloads {:path folder :trusted true}]
            :timeout-seconds 170 :cpus 2 :memory "2G"}
    :grants {"books" {:shell true :edit [folder]}
             "steward" {:shell true}}})
@@ -154,12 +154,12 @@
         (testing "the write tool cannot be pointed at what is not scratch"
           (let [r (tools/call! sys "books" "file_write" {:from "/etc/passwd" :to (str folder "/x.csv")} ["private"] "c" nil)]
             (is (re-find #"not under /scratch" (str (:error r))) (pr-str r))))
-        (testing "each role's shell sees its own folders and nothing of the other's"
+        (testing "Books' shell sees only the trusted folder; the steward's sees both"
           (is (= :started (shell/up! steward-ctx)))
           (is (not (str/includes? (:ok (sh (str "ls " folder))) "No such file")) "Books sees its folder")
           (is (str/includes? (:ok (sh (str "ls " downloads))) "No such file") "and not the steward's untrusted mount")
           (let [r (tools/call! sys "steward" "sh" {:command (str "ls " folder)} ["private"] "c" nil)]
-            (is (str/includes? (:ok r) "No such file") "the steward does not see Finance"))
+            (is (not (str/includes? (:ok r) "No such file")) "the steward sees Finance, a trusted mount, read only"))
           (let [r (tools/call! sys "steward" "sh" {:command (str "ls " downloads)} ["private"] "c" nil)]
             (is (= ["contaminated" "files:downloads" "private"] (:labels r)) "its own results are outside text")))
         (testing "a steward that ran a command in its shell does not stop Books writing"

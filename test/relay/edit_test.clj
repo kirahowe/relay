@@ -62,6 +62,26 @@
 
 (def where {:home "/Users/someone" :data-dir "/Users/someone/Sync/relay"})
 
+(deftest an-edit-folder-must-be-a-trusted-mount-or-inside-one
+  ;; Kira, 2026-11-20: :edit alone doesn't make a folder trusted
+  (let [fin "/Users/someone/Finance"
+        with-mounts #(assoc base :house {:mounts %})]
+    (testing "with no trusted mount over it, the folder is refused by name"
+      (doseq [mounts [[] ["/Users/someone/Finance"] [{:path fin :trusted false}]
+                      [{:path "/Users/someone/Fin" :trusted true}]
+                      [{:path "/Users/someone/Finance/inbox" :trusted true}]
+                      [{:path "/Users/someone/Other" :trusted true}]]]
+        (let [msg (problem (with-mounts mounts))]
+          (is (and msg (str/includes? msg (str "cannot edit in " fin)) (re-find #"isn't one of your trusted folders" msg))
+              (pr-str mounts))))
+      (is (re-find #"cannot edit in /Users/someone/Downloads"
+                   (str (problem (assoc-in base [:grants "books" :edit] [fin "/Users/someone/Downloads"]))))
+          "the one folder of two that isn't trusted"))
+    (testing "equal to a trusted mount, or inside one, it loads"
+      (doseq [mounts [[{:path fin :trusted true}] [{:path "/Users/someone" :trusted true}]
+                      [{:path "/Users" :trusted true} "/Volumes/stick"]]]
+        (is (nil? (problem (with-mounts mounts))) (pr-str mounts))))))
+
 (deftest an-edit-folder-is-never-a-secret
   (doseq [r ["/Users/someone" "/Users/someone/.ssh" "/Users/someone/Sync/relay" "/Users/someone/.config/relay" "/"]]
     (is (re-find #"cannot edit in"
@@ -657,11 +677,12 @@
     (try
       (log/init! data)
       (doseq [[r ok?] [[(str dir "/finance") true] [data false] [(str data "/log") false] [dir false]]]
-        (spit (str data "/relay.edn") (pr-str (-> base (assoc :house {}) (assoc-in [:grants "books" :edit] [r]))))
+        (spit (str data "/relay.edn") (pr-str (-> base (assoc :house {:mounts [{:path r :trusted true}]}) (assoc-in [:grants "books" :edit] [r]))))
         (let [msg (try (config/load-config data) nil (catch clojure.lang.ExceptionInfo e (ex-message e)))]
           (if ok? (is (nil? msg) r) (is (re-find #"data directory" (str msg)) r))))
       (testing "a leading ~ is the home directory"
-        (spit (str data "/relay.edn") (pr-str (-> base (assoc :house {}) (assoc-in [:grants "books" :edit] ["~/Documents/Finance"]))))
+        (spit (str data "/relay.edn") (pr-str (-> base (assoc :house {:mounts [{:path "~/Documents" :trusted true}]})
+                                                (assoc-in [:grants "books" :edit] ["~/Documents/Finance"]))))
         (is (= [(str (System/getProperty "user.home") "/Documents/Finance")]
                (get-in (config/load-config data) [:grants "books" :edit]))))
       (finally (fs/delete-tree dir)))))

@@ -498,7 +498,8 @@ entity Role {
     -- change with file_write (WriteFile), a file it made in the shell's
     -- scratch directory. Separate from files, which only moves. Never a
     -- public role's, and only with :shell. Refused for any role that can
-    -- read outside text (RolesAreSplitByTask).
+    -- read outside text, and for a folder that is not a :house mount
+    -- marked :trusted or inside one (RolesAreSplitByTask).
     edit: List<String>
     -- The wake to carry on from, when the last one was cut short.
     interrupted_wake: Wake?
@@ -4715,8 +4716,9 @@ invariant StewardShell {
     -- and the house. A house is a function of the settings: the roles
     -- with :shell and no :edit share one (one container, REPL, scratch
     -- directory and set of :mounts); each role with :edit and :shell
-    -- has a house of its own, which mounts only that role's :edit
-    -- folders and the :trusted mounts (never an untrusted one). Every
+    -- has a house of its own, which mounts only the :trusted mounts
+    -- (never an untrusted one); its :edit folders are among them or
+    -- inside them (RolesAreSplitByTask). Every
     -- house runs the same image, and its scratch labels are kept apart.
     -- relay composes every runner argument: no network, a
     -- read-only root, scratch and /tmp in memory, and each configured
@@ -4758,8 +4760,13 @@ invariant RolesAreSplitByTask {
     -- (mail, GitHub, calendar, reminders); an untrusted :house mount
     -- that is, holds or sits inside one of its :edit folders; or others'
     -- writing (the dead letter handler, :may-add, the daily note's
-    -- writer). Its shell is its own (StewardShell: a house of one role,
-    -- mounting only its :edit folders and the trusted mounts), so what
+    -- writer). Each :edit folder is a :house mount marked :trusted, or
+    -- inside one (Kira, 2026-11-20): granting :edit does not by itself
+    -- say a folder holds only the operator's writing, and a slip such as
+    -- :edit on Downloads or a shared folder would let a stranger's file
+    -- steer the role's rewrites as her own words. Its shell is its own
+    -- (StewardShell: a house of one role, mounting only the trusted
+    -- mounts), so what
     -- other roles with :shell read, and the house's untrusted mounts, do
     -- not count: no command of another role runs in its container or
     -- reaches its scratch directory or REPL. A memo carrying outside text
@@ -4769,6 +4776,8 @@ invariant RolesAreSplitByTask {
         not role.is_public
         and role.has_shell
         and not reads_outside_text(role)
+        -- black box: f is a :house mount marked :trusted, or inside one
+        and role.edit.all(f => within_trusted_mount(f))
     for call in WriteCalls:
         not outside(call.labels)
         and inside(call.target, call.actor.edit)

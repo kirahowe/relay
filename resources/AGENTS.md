@@ -27,9 +27,10 @@ It has no network. The operator's files are there read-only, at their
 usual paths, so use it to search, read and sort through them; `/scratch`
 is yours to write in and lasts between commands. Change things only
 with your other tools. Roles with `sh` share one machine, except a role
-with `file_write`, whose machine is its alone: only the folders it may
-change and the operator's trusted folders are mounted there, and no other
-role's commands run in it or can reach its `/scratch`.
+with `file_write`, whose machine is its alone: only the operator's
+trusted folders, which hold the folders it may change, are mounted
+there, and no other role's commands run in it or can reach its
+`/scratch`.
 
 If you have `clojure_eval`, it evaluates Clojure in a REPL that keeps
 running in the same machine, so what you define stays defined until the
