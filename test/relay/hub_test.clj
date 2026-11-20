@@ -1049,3 +1049,21 @@
         share (fn [k] (/ (count (filter #(pos? (get-in % [:seen k] 0)) runs)) (count runs)))]
     (doseq [k [:permission-refused :truncated :queued-then-run :orphan-answered]]
       (is (>= (share k) 0.02) (str k " reached in " (double (share k)) " of runs")))))
+
+;; --- how the main screen starts (first run, decision 16)
+
+(deftest the-roles-answer-says-whether-relay-is-alone-with-the-steward-and-the-welcome
+  (let [steward [(roster-entry "steward")]
+        h (opened (first (run (hub/hub {:mode :service :main-role "steward" :welcome ["Hi."]})
+                              {:event :log-changed :roster steward})) 1)
+        [h fx] (say h 1 (req 1 "_relay/roles" {}))]
+    (is (= {"alone" true "welcome" ["Hi."]} (get-in (first (writes fx 1)) ["result" "home"])))
+    (testing "a first turn takes the welcome away, and a second role takes the sidebar's emptiness away"
+      (let [[h fx] (run h {:event :log-changed :roster steward
+                           :threads [{:id 7 :kind :conversation :role "steward" :turns 1}]})
+            [n] (writes fx 1)]
+        (is (= {"alone" true "welcome" nil} (get-in n ["params" "home"])))
+        (let [[_ fx] (run h {:event :log-changed :roster (conj steward (roster-entry "scout"))
+                             :threads [{:id 7 :kind :conversation :role "steward" :turns 1}]})
+              [n] (writes fx 1)]
+          (is (= {"alone" false "welcome" nil} (get-in n ["params" "home"]))))))))

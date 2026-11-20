@@ -109,6 +109,7 @@
             [relay.acp :as acp]
             [relay.config :as config]
             [relay.core :as core]
+            [relay.firstrun :as firstrun]
             [relay.inert :as inert]
             [relay.json :as strict]
             [relay.ready :as ready]
@@ -137,17 +138,18 @@
   "An empty hub. Options: :mode, :service or :embedded; :replay-cap;
   :max-pending; :max-per-conversation; :timezone, the zone name a
   _relay/ready answer gives (relay.ready/zone-name of relay.edn's);
-  :main-role, the id of the main role (relay.config/main-role), which owns
+  :welcome, the lines of the welcome a new setup's first screen shows
+  (relay.firstrun/welcome-lines); :main-role, the id of the main role (relay.config/main-role), which owns
   the board a client is sent (relay#258, #274). Left out, it is relay's
   default main role, never nil: a hub never sends a board nobody owns."
-  [{:keys [mode replay-cap max-pending max-per-conversation timezone main-role]
+  [{:keys [mode replay-cap max-pending max-per-conversation timezone main-role welcome]
     :or {replay-cap default-replay-cap max-pending default-max-pending
          max-per-conversation default-max-per-conversation
          main-role (config/main-role {})}}]
   (when-not (#{:service :embedded} mode)
     (throw (ex-info "A hub's mode is :service or :embedded." {:mode mode})))
   {:mode mode :replay-cap replay-cap :max-pending max-pending :max-per-conversation max-per-conversation
-   :timezone timezone :main-role main-role
+   :timezone timezone :main-role main-role :welcome (vec welcome)
    :conns {} :convs {} :requests {} :next-rid 0 :roster [] :threads [] :now nil :state nil :awaiting clojure.lang.PersistentQueue/EMPTY})
 
 ;; --- effects and lines
@@ -398,15 +400,32 @@
       (submit h {:type :thread/reopen :actor core/operator :args {:wake (:id t)}}
               {:kind :reply :rid rid}))))
 
+(defn home-wire
+  "How the main screen starts, as _relay/roles sends it (relay.firstrun/
+  home): whether relay is alone with the steward, so a client has nothing
+  to list beside its conversation, and the welcome to show until the first
+  turn."
+  [h]
+  (let [state (:state h)]
+    (firstrun/home-wire
+     (firstrun/home {:main-role (:main-role h) :roster (:roster h) :threads (:threads h)
+                     :pages (if state (count (core/pages state)) 0)
+                     :cards (if state (count (core/board state false)) 0)}
+                    (:welcome h)))))
+
 (defn- roster-changes
   "Sends each connection that asked for the roster the whole list when
-  any part of it changed since it was last sent."
+  any part of it changed since it was last sent: the roles, or how the
+  main screen starts (home-wire), which a page or a card changes without
+  touching a role."
   [h]
-  (let [now (roles-wire h)]
+  (let [now (roles-wire h)
+        home (home-wire h)]
     (reduce (fn [h [cid c]]
-              (if (and (:roles c) (not= now (:roles c)))
+              (if (and (:roles c) (or (not= now (:roles c)) (not= home (:home c))))
                 (-> h (assoc-in [:conns cid :roles] now)
-                    (write cid (workspace/notification-line "_relay/roles/changed" {"roles" now})))
+                    (assoc-in [:conns cid :home] home)
+                    (write cid (workspace/notification-line "_relay/roles/changed" {"roles" now "home" home})))
                 h))
             h (sort-by key (:conns h)))))
 
@@ -1123,8 +1142,9 @@
       "session/close" (let [[role why] (attached-conv h cid msg)]
                         (if role (-> h (detach cid role true) (answer rid {})) (refuse h rid -32602 why)))
       "session/prompt" (prompt h rid msg)
-      "_relay/roles" (let [now (roles-wire h)]
-                       (-> h (assoc-in [:conns cid :roles] now) (answer rid {"roles" now})))
+      "_relay/roles" (let [now (roles-wire h) home (home-wire h)]
+                       (-> h (assoc-in [:conns cid :roles] now) (assoc-in [:conns cid :home] home)
+                           (answer rid {"roles" now "home" home})))
       "_relay/threads" (threads-request h rid msg)
       "_relay/threads/read" (thread-read h rid msg)
       "_relay/threads/reopen" (thread-reopen h rid msg)

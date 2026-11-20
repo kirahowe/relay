@@ -23,10 +23,12 @@
   another. A lock in the run directory, named the same way, keeps a
   second service off the data directory whatever socket it would use."
   (:require [babashka.fs :as fs]
+            [clojure.java.io :as io]
             [relay.acp :as acp]
             [relay.config :as config]
             [relay.core :as core]
             [relay.dispatch :as dispatch]
+            [relay.firstrun :as firstrun]
             [relay.hub :as hub]
             [relay.ics :as ics]
             [relay.inbound :as inbound]
@@ -152,12 +154,18 @@
   this bounds what the service keeps for its clients."
   64)
 
+(defn- welcome-lines
+  "The welcome a new setup's first screen shows: resources/welcome.txt,
+  the one place its words are."
+  []
+  (firstrun/welcome-lines (some-> (io/resource "welcome.txt") slurp)))
+
 (defn- engine [sys mode & [{:keys [capacity max-conns spawn!] :or {capacity event-capacity max-conns max-connections}}]]
   {:sys sys :mode mode :spawn! spawn! :q (LinkedBlockingQueue. (int capacity)) :max-conns max-conns
    ;; What the loop thread itself raises (a connection it gave up on)
    ;; goes here, so the loop never waits on its own full queue.
    :own (LinkedBlockingQueue.) :loop-thread (atom nil)
-   :hub (atom (hub/hub {:mode mode :timezone (some-> (:timezone (:config sys)) ready/zone-name)
+   :hub (atom (hub/hub {:mode mode :welcome (welcome-lines) :timezone (some-> (:timezone (:config sys)) ready/zone-name)
                       :main-role (when (map? (:config sys)) (config/main-role (:config sys)))})) :conns (atom {}) :convs (atom {}) :next-conn (atom 0)
    :closed-any (atom false)})
 
