@@ -1,0 +1,11 @@
+{:id 469
+ :title "Make the keep-running step say the choice can change later"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "469-make-the-keep-running-step-say-the-choice-can-change-later.md"}

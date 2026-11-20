@@ -1,0 +1,11 @@
+{:id 457
+ :title "Decide whether first run sets up a push channel"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "457-decide-whether-first-run-sets-up-a-push-channel.md"}

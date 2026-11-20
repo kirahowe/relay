@@ -1,0 +1,11 @@
+{:id 452
+ :title "Record P4 landed in the issue files and the plan log"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{433}
+ :related #{"relay#349" "relay#433"}
+ :details "452-record-p4-landed-in-the-issue-files-and-the-plan-log.md"}

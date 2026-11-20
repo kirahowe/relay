@@ -1,0 +1,11 @@
+{:id 463
+ :title "Decide whether the sidebar latch is saved per view"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "463-decide-whether-the-sidebar-latch-is-saved-per-view.md"}

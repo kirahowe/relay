@@ -1,0 +1,11 @@
+{:id 460
+ :title "Decide whether first run adopts a folder that already holds relay.edn"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "460-decide-whether-first-run-adopts-a-folder-that-already-holds.md"}

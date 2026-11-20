@@ -1,0 +1,11 @@
+{:id 436
+ :title "Write relay.edn last so a failed first-run setup leaves no pointer"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "436-write-relay-edn-last-so-a-failed-first-run-setup-leaves-no.md"}

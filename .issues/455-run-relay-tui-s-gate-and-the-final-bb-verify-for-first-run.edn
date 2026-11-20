@@ -1,0 +1,11 @@
+{:id 455
+ :title "Run relay-tui's gate and the final bb verify for first run"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{433}
+ :related #{"relay#255" "relay#324" "relay#433"}
+ :details "455-run-relay-tui-s-gate-and-the-final-bb-verify-for-first-run.md"}

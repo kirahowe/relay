@@ -1,0 +1,11 @@
+{:id 445
+ :title "Give an unreadable config.edn its own notice"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "445-give-an-unreadable-config-edn-its-own-notice.md"}

@@ -1,0 +1,11 @@
+{:id 472
+ :title "Pair relay with its relay-tui by an explicit path and a protocol version, not the sibling named relay-tui"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#191" "relay#447" "relay#448" "relay#450"}
+ :details "472-pair-relay-with-its-relay-tui-by-an-explicit-path-and-a.md"}

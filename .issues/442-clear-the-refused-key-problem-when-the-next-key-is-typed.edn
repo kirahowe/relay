@@ -1,0 +1,11 @@
+{:id 442
+ :title "Clear the refused-key problem when the next key is typed"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "442-clear-the-refused-key-problem-when-the-next-key-is-typed.md"}

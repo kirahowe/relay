@@ -1,11 +1,11 @@
 {:id 435
  :title "Clean up the old shared-house state and container after the move to per-role houses"
- :status :inbox
+ :status :blocked
  :type :feature
  :priority :p2
  :created "2026-11-20"
  :updated "2026-11-20"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{471}
+ :related #{"relay#471"}
  :details "435-clean-up-the-old-shared-house-state-and-container-after-the.md"}

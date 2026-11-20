@@ -1,0 +1,11 @@
+{:id 437
+ :title "Fail early or write relay.edn last in first-run setup"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "437-fail-early-or-write-relay-edn-last-in-first-run-setup.md"}

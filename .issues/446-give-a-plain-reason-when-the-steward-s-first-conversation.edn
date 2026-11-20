@@ -1,0 +1,11 @@
+{:id 446
+ :title "Give a plain reason when the steward's first conversation cannot start"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "446-give-a-plain-reason-when-the-steward-s-first-conversation.md"}

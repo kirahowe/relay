@@ -1,0 +1,11 @@
+{:id 450
+ :title "Walk bare relay into the new relay-tui in a real pty"
+ :status :blocked
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{472}
+ :related #{"relay#472"}
+ :details "450-walk-bare-relay-into-the-new-relay-tui-in-a-real-pty.md"}

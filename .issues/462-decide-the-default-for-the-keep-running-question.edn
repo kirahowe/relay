@@ -1,0 +1,11 @@
+{:id 462
+ :title "Decide the default for the keep-running question"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "462-decide-the-default-for-the-keep-running-question.md"}

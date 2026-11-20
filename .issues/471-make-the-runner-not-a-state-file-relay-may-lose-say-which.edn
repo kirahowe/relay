@@ -1,0 +1,11 @@
+{:id 471
+ :title "Make the runner, not a state file relay may lose, say which house containers exist and what their scratch holds"
+ :status :ready
+ :type :chore
+ :priority :p1
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#434" "relay#435"}
+ :details "471-make-the-runner-not-a-state-file-relay-may-lose-say-which.md"}

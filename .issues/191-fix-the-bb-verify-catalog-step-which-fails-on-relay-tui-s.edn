@@ -1,11 +1,11 @@
 {:id 191
  :title "Fix the bb verify catalog step, which fails on relay-tui's copy"
- :status :ready
+ :status :blocked
  :type :bug
  :priority :p1
  :created "2026-11-17"
- :updated "2026-11-17"
+ :updated "2026-11-20"
  :tags #{}
- :blocked-by #{}
- :related #{}
+ :blocked-by #{472}
+ :related #{"relay#472"}
  :details "191-fix-the-bb-verify-catalog-step-which-fails-on-relay-tui-s.md"}

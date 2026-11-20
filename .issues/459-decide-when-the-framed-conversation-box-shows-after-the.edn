@@ -1,0 +1,11 @@
+{:id 459
+ :title "Decide when the framed conversation box shows after the first turn"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "459-decide-when-the-framed-conversation-box-shows-after-the.md"}

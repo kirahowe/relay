@@ -1,0 +1,11 @@
+{:id 465
+ :title "Decide whether a bare relay with a keychain key but no relay.edn is blocked"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md"}

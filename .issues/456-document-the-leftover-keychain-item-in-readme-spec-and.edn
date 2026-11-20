@@ -1,0 +1,11 @@
+{:id 456
+ :title "Document the leftover keychain item in README, spec and resources"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "456-document-the-leftover-keychain-item-in-readme-spec-and.md"}

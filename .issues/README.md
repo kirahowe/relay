@@ -8,8 +8,9 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [412](412-decide-whether-a-reopened-conversation-may-resume-its.md) | Decide whether a reopened conversation may resume its session | feature | P2 |
-| [434](434-check-the-runner-s-exit-before-forgetting-a-house-and.md) | Check the runner's exit before forgetting a house, and refuse a scratch read with no matching state | feature | P2 |
-| [435](435-clean-up-the-old-shared-house-state-and-container-after-the.md) | Clean up the old shared-house state and container after the move to per-role houses | feature | P2 |
+| [458](458-decide-whether-the-first-screen-types-into-the-prompt.md) | Decide whether the first screen types into the prompt | feature | P2 |
+| [464](464-decide-how-first-run-handles-a-keychain-key-that-already.md) | Decide how first run handles a keychain key that already exists | feature | P2 |
+| [465](465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md) | Decide whether a bare relay with a keychain key but no relay.edn is blocked | feature | P2 |
 
 ### Ready
 
@@ -23,7 +24,6 @@
 | [185](185-give-a-page-one-slot-instead-of-a-stack-the-fold-has-to.md) | Give a page one slot instead of a stack the fold has to pick from | chore | P1 |
 | [186](186-let-any-card-kind-go-on-a-page-or-steer-keep-track-to-the.md) | Let any card kind go on a page, or steer keep-track to the one kind that can | chore | P1 |
 | [187](187-make-relay-tui-read-what-a-page-shows-from-the-arrangement.md) | Make relay-tui read what a page shows from the arrangement, not from every card | chore | P1 |
-| [191](191-fix-the-bb-verify-catalog-step-which-fails-on-relay-tui-s.md) | Fix the bb verify catalog step, which fails on relay-tui's copy | bug | P1 |
 | [201](201-add-lookalike-titles-and-a-tracker-and-note-to-the-i2.md) | Add lookalike titles and a tracker and note to the I2 properties | feature | P1 |
 | [208](208-stop-full-width-tracker-headers-truncating-their-labels.md) | Stop full-width tracker headers truncating their labels | feature | P1 |
 | [214](214-tell-a-role-each-card-s-name-and-place-as-the-operator-sees.md) | Tell a role each card's name and place as the operator sees them | chore | P1 |
@@ -67,6 +67,9 @@
 | [421](421-make-a-thread-the-one-unit-relay-sends-and-a-client-opens.md) | Make a thread the one unit relay sends and a client opens, not a join of the thread list and the conversation roster | chore | P1 |
 | [430](430-document-the-refusal-of-an-edit-folder-beside-an-untrusted.md) | Document the refusal of an edit folder beside an untrusted mount | feature | P1 |
 | [433](433-keep-the-phase-loop-s-own-stages-out-of-what-it-files-and.md) | Keep the phase loop's own stages out of what it files, and run the adversarial review it skips | chore | P1 |
+| [466](466-stop-the-pane-going-blank-after-relay-is-ready.md) | Stop the pane going blank after relay is ready | feature | P1 |
+| [471](471-make-the-runner-not-a-state-file-relay-may-lose-say-which.md) | Make the runner, not a state file relay may lose, say which house containers exist and what their scratch holds | chore | P1 |
+| [472](472-pair-relay-with-its-relay-tui-by-an-explicit-path-and-a.md) | Pair relay with its relay-tui by an explicit path and a protocol version, not the sibling named relay-tui | chore | P1 |
 | [61](61-fork-acp-go-sdk-and-decode-with-encoding-json-v2.md) | Fork acp-go-sdk and decode with encoding/json/v2 | feature | P2 |
 | [80](80-fix-the-labels-test-property-that-fails-on-seed.md) | Fix the labels-test property that fails on seed 1792892445485 | bug | P2 |
 | [81](81-tell-every-connection-a-request-was-settled-after-a-detach.md) | Tell every connection a request was settled after a detach and a race | bug | P2 |
@@ -117,6 +120,17 @@
 | [408](408-stream-a-running-task-s-transcript-as-it-grows.md) | Stream a running task's transcript as it grows | feature | P2 |
 | [417](417-say-which-key-goes-next-on-the-first-screen-with-no-role-in.md) | Say which key goes next on the first screen with no role in focus | feature | P2 |
 | [419](419-open-a-task-at-its-answer-not-at-the-system-block.md) | Open a task at its answer, not at the system block | feature | P2 |
+| [437](437-fail-early-or-write-relay-edn-last-in-first-run-setup.md) | Fail early or write relay.edn last in first-run setup | feature | P2 |
+| [440](440-keep-the-typed-key-after-a-busy-or-failed-key-check.md) | Keep the typed key after a busy or failed key check | feature | P2 |
+| [441](441-show-the-no-background-line-on-the-done-screen-after.md) | Show the no-background line on the done screen after declining | feature | P2 |
+| [442](442-clear-the-refused-key-problem-when-the-next-key-is-typed.md) | Clear the refused-key problem when the next key is typed | feature | P2 |
+| [446](446-give-a-plain-reason-when-the-steward-s-first-conversation.md) | Give a plain reason when the steward's first conversation cannot start | feature | P2 |
+| [449](449-offer-the-background-service-again-in-settings.md) | Offer the background service again in settings | feature | P2 |
+| [454](454-revisit-the-readme-and-homebrew-caveats-for-first-run.md) | Revisit the README and Homebrew caveats for first run | feature | P2 |
+| [467](467-show-that-a-pasted-key-was-received-on-the-key-screen.md) | Show that a pasted key was received on the key screen | feature | P2 |
+| [468](468-say-what-the-folder-step-creates-and-refuses.md) | Say what the folder step creates and refuses | feature | P2 |
+| [469](469-make-the-keep-running-step-say-the-choice-can-change-later.md) | Make the keep-running step say the choice can change later | feature | P2 |
+| [470](470-give-the-refused-key-message-a-next-step.md) | Give the refused-key message a next step | feature | P2 |
 | [48](48-judge-remote-tool-definitions-with-a-decision-model.md) | Judge remote tool definitions with a decision model | feature | P3 |
 | [60](60-let-relay-acp-start-agentloop-with-a-relative-data-path.edn) | Let relay acp start agentloop with a relative --data path | bug | P3 |
 | [67](67-merge-the-proxy-s-request-bookkeeping-into-the-hub.md) | Merge the proxy's request bookkeeping into the hub | feature | P3 |
@@ -197,6 +211,14 @@
 | [425](425-move-the-house-command-s-message-text-into-pure-helpers.md) | Move the house command's message text into pure helpers | feature | P3 |
 | [426](426-assert-the-files-move-mounted-folders-sentence-names-finance.md) | Assert the files_move mounted-folders sentence names Finance | feature | P3 |
 | [431](431-make-the-letter-case-scratch-test-run-on-a-case-sensitive.md) | Make the letter-case scratch test run on a case-sensitive disk | feature | P3 |
+| [438](438-remove-the-unused-strict-require-from-firstrun-run.md) | Remove the unused strict require from firstrun_run | feature | P3 |
+| [439](439-move-add-starters-into-relay-setup-and-bind-the-setup.md) | Move add-starters! into relay.setup and bind the setup situation once | feature | P3 |
+| [443](443-hang-indent-the-welcome-s-starting-points-as-a-list.md) | Hang-indent the welcome's starting points as a list | feature | P3 |
+| [444](444-reword-the-relay-edn-header-for-a-newcomer-who-never-ran.md) | Reword the relay.edn header for a newcomer who never ran init | feature | P3 |
+| [445](445-give-an-unreadable-config-edn-its-own-notice.md) | Give an unreadable config.edn its own notice | feature | P3 |
+| [451](451-fix-the-relay-acp-test-teardown-race-with-a-background.md) | Fix the relay.acp-test teardown race with a background naming run | feature | P3 |
+| [453](453-cover-the-blocked-first-run-screens-in-relay-tui-s-e2e-test.md) | Cover the blocked first-run screens in relay-tui's e2e test | feature | P3 |
+| [456](456-document-the-leftover-keychain-item-in-readme-spec-and.md) | Document the leftover keychain item in README, spec and resources | feature | P3 |
 
 ### Blocked
 
@@ -206,6 +228,7 @@
 | [156](156-fold-the-lookalike-titles-and-reserve-board-in-page-titles.md) | Fold the lookalike titles and reserve Board in page titles | feature | P1 |
 | [165](165-run-the-live-evals-for-keep-track-becomes-a-page-and-record.md) | Run the live evals for keep-track-becomes-a-page and record them | feature | P1 |
 | [168](168-run-bb-verify-with-pentest-on-the-page-change-before-review.md) | Run bb verify with pentest on the page change before review | feature | P1 |
+| [191](191-fix-the-bb-verify-catalog-step-which-fails-on-relay-tui-s.md) | Fix the bb verify catalog step, which fails on relay-tui's copy | bug | P1 |
 | [217](217-refuse-page-titles-that-draw-as-relay-s-own-chrome-board.md) | Refuse page titles that draw as relay's own chrome: Board with marks, role and panel names | bug | P1 |
 | [228](228-commit-the-p2-fix-round-in-both-workspaces-and-integrate-it.md) | Commit the P2 fix round in both workspaces and integrate it | feature | P1 |
 | [230](230-decide-whether-relay-clears-a-form-after-a-press.md) | Decide whether relay clears a form after a press | feature | P1 |
@@ -219,6 +242,8 @@
 | [278](278-stop-the-conversation-box-hint-promising-enter-when-enter.md) | Stop the conversation box hint promising enter when Enter types | bug | P1 |
 | [283](283-run-the-relay-bb-integrate-step-for-phase-p2c.md) | Run the relay bb integrate step for phase P2c | chore | P1 |
 | [290](290-find-how-stray-typing-edited-a-page-title.md) | Find how stray typing edited a page title | bug | P1 |
+| [434](434-check-the-runner-s-exit-before-forgetting-a-house-and.md) | Check the runner's exit before forgetting a house, and refuse a scratch read with no matching state | feature | P1 |
+| [448](448-stop-the-relay-tui-gate-skipping-the-first-run-e2e-cases.md) | Stop the relay-tui gate skipping the first-run e2e cases | feature | P1 |
 | [38](38-stop-the-hub-notifying-twice-for-one-stuck-memo.md) | Stop the hub notifying twice for one stuck memo | bug | P2 |
 | [49](49-haiku-leaves-the-memo-or-journal-undone-before-an-act-call.md) | Haiku leaves the memo or journal undone before an act call | bug | P2 |
 | [82](82-read-the-log-s-decimals-exactly.md) | Read the log's decimals exactly | bug | P2 |
@@ -304,6 +329,11 @@
 | [427](427-get-an-adversarial-review-of-the-p5b-shell-change.md) | Get an adversarial review of the P5b shell change | feature | P2 |
 | [428](428-record-p5b-in-the-plan-log-and-move-385-to-review.md) | Record P5b in the plan log and move 385 to review | feature | P2 |
 | [429](429-commit-and-land-the-p5b-shell-change.md) | Commit and land the P5b shell change | feature | P2 |
+| [435](435-clean-up-the-old-shared-house-state-and-container-after-the.md) | Clean up the old shared-house state and container after the move to per-role houses | feature | P2 |
+| [447](447-make-a-relay-and-relay-tui-version-skew-name-the-fix.md) | Make a relay and relay-tui version skew name the fix | feature | P2 |
+| [450](450-walk-bare-relay-into-the-new-relay-tui-in-a-real-pty.md) | Walk bare relay into the new relay-tui in a real pty | feature | P2 |
+| [452](452-record-p4-landed-in-the-issue-files-and-the-plan-log.md) | Record P4 landed in the issue files and the plan log | feature | P2 |
+| [455](455-run-relay-tui-s-gate-and-the-final-bb-verify-for-first-run.md) | Run relay-tui's gate and the final bb verify for first run | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |
@@ -459,6 +489,13 @@
 | [413](413-decide-whether-tasks-retire-by-the-14-day-rule.md) | Decide whether tasks retire by the 14-day rule | feature | P2 |
 | [416](416-decide-the-thread-sidebar-width-at-80-columns.md) | Decide the thread sidebar width at 80 columns | feature | P2 |
 | [432](432-confirm-the-tick-skips-a-house-with-no-role-holding-shell.md) | Confirm the tick skips a house with no role holding shell | feature | P2 |
+| [436](436-write-relay-edn-last-so-a-failed-first-run-setup-leaves-no.md) | Write relay.edn last so a failed first-run setup leaves no pointer | feature | P2 |
+| [457](457-decide-whether-first-run-sets-up-a-push-channel.md) | Decide whether first run sets up a push channel | feature | P2 |
+| [459](459-decide-when-the-framed-conversation-box-shows-after-the.md) | Decide when the framed conversation box shows after the first turn | feature | P2 |
+| [460](460-decide-whether-first-run-adopts-a-folder-that-already-holds.md) | Decide whether first run adopts a folder that already holds relay.edn | feature | P2 |
+| [461](461-decide-how-the-key-check-is-made-models-list-or-one.md) | Decide how the key check is made: models list or one completion | feature | P2 |
+| [462](462-decide-the-default-for-the-keep-running-question.md) | Decide the default for the keep-running question | feature | P2 |
+| [463](463-decide-whether-the-sidebar-latch-is-saved-per-view.md) | Decide whether the sidebar latch is saved per view | feature | P2 |
 | [18](18-set-up-the-grant-search-role.md) | Set up the grant search role | feature | P3 |
 | [36](36-clean-up-after-an-interrupted-deploy-and-leave-no-check.md) | Clean up after an interrupted deploy, and leave no check dirs in TMPDIR | bug | P3 |
 | [56](56-serve-the-board-over-http-and-sse-on-the-tailnet-for-a-web.md) | Serve the board over HTTP and SSE on the tailnet for a web client | feature | P3 |

@@ -1,0 +1,11 @@
+{:id 439
+ :title "Move add-starters! into relay.setup and bind the setup situation once"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "439-move-add-starters-into-relay-setup-and-bind-the-setup.md"}

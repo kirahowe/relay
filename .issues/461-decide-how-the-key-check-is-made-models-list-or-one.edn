@@ -1,0 +1,11 @@
+{:id 461
+ :title "Decide how the key check is made: models list or one completion"
+ :status :dropped
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "461-decide-how-the-key-check-is-made-models-list-or-one.md"}

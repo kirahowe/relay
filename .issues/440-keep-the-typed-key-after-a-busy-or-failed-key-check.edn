@@ -1,0 +1,11 @@
+{:id 440
+ :title "Keep the typed key after a busy or failed key check"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "440-keep-the-typed-key-after-a-busy-or-failed-key-check.md"}

@@ -79,3 +79,5 @@ relay#283, relay#170, relay#411.
 ## Triage after P5b (2026-11-20, product)
 
 Placed now, option 1. Two security-relevant phases in a row (P5a, P5b) skipped the adversarial review that relay's AGENTS.md and the plan's P5 require, and the next P5 work (#386, #387, #363) is threat-model work too. Option 2 still leaves the review to someone acting on a line, which is how it was missed twice. Option 1 also stops every phase filing its own commit, land and log steps as inbox noise. Do it before the next security-relevant phase is dispatched; the coordinator reviews and lands P5b by hand now.
+
+- 2026-11-20 triage after P4, architect: two more symptoms. relay#452 (record P4 in the issue files and the plan log, the class relay#349 also covers) and relay#455 (run relay-tui's gate and the final bb verify, the class relay#324 and relay#255 cover). Both are the loop's own stages, filed as deferred work.

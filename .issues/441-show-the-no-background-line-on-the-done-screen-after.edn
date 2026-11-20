@@ -1,0 +1,11 @@
+{:id 441
+ :title "Show the no-background line on the done screen after declining"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "441-show-the-no-background-line-on-the-done-screen-after.md"}

@@ -1,0 +1,11 @@
+{:id 470
+ :title "Give the refused-key message a next step"
+ :status :ready
+ :type :feature
+ :priority :p2
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "470-give-the-refused-key-message-a-next-step.md"}

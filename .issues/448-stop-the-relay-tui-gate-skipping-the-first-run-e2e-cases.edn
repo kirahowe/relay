@@ -1,0 +1,11 @@
+{:id 448
+ :title "Stop the relay-tui gate skipping the first-run e2e cases"
+ :status :blocked
+ :type :feature
+ :priority :p1
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{472}
+ :related #{"relay#472"}
+ :details "448-stop-the-relay-tui-gate-skipping-the-first-run-e2e-cases.md"}

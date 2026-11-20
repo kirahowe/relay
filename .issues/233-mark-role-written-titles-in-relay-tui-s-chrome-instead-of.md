@@ -73,3 +73,7 @@ a list is complete.
 ## Triage after P2 (2026-11-18, product)
 
 Placed now at P1, option 1. It holds relay#156 and #217, which break E6 and the lookalike clause, and a third deny-list round would be the same defect again. Mock the PAGES panel and border look and show Kira before building, as she asks for relay-tui looks. relay#218 lands with it.
+
+## Seen again
+
+- 2026-11-20 (P4 First run in the app, decision 16): A role-built page could carry a title like 'relay · first run' in the main area. It cannot reach the first-run screen, which exists only before a hub does, but E6's wider question of marking relay-drawn screens everywhere is the settings phase's (P5). Kind: deferred.

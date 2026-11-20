@@ -1,0 +1,11 @@
+{:id 438
+ :title "Remove the unused strict require from firstrun_run"
+ :status :ready
+ :type :feature
+ :priority :p3
+ :created "2026-11-20"
+ :updated "2026-11-20"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "438-remove-the-unused-strict-require-from-firstrun-run.md"}
