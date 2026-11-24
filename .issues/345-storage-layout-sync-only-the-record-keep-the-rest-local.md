@@ -39,9 +39,9 @@ everything else on the Mac.
 
 - 2026-11-19, Kira: agrees with this model. Setup asks the user to pick a
   cloud folder for the record.
-- Proposed, not yet confirmed by Kira: `runs/` stays local and does not
-  sync, and is kept for 60 days. That window covers `relay week` and
-  flagging a bad wake after the fact.
+- 2026-11-24, Kira: `runs/` stays local, does not sync, and is kept for
+  60 days. That window covers `relay week` and flagging a bad wake after
+  the fact.
 
 ## Open questions
 
