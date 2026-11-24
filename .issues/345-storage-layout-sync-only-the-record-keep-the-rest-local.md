@@ -15,7 +15,7 @@ file in the one synced folder:
   `connections/`). This is the only source of truth
   (`docs/architecture.md:258-280`).
 - This Mac's working state. `.last-tick`, written every five minutes
-  (`src/relay/cli.clj:788`) and shown by Syncthing as a change each time.
+  (`src/relay/cli.clj:788`) and shown by the sync client (Sync.com) as a change each time.
   Also the `*.lock` files and `shell/container.edn`. None of these should
   sync, and syncing lock files is a hazard of its own.
 - History and caches that grow with every wake and are never pruned:
