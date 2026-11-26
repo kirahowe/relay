@@ -1,0 +1,11 @@
+{:id 485
+ :title "Connect a local CLI from /setup, run with no network on copy-on-write folders"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#486" "relay#487" "relay#488"}
+ :details "485-connect-a-local-cli-from-setup-run-with-no-network-on-copy.md"}

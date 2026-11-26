@@ -1,0 +1,11 @@
+{:id 486
+ :title "Connect a local MCP server over stdio from /setup"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#485"}
+ :details "486-connect-a-local-mcp-server-over-stdio-from-setup.md"}

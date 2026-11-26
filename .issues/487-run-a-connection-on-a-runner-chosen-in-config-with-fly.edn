@@ -1,0 +1,11 @@
+{:id 487
+ :title "Run a connection on a runner chosen in config, with Fly sprites as an opt-in runner"
+ :status :inbox
+ :type :feature
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#115" "relay#137" "relay#485"}
+ :details "487-run-a-connection-on-a-runner-chosen-in-config-with-fly.md"}

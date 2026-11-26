@@ -216,7 +216,43 @@ tell models apart.
 ## For Kira
 
 What "generically useful" should mean, and in what order, when she
-takes this up. Nothing is decided yet.
+takes this up.
+
+Kira, 2026-11-26 (decision 19 in `docs/plans/app.md`), set the
+direction: relay should be like opencode, but for personal agents
+rather than coding agents. A person connects the folders, CLIs, MCP
+servers and APIs they use, which vary wildly from one person to the
+next: sometimes a well-known service such as GitHub, often a one-off
+local CLI. relay ships no feature for any one use. The steward builds
+pages, scouts and routines from whatever is connected, and the safety
+comes from how relay runs each connection, not from what it is.
+
+The uses Kira listed are examples for walks and evals, not features:
+keeping track of many projects across repos, finding grants for a
+nonprofit and tracking applications, gathering scattered ideas into
+buckets or parking them on purpose, long-running research projects with
+scouts and synthesis, working through a mail backlog, sorting hundreds
+of phone tabs and bookmarks, tracking registered-account contributions
+and planning finances, one inbox for GitHub across many public repos, a
+coach that notices what she did not ask about, and filing piles of
+notes and downloads so they can be found again.
+
+The near-term half runs on Kira's Mac and is in the app plan's P5e:
+relay#485 (a local CLI with no network, its writes as a changeset) and
+relay#486 (a local MCP server over stdio). What belongs here:
+
+- relay#116, the threat model for other operators, with today's notes
+  in its Log.
+- relay#115, short-lived and scoped credentials, which a networked CLI
+  needs.
+- relay#487, runners: where a connection runs, with Fly sprites as an
+  opt-in second value.
+- relay#488, an allowlisting egress proxy for CLIs that need the
+  network.
+- relay#489, vetted profiles for well-known services.
+- Kira, 2026-11-19: she may later run relay for people, bundling
+  inference and search. Until then a self-hosting person brings their
+  own keys, so keep those paths.
 
 ## Acceptance criteria
 
@@ -225,3 +261,7 @@ takes this up. Nothing is decided yet.
 ## Plan
 
 ## Log
+
+- 2026-11-26: Kira set the direction (decision 19). Filed relay#485 to
+  relay#489. relay#485 and #486 go to the app plan's P5e. #487 to #489
+  join relay#115 and #116 here.

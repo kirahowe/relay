@@ -371,6 +371,36 @@ them (decision 9). A press still waits up to a minute for the steward
       its own, as with an `:edit` folder, relay sets that role up rather
       than asking the person to choose one and then refusing the choice.
 
+19. **Connections, not features (Kira, 2026-11-26).** relay should be
+    like opencode, but for personal agents. A person connects what they
+    use: folders, CLIs, MCP servers. That differs wildly between people,
+    from a well-known service such as GitHub to a one-off local CLI.
+    relay builds no feature for one use. The steward builds pages,
+    scouts and routines from what is connected. The uses Kira listed
+    (relay#137 has them) are examples for walks and evals.
+    - A connection is one of three kinds: a folder, a CLI, or an MCP
+      server (local over stdio, or remote). An API with neither gets a
+      small wrapper, which the steward may write. Turning a wrapper on
+      is a connection like any other, behind Kira's press.
+    - relay proposes how a connection is classified: what it brings in
+      (the operator's own data, which compartment, or outside text) and
+      what it can do (read, or change something in a way that can be
+      undone). It proposes from the tool's own description, `--help` and
+      MCP annotations, which are only a suggestion since the server
+      writes them. Kira confirms it in `/setup` (decision 3), and relay
+      then decides the roles (decision 18). No tool that acts in the
+      world can be turned on.
+    - A local CLI runs in the house's container with no network, on a
+      copy-on-write view of its folders, so any command is safe to run.
+      Its writes come back as a changeset Kira applies or discards. A
+      CLI that needs the network waits for relay#488.
+    - Where a connection runs is a setting, with the local container as
+      its only value for now, so a remote runner later (relay#487) is a
+      new value, not a redesign.
+    - Runners, the egress proxy, profiles for well-known services, and
+      the threat model for other operators belong to relay#137, not to
+      this plan.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -578,8 +608,11 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   split-by-task refusal shown on the screen (#377). It is threat-model
   work, so it gets the full loop and an adversarial review.
 - P5e The rest of the list: mail, web search with its Brave key, MCP
-  services (`relay connect` started from the screen), GitHub, pushes, and
-  the background service.
+  services (`relay connect` started from the screen, and local servers
+  over stdio, relay#486), a command-line tool (relay#485, decision 19),
+  GitHub, pushes, and the background service. The CLI item's slice is
+  the `issues` CLI feeding a Projects page. The CLI and stdio items are
+  threat-model work: full loop and an adversarial review.
 - P5f The steward proposes a change and relay opens `/setup` with it
   filled in (decision 3). Only Kira's press applies it.
 

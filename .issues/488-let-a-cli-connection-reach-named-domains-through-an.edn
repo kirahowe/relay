@@ -1,0 +1,11 @@
+{:id 488
+ :title "Let a CLI connection reach named domains through an allowlisting egress proxy"
+ :status :inbox
+ :type :feature
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#115" "relay#137" "relay#485"}
+ :details "488-let-a-cli-connection-reach-named-domains-through-an.md"}

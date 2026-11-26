@@ -1,0 +1,11 @@
+{:id 489
+ :title "Ship vetted connection profiles for well-known services"
+ :status :inbox
+ :type :feature
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#116" "relay#137"}
+ :details "489-ship-vetted-connection-profiles-for-well-known-services.md"}
