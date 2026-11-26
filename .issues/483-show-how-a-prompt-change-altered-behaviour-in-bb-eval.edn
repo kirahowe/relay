@@ -1,0 +1,11 @@
+{:id 483
+ :title "Show how a prompt change altered behaviour in bb eval --compare"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#193"}
+ :details "483-show-how-a-prompt-change-altered-behaviour-in-bb-eval.md"}
