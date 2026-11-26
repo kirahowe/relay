@@ -25,7 +25,7 @@
   [data-dir]
   (try (let [text (slurp (relay-edn data-dir))]
          {:text text :hash (settings/text-hash text)})
-       (catch Exception _ {:problem "relay could not read relay.edn."})))
+       (catch Exception _ {:problem "relay can't read relay.edn."})))
 
 (defn write-atomically!
   "Replaces `path` with `text`, through a temporary file beside it, with
@@ -79,12 +79,12 @@
       (not= expect-hash (:hash now)) {:stale true :load (do-load env)}
       :else
       (if-let [why ((:validate env) text)]
-        {:problem (str "relay would not accept that change: " why)}
+        {:problem (str "relay can't apply this change: " why)}
         (try ((:write! env) text)
              (let [r ((:reload! env))]
                (cond-> {:ok true :hash (settings/text-hash text)}
                  (:problem r) (assoc :reload-problem (:problem r))))
-             (catch Exception _ {:problem "relay could not write relay.edn. Nothing was changed."}))))))
+             (catch Exception _ {:problem "relay can't write relay.edn. Nothing changed."}))))))
 
 (defn perform
   "Carries out one effect of relay.settings. Returns its result, as
@@ -100,11 +100,11 @@
       :apply (do-apply env e))
     (catch Throwable _
       (case effect
-        :load {:problem "relay could not read its settings."}
-        :check {:problem "relay could not check that change."}
-        :access {:error "relay could not ask macOS."}
-        :choices {:problem "relay could not read your calendars and reminder lists."}
-        :apply {:problem "relay could not apply that change. Nothing was changed."}))))
+        :load {:problem "relay can't load its settings."}
+        :check {:problem "relay can't check this change."}
+        :access {:error "relay can't get the access status from macOS."}
+        :choices {:problem "relay can't read your calendars and reminder lists."}
+        :apply {:problem "relay can't apply this change. Nothing changed."}))))
 
 (defn answer
   "Applies an answer and every effect it leads to, as relay.firstrun-run/
@@ -126,7 +126,7 @@
    :main-role main-role
    :eventkit eventkit
    :validate (fn [text] (try (config/config-from-text data-dir text) nil
-                             (catch Exception e (or (ex-message e) "it does not load"))))
+                             (catch Exception e (or (ex-message e) "relay can't load it"))))
    :write! #(write-atomically! (relay-edn data-dir) %)
    :reload! reload!})
 

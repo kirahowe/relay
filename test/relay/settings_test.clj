@@ -71,7 +71,7 @@
             s (settings/screen st nil)]
         (is (= "list" (get s "step")))
         (is (= ["apple" "close"] (options s)))
-        (is (= "Calendar and reminders on this Mac: off" (get-in s ["ask" "options" 0 "label"])))
+        (is (= "Calendar and Reminders: off" (get-in s ["ask" "options" 0 "label"])))
         (let [{:keys [screens state]} (walk (env* dir) st [["list" "close"]])]
           (is (= {"step" "closed" "title" "Settings" "lines" ["Closed."] "ask" {"kind" "none"} "done" true}
                  (last screens)))
@@ -89,8 +89,8 @@
             [apple cals lists review] screens]
         (is (every? nil? problems))
         (is (= ["on" "back"] (options apple)))
-        (is (re-find #"never delete" (all-lines apple)))
-        (is (re-find #"Steward gets them" (all-lines apple)) "it names the main role, and asks nothing about roles")
+        (is (re-find #"can't delete" (all-lines apple)))
+        (is (re-find #"Steward, your main role, gets access" (all-lines apple)) "it names the main role, and asks nothing about roles")
         (is (not-any? #(= "apple-role" (get % "step")) screens))
         (is (= "multi" (get-in cals ["ask" "kind"])))
         (is (= ["0" "1" "2"] (get-in cals ["ask" "defaults"])) "turning on ticks every calendar")
@@ -139,7 +139,7 @@
       (let [env (env* dir)
             {:keys [state problems]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                              ["apple-calendars" []] ["apple-lists" []]])]
-        (is (re-find #"Tick at least one" (last problems)))
+        (is (re-find #"Select at least one" (last problems)))
         (is (= :apple-lists (:at state)))))))
 
 (deftest turning-off
@@ -149,11 +149,11 @@
       (let [env (env* dir)
             st (opened env)
             s (settings/screen st nil)]
-        (is (= "Calendar and reminders on this Mac: on for Steward" (get-in s ["ask" "options" 0 "label"])))
+        (is (= "Calendar and Reminders: on for Steward" (get-in s ["ask" "options" 0 "label"])))
         (let [{:keys [screens state]} (walk env st [["list" "apple"] ["apple" "off"]])
               [apple review] screens]
           (is (= ["on" "off" "back"] (options apple)))
-          (is (re-find #"Now: on for Steward" (all-lines apple)))
+          (is (re-find #"Current setting: on for Steward" (all-lines apple)))
           (is (some #(str/starts-with? % "-   \"mac-calendar\"") (get review "lines")))
           (is (not-any? #(str/starts-with? % "+ ") (get review "lines")))
           (walk env state [["review" "apply"]])
@@ -189,7 +189,7 @@
         (is (= ["retry" "back"] (options s)))
         (is (re-find #"Privacy & Security" (all-lines s)))
         (is (re-find #"eventkit" (all-lines s)))
-        (is (re-find #"Calendars: macOS says denied" (all-lines s)))
+        (is (re-find #"Calendars: macOS reports denied" (all-lines s)))
         (reset! granted true)
         (is (= "apple-calendars" (get (last (:screens (walk env state [["apple-access" "retry"]]))) "step")))
         (testing "back leaves nothing half-made"
@@ -251,10 +251,10 @@
               st (opened env)
               {:keys [screens]} (walk env st [["list" "apple"]])
               apple (last screens)]
-          (is (= "Calendar and reminders on this Mac: set by hand in relay.edn"
+          (is (= "Calendar and Reminders: edited manually in relay.edn"
                  (get-in (settings/screen st nil) ["ask" "options" 0 "label"])))
           (is (= ["back"] (options apple)))
-          (is (re-find #"set by hand in relay.edn" (all-lines apple))))))))
+          (is (re-find #"edited manually in relay.edn" (all-lines apple))))))))
 
 (deftest a-late-answer-gets-the-current-screen-and-a-problem
   (with-dir rendered
@@ -262,9 +262,9 @@
       (let [env (env* dir)
             st (opened env)
             r (run/answer env st "apple-calendars" ["0"])]
-        (is (= "That question is no longer being asked." (:problem r)))
+        (is (= "That question is no longer on screen." (:problem r)))
         (is (= "list" (get (settings/screen (:state r) (:problem r)) "step")))
-        (is (= "That question is no longer being asked." (get (settings/screen (:state r) (:problem r)) "problem")))))))
+        (is (= "That question is no longer on screen." (get (settings/screen (:state r) (:problem r)) "problem")))))))
 
 (deftest a-broken-file-says-so-and-closes
   (with-dir rendered

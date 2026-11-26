@@ -172,8 +172,8 @@
 (defn- source-problem [kind src]
   (let [t (get-in kinds [kind :titles])]
     (cond
-      (not (string? (:to src))) "a source has no :to that is a role name"
-      (and (contains? src t) (not (titles? (get src t)))) (str "a source has " t " that is not a vector of titles")
+      (not (string? (:to src))) "a source has a :to that isn't a role name"
+      (and (contains? src t) (not (titles? (get src t)))) (str "a source has a " t " that isn't a vector of titles")
       :else nil)))
 
 (defn- ingest-problem
@@ -197,7 +197,7 @@
                       (or (when-let [why (source-problem (kind-of e) (get data (:key e)))] {:unsafe why})
                           (let [snode (ics (:vi e))]
                             (when (or (not= :map (n/tag snode)) (nil? (entries (vec (n/children snode)))))
-                              {:unsafe "an Apple source is written in a way this screen does not edit"}))))
+                              {:unsafe "an Apple source uses a form that this screen can't edit"}))))
                     mine)
               {:data data :entries ies}))))))
 
@@ -213,8 +213,8 @@
           res (when ri (entries rcs))
           ing (when res (find-entry res :ingest))]
       (cond
-        (not ri) {:unsafe "relay.edn is not one map"}
-        (not res) {:unsafe "relay.edn has a form in its top map that this screen does not edit (such as #_)"}
+        (not ri) {:unsafe "relay.edn isn't a single map"}
+        (not res) {:unsafe "relay.edn has a form at the top level that this screen can't edit, such as #_"}
         (not ing) {:ok {:calendar nil :reminders nil}}
         (not= :map (n/tag (rcs (:vi ing)))) {:unsafe ":ingest is not written as a plain map"}
         :else
@@ -223,7 +223,7 @@
             r
             {:ok (into {} (for [k [:calendar :reminders]]
                             [k (some (fn [[nm s]] (when (= k (apple-kind s)) (assoc s :name nm))) (sort-by key (:data r)))]))}))))
-    {:unsafe "relay.edn is not a map relay can read"}))
+    {:unsafe "relay can't read relay.edn as a map"}))
 
 ;; --- the edit
 
@@ -326,7 +326,7 @@
   with :unsafe when `inspect` says the file cannot be edited."
   [text want]
   (let [{:keys [unsafe]} (inspect text)]
-    (when unsafe (throw (ex-info (str "relay cannot edit this relay.edn: " unsafe) {:unsafe unsafe})))
+    (when unsafe (throw (ex-info (str "relay can't edit this relay.edn: " unsafe) {:unsafe unsafe})))
     (let [forms (parse text)
           fcs (vec (n/children forms))
           ri (root-map-index fcs)

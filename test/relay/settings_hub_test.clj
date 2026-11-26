@@ -90,7 +90,7 @@
           (is (str/includes? (slurp (str dir "/relay.edn")) "mac-calendar")))
         (testing "a late answer is told so, and gets the screen"
           (let [g (send! w 1 (req 8 "_relay/settings/answer" {"step" "review" "value" "apply"}))]
-            (is (= "That question is no longer being asked." (get-in g ["result" "problem"])))
+            (is (= "That question is no longer on screen." (get-in g ["result" "problem"])))
             (is (= "apple-done" (get-in g ["result" "step"])))))
         (testing "closing ends it with done"
           (send! w 1 (req 9 "_relay/settings/answer" {"step" "apple-done" "value" "ok"}))

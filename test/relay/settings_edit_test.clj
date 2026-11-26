@@ -207,10 +207,10 @@
                       ["{:ingest {\"a\" {:kind :apple-reminders :lists [\"x\"] :to \"s\"} \"b\" {:kind :apple-reminders :lists [\"y\"] :to \"s\"}}}" #"more than one reminders"]
                       ["{:ingest some-var}" #"not written as a plain map"]
                       ["{:ingest {#_ \"x\" \"a\" {:kind :ics}}}" #"#_"]
-                      ["{:ingest {\"a\" {:kind :apple-calendar :to \"s\" #_ :x}}}" #"does not edit"]
+                      ["{:ingest {\"a\" {:kind :apple-calendar :to \"s\" #_ :x}}}" #"can't edit"]
                       ["{:ingest {:a {}}}" #"not a string"]
-                      ["[1 2]" #"not a map"]
-                      ["{:a" #"not a map"]]]
+                      ["[1 2]" #"can't read relay.edn as a map"]
+                      ["{:a" #"can't read relay.edn as a map"]]]
     (let [{:keys [unsafe]} (e/inspect text)]
       (is (and unsafe (re-find why unsafe)) (pr-str [text unsafe]))
       (is (thrown? clojure.lang.ExceptionInfo (e/edit text {:calendar {:to "s"}}))))))

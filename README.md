@@ -548,7 +548,7 @@ polls each one. relay.edn's `:ingest` alone says what to fetch:
   day ago is no longer news.
 - `:apple-reminders` reads the reminder lists you name in `:lists`, and
   nothing else. The memo says which reminders are new, changed or done.
-  See "Calendar and reminders on your Mac".
+  See "Calendar and Reminders on your Mac".
 
 Both Apple kinds run relay's own `tools/eventkit/eventkit`, which the
 Homebrew install builds; `:bin` names another build. They are polled like
@@ -596,38 +596,49 @@ reaches the source's role as yours. A reply that is not verified is
 mailbox content: it joins no thread, and the memo says it could not be
 confirmed.
 
-### Calendar and reminders on your Mac
+### Calendar and Reminders on your Mac
 
-relay can read the Calendar and Reminders apps on the Mac it runs on,
-and let the steward manage your reminders. It does this with its own
-small program, `tools/eventkit/eventkit`, not with a tool you configure.
+relay can read the Calendar and Reminders apps on the Mac that it runs
+on, and the steward can manage your reminders. relay uses its own small
+program, `tools/eventkit/eventkit`, for this. You don't configure a tool.
 
-The easy way is `/setup` in relay-tui (or Settings at the foot of the
-sidebar). Choose "Calendar and reminders on this Mac", let
-macOS ask for access, tick the calendars and the reminder lists, read the
-exact change to relay.edn, and press Apply. relay uses it at once, with no
-restart and no terminal, and `/setup` turns it off again. Only you do
-this: a role can suggest it, and no role can change a setting.
-`/setup` edits relay.edn in place, keeps your comments, and adds one
-source of each kind (named `mac-calendar` and `mac-reminders`), or
-changes the one you have. Both go to the main role (the steward); `/setup`
-does not ask which role gets them. It leaves a relay.edn with two sources of a
-kind, or written some other way, alone and says it was set by hand.
+To turn on access, use `/setup` in relay-tui:
 
-The terminal still works. macOS asks once for permission. Run this in a
-terminal on the Mac:
+1. Type `/setup`, or select **Settings** at the bottom of the sidebar.
+1. Choose **Calendar and Reminders**, and then choose **Turn on**.
+1. If macOS asks for access, allow it.
+1. Select the calendars and reminder lists that relay can use. To select
+   every option, press `a`.
+1. Review the changes to relay.edn, and then choose **Apply**.
+
+relay starts using the new setting right away. You don't need to restart
+relay or use a terminal. To turn off access, open `/setup` again and
+choose **Turn off**. Only you can change these settings. A role can
+suggest a change, but it can't make one.
+
+`/setup` edits relay.edn in place and keeps your comments. It adds one
+source of each kind, named `mac-calendar` and `mac-reminders`, or
+changes the sources that you already have. Both sources go to your main
+role, the steward, so `/setup` doesn't ask you to choose a role. If
+relay.edn has two sources of the same kind, or uses a form that `/setup`
+can't edit, `/setup` leaves the file unchanged and tells you that the
+setting was edited manually.
+
+You can also allow access from a terminal. macOS asks for permission
+once. On the Mac, run:
 
 ```sh
 relay eventkit-access
 ```
 
-Allow Calendar and Reminders when macOS asks. The program asks in its
-own name, so the grant holds for the background service too, and it says
-what was granted. If access is lost later (an OS upgrade can do it), the
-source fails like any other, and the alert says to run
-`relay eventkit-access` again. When `/setup` asks for access from the
-background service and no question appears, allow the program by hand in
-System Settings, under Privacy & Security, Calendars and Reminders.
+When macOS asks, allow access to Calendar and Reminders. The program
+asks for access in its own name, so the background service gets the same
+access. The command reports what macOS granted. If relay loses access
+later, for example after a macOS upgrade, the source fails and the alert
+tells you to run `relay eventkit-access` again. If `/setup` asks for
+access and macOS doesn't show a prompt, allow access manually in System
+Settings > Privacy & Security > Calendars, and again in Privacy &
+Security > Reminders.
 
 The role named in a source's `:to` gets tools for it, with no grant to
 keep in sync:
@@ -764,7 +775,7 @@ note, by mail or from the client's ready view, use the key in the client
 (`_relay/messages/act`), or run `relay revert 1`. `relay revert 1 <note>`
 undoes item 1 of an earlier note.
 Undoing puts back what was there before the change, or removes what it
-added. (A reminder is never deleted: see "Calendar and reminders on your Mac".) When you undo several changes to the same thing, in any order,
+added. (A reminder is never deleted: see "Calendar and Reminders on your Mac".) When you undo several changes to the same thing, in any order,
 you end up with the version from before all of them, never one that
 another of those changes wrote. A new role or a removed one is listed
 with no number: removing a role is for good, since its name is never

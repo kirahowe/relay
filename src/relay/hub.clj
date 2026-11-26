@@ -618,7 +618,7 @@
       (refuse h rid -32000 "relay is still working on the last settings step. Try again in a moment.")
       start? (settings-advance h cid rid (settings/start))
       (nil? (get-in h [:conns cid :settings]))
-      (refuse h rid -32000 "Settings are not open. Ask _relay/settings first.")
+      (refuse h rid -32000 "Settings aren't open. Call _relay/settings first.")
       :else (settings-advance h cid rid (settings/submit (get-in h [:conns cid :settings])
                                                          (get params "step") (get params "value"))))))
 
