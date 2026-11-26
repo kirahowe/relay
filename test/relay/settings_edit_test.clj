@@ -219,3 +219,32 @@
   (let [t "{:ingest {\n  ;; before\n  \"mac\" {:kind :apple-calendar :to \"s\"}\n  ;; after\n  \"o\" {:kind :ics :url \"https://e.org/x.ics\" :to \"s\"}}}"
         new (e/edit t {})]
     (is (= "{:ingest {\n  ;; before\n  ;; after\n  \"o\" {:kind :ics :url \"https://e.org/x.ics\" :to \"s\"}}}" new))))
+
+;; --- layout a person reviews (Kira, 2026-11-26: a long source on one
+;; line, and a changed closing line, were hard to read in the review)
+
+(defn- changed [old new]
+  (let [o (set (str/split-lines old)) n (set (str/split-lines new))]
+    {:removed (remove n (str/split-lines old)) :added (remove o (str/split-lines new))}))
+
+(def ^:private many-lists (mapv #(str "List number " %) (range 12)))
+
+(deftest a-long-new-source-is-written-a-title-to-a-line
+  (let [new (e/edit rendered {:reminders {:lists many-lists :to "steward"}})
+        lines (:added (changed rendered new))]
+    (is (= many-lists (get-in (edn/read-string new) [:ingest "mac-reminders" :lists])))
+    (is (every? #(<= (count %) 100) lines) (str/join "\n" lines))
+    (is (= (count many-lists) (count (filter #(re-find #"\"List number" %) lines))) "one title to a line")))
+
+(deftest a-new-ingest-section-only-adds-lines
+  (let [text "{:format 1\n :timezone \"UTC\"\n :harnesses {:a {:api-key-command [\"k\"]}}}\n"
+        new (e/edit text {:reminders {:lists many-lists :to "steward"}})]
+    (is (empty? (:removed (changed text new))) new)
+    (is (= many-lists (get-in (edn/read-string new) [:ingest "mac-reminders" :lists])))
+    (is (= {:a {:api-key-command ["k"]}} (:harnesses (edn/read-string new))))))
+
+(deftest an-empty-ingest-gets-a-source-to-a-line
+  (let [text "{:format 1\n :ingest {}\n :timezone \"UTC\"}\n"
+        new (e/edit text {:calendar {:to "steward"} :reminders {:lists ["A"] :to "steward"}})]
+    (is (re-find #"(?m)^\s+\"mac-calendar\" \{" new) new)
+    (is (re-find #"(?m)^\s+\"mac-reminders\" \{" new) new)))

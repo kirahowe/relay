@@ -125,6 +125,26 @@
 
 (defn- with-children [node cs] (n/replace-children node cs))
 
+(defn- add-entry-before-last
+  "Like add-entry, but on a line of its own just above the map's last key,
+  when that key starts a line: the line that closes the map is left as it
+  was, so a review shows only the lines added."
+  [cs key-node val-node indent]
+  (let [es (entries cs)
+        ki (:ki (last es))
+        p (when ki (loop [p ki] (if (and (pos? p) (let [c (cs (dec p))] (or (ws? c) (nl? c)))) (recur (dec p)) p)))
+        before (when (and p (pos? p)) (cs (dec p)))
+        own-line? (and before (or (comment-node? before) (some nl? (subvec cs p ki))))]
+    (if (and (>= (count es) 2) own-line?)
+      (let [ind (indent-of cs indent)
+            entry [key-node (n/whitespace-node " ") val-node]
+            ins (if (comment-node? before)
+                  (concat [(n/whitespace-node ind)] entry [(n/newlines 1)])
+                  (concat [(n/newlines 1) (n/whitespace-node ind)] entry))]
+        (vec (concat (take p cs) ins (drop p cs))))
+      (add-entry cs key-node val-node indent))))
+
+
 ;; --- finding the parts
 
 (defn- root-map-index
@@ -207,14 +227,31 @@
 
 ;; --- the edit
 
+(def ^:private max-width
+  "The column a new source is kept within. A source longer than that is
+  written over lines, one title to a line, so a review reads it whole."
+  100)
+
+(defn- spaces [n] (apply str (repeat n " ")))
+
 (defn- source-text
-  "A new source as one line of EDN."
-  [kind {:keys [to] :as want}]
-  (let [{k :kind t :titles} (get kinds kind)
-        titles (get want t)]
-    (str "{:kind " k
-         (when titles (str " " t " " (edn-text (vec titles))))
-         " :to " (edn-text to) "}")))
+  "A new source as EDN whose first character sits at column `col`: one
+  line when it fits within max-width, else a key to a line with the
+  titles one to a line, each lined up under the first."
+  ([kind want] (source-text kind want nil))
+  ([kind {:keys [to] :as want} col]
+   (let [{k :kind t :titles} (get kinds kind)
+         titles (get want t)
+         one (str "{:kind " k
+                  (when titles (str " " t " " (edn-text (vec titles))))
+                  " :to " (edn-text to) "}")]
+     (if (or (nil? col) (empty? titles) (<= (+ col (count one)) max-width))
+       one
+       (let [pad (spaces (inc col))
+             vcol (+ col 1 (count (str t)) 1)]
+         (str "{:kind " k
+              "\n" pad t " [" (str/join (str "\n" (spaces (inc vcol))) (map edn-text titles)) "]"
+              "\n" pad ":to " (edn-text to) "}"))))))
 
 (defn- set-vector
   "A vector node's children made to hold exactly the strings `wanted`, in
@@ -279,8 +316,9 @@
                     (set-key t (get want t)))]
         (assoc cs (:vi e) (with-children snode scs)))
       :else
-      (let [nm (free-name (set (map :key es)) (get-in kinds [kind :name]))]
-        (add-entry cs (p/parse-string (edn-text nm)) (p/parse-string (source-text kind want)) "  ")))))
+      (let [nm (free-name (set (map :key es)) (get-in kinds [kind :name]))
+            col (when (multi-line? cs) (+ (count (indent-of cs "  ")) (count (edn-text nm)) 1))]
+        (add-entry cs (p/parse-string (edn-text nm)) (p/parse-string (source-text kind want col)) "  ")))))
 
 (defn edit
   "relay.edn's text with its Apple sources made to be `want`,
@@ -298,18 +336,24 @@
           ing (find-entry res :ingest)
           wants (for [k [:calendar :reminders] :when (get want k)] k)
           root-indent (or (when ing (indent-of (subvec rcs 0 (inc (:ki ing))) nil)) (indent-of rcs " "))
+          section (fn [ind]
+                    ;; A new section is written over lines, like relay init's.
+                    (n/map-node
+                     (vec (mapcat (fn [k] (let [nm (get-in kinds [k :name])
+                                                col (+ (count ind) (count (edn-text nm)) 1)]
+                                            [(n/newlines 1) (n/whitespace-node ind) (p/parse-string (edn-text nm))
+                                             (n/whitespace-node " ") (p/parse-string (source-text k (get want k) col))]))
+                                  wants))))
+          bare? (fn [node] (every? #(or (ws? %) (nl? %)) (n/children node)))
           rcs' (cond
+                 (and ing (seq wants) (bare? (rcs (:vi ing))))
+                 ;; :ingest {} gets the same layout as a new section.
+                 (assoc rcs (:vi ing) (section (str root-indent "  ")))
                  ing
                  (let [inode (rcs (:vi ing))
                        ics (reduce (fn [cs k] (apply-kind cs k (get want k))) (vec (n/children inode)) [:calendar :reminders])]
                    (assoc rcs (:vi ing) (with-children inode ics)))
                  (seq wants)
-                 ;; A new section is written over lines, like relay init's.
-                 (let [ind (str root-indent " ")
-                       ics (vec (mapcat (fn [k] (let [nm (get-in kinds [k :name])]
-                                                  [(n/newlines 1) (n/whitespace-node ind) (p/parse-string (edn-text nm))
-                                                   (n/whitespace-node " ") (p/parse-string (source-text k (get want k)))]))
-                                        wants))]
-                   (add-entry rcs (n/keyword-node :ingest) (n/map-node ics) root-indent))
+                 (add-entry-before-last rcs (n/keyword-node :ingest) (section (str root-indent "  ")) root-indent)
                  :else rcs)]
       (n/string (with-children forms (assoc fcs ri (with-children root rcs')))))))
