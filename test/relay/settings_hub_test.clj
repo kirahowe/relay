@@ -77,9 +77,7 @@
         (is (= false (get-in a ["result" "done"])))
         (let [b (send! w 1 (req 2 "_relay/settings/answer" {"step" "list" "value" "apple"}))]
           (is (= "apple" (get-in b ["result" "step"]))))
-        (let [b (send! w 1 (req 3 "_relay/settings/answer" {"step" "apple" "value" "on"}))
-              c (send! w 1 (req 4 "_relay/settings/answer" {"step" "apple-role" "value" "steward"}))]
-          (is (= "apple-role" (get-in b ["result" "step"])))
+        (let [c (send! w 1 (req 3 "_relay/settings/answer" {"step" "apple" "value" "on"}))]
           (is (= "apple-calendars" (get-in c ["result" "step"])))
           (is (= "multi" (get-in c ["result" "ask" "kind"]))))
         (let [d (send! w 1 (req 5 "_relay/settings/answer" {"step" "apple-calendars" "value" ["0"]}))

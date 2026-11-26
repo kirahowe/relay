@@ -84,14 +84,14 @@
             env (env* dir {:reload! #(do (swap! reloads inc) {:ok true})})
             st (opened env)
             {:keys [screens state problems]}
-            (walk env st [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+            (walk env st [["list" "apple"] ["apple" "on"]
                           ["apple-calendars" ["0" "1"]] ["apple-lists" ["0"]]])
-            [apple role cals lists review] screens]
+            [apple cals lists review] screens]
         (is (every? nil? problems))
         (is (= ["on" "back"] (options apple)))
         (is (re-find #"never delete" (all-lines apple)))
-        (is (= ["steward" "notes"] (options role)) "a public role is not offered")
-        (is (= "steward" (get-in role ["ask" "default"])))
+        (is (re-find #"Steward gets them" (all-lines apple)) "it names the main role, and asks nothing about roles")
+        (is (not-any? #(= "apple-role" (get % "step")) screens))
         (is (= "multi" (get-in cals ["ask" "kind"])))
         (is (= ["0" "1" "2"] (get-in cals ["ask" "defaults"])) "turning on ticks every calendar")
         (is (= [] (get-in lists ["ask" "defaults"])))
@@ -119,7 +119,7 @@
   (with-dir rendered
     (fn [dir]
       (let [env (env* dir)
-            {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+            {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                             ["apple-calendars" ["0" "1" "2"]] ["apple-lists" []]])
             review (last screens)]
         (is (some #(re-find #"mac-calendar\" \{:kind :apple-calendar :to \"steward\"\}" %) (get review "lines")))
@@ -129,7 +129,7 @@
 
 (defn- e-on [dir]
   (let [env (env* dir)
-        {:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+        {:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                 ["apple-calendars" ["0"]] ["apple-lists" ["0"]] ["review" "apply"]])]
     state))
 
@@ -137,7 +137,7 @@
   (with-dir rendered
     (fn [dir]
       (let [env (env* dir)
-            {:keys [state problems]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+            {:keys [state problems]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                              ["apple-calendars" []] ["apple-lists" []]])]
         (is (re-find #"Tick at least one" (last problems)))
         (is (= :apple-lists (:at state)))))))
@@ -164,10 +164,14 @@
   (let [text (str/replace rendered #"(\n  \}\n)" "\n  \"mine\" {:kind :apple-calendar :calendars [\"Work\"] :to \"steward\" :every-minutes 30}\n  }\n")]
     (with-dir text
       (fn [dir]
-        (let [env (env* dir)
-              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "notes"]])
+        (let [env (env* dir {:main-role (constantly "notes")})
+              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]])
               cals (last screens)]
           (is (= ["1"] (get-in cals ["ask" "defaults"])))
+          (let [{:keys [screens]} (walk env state [["apple-calendars" ["1" "2"]] ["apple-lists" []]])]
+            (testing "an existing source for another role is moved to the main role, and the review shows it"
+              (is (some #(re-find #"^\+ .*:to \"notes\"" %) (get (last screens) "lines")))
+              (is (some #(re-find #"^- .*:to \"steward\"" %) (get (last screens) "lines")))))
           (walk env state [["apple-calendars" ["1" "2"]] ["apple-lists" []] ["review" "apply"]])
           (let [c (config/config-from-text dir (slurp (str dir "/relay.edn")))]
             (is (= {"mine" {:kind :apple-calendar :calendars ["Work" "Birthdays"] :to "notes" :every-minutes 30}}
@@ -179,7 +183,7 @@
       (let [granted (atom false)
             env (env* dir {:ek (fn [& a] (if @granted ((ek) (first a) (second a) (nth a 2))
                                              ((ek {:access {:calendar "denied" :reminders "not-determined"}}) (first a) (second a) (nth a 2))))})
-            {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]])
+            {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]])
             s (last screens)]
         (is (= "apple-access" (get s "step")))
         (is (= ["retry" "back"] (options s)))
@@ -196,7 +200,7 @@
   (with-dir rendered
     (fn [dir]
       (let [env (env* dir)
-            {:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+            {:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                     ["apple-calendars" ["0"]] ["apple-lists" ["0"]]])
             edited (str rendered "\n;; edited by hand meanwhile\n")]
         (spit (str dir "/relay.edn") edited)
@@ -215,7 +219,7 @@
     (fn [dir]
       (fs/set-posix-file-permissions (str dir "/relay.edn") "rw-------")
       (let [env (env* dir)]
-        (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+        (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                 ["apple-calendars" ["0"]] ["apple-lists" []] ["review" "apply"]])
         (is (= "rw-------" (fs/posix->str (fs/posix-file-permissions (str dir "/relay.edn")))))
         (is (= ["relay.edn"] (map fs/file-name (fs/list-dir dir))))))))
@@ -228,8 +232,8 @@
                       :grants {"steward" {:may-add true} "notes" {:shell true :edit ["/Users/someone/Finance"]}}})]
     (with-dir text
       (fn [dir]
-        (let [env (env* dir)
-              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "notes"]
+        (let [env (env* dir {:main-role (constantly "notes")})
+              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                               ["apple-calendars" ["0"]] ["apple-lists" []]])
               review (last screens)]
           (is (= ["back"] (options review)))
@@ -257,7 +261,7 @@
     (fn [dir]
       (let [env (env* dir)
             st (opened env)
-            r (run/answer env st "apple-role" "steward")]
+            r (run/answer env st "apple-calendars" ["0"])]
         (is (= "That question is no longer being asked." (:problem r)))
         (is (= "list" (get (settings/screen (:state r) (:problem r)) "step")))
         (is (= "That question is no longer being asked." (get (settings/screen (:state r) (:problem r)) "problem")))))))
@@ -276,15 +280,15 @@
 (deftest every-string-on-a-screen-is-safe-to-show
   (with-dir rendered
     (fn [dir]
-      (let [env (env* dir {:ek (ek {:calendars ["Home‮ https://evil.example/x" "a\nb"] :lists ["L\u200b"]})})
-            {:keys [screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "notes"]
+      (let [env (env* dir {:main-role (constantly "notes") :ek (ek {:calendars ["Home‮ https://evil.example/x" "a\nb"] :lists ["L\u200b"]})})
+            {:keys [screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                       ["apple-calendars" ["0" "1"]] ["apple-lists" ["0"]]])
             strings (fn strings [x] (cond (string? x) [x] (map? x) (mapcat strings (vals x)) (sequential? x) (mapcat strings x) :else []))]
         (doseq [s (mapcat strings screens)]
           (is (not (re-find #"[\u0000-\u0008\u000b-\u001f\u007f‮]" s)) (pr-str s))
           (is (not (str/includes? s "https://evil.example")) (pr-str s)))
         ;; and the file holds no hidden character either
-        (let [{:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "notes"]
+        (let [{:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                       ["apple-calendars" ["0"]] ["apple-lists" ["0"]]])]
           (is (nil? (last (:problems (walk env state [["review" "apply"]])))) (pr-str (:review state)))
           (is (not (re-find #"[\u0000-\u0008\u000b-\u001f‮]" (slurp (str dir "/relay.edn")))))
@@ -344,8 +348,19 @@
       (fn [dir]
         (is (map? (config/config-from-text dir text)) "relay itself loads this file")
         (let [env (env* dir)
-              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
                                                               ["apple-calendars" ["0"]] ["apple-lists" []]])
               review (last screens)]
           (is (= ["apply" "back"] (options review)) (pr-str (get review "problem")))
           (is (= "apple-done" (get (last (:screens (walk env state [["review" "apply"]]))) "step"))))))))
+
+(deftest a-main-role-that-cannot-have-it-is-said-so-on-the-apple-screen
+  (doseq [main ["scout" "gone"]]
+    (with-dir rendered
+      (fn [dir]
+        (let [env (env* dir {:main-role (constantly main)})
+              {:keys [screens problems state]} (walk env (opened env) [["list" "apple"] ["apple" "on"]])]
+          (is (some? (last problems)) main)
+          (is (= "apple" (get (last screens) "step")))
+          (is (= :apple (:at state)))
+          (is (= rendered (slurp (str dir "/relay.edn")))))))))

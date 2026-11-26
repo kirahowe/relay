@@ -147,9 +147,17 @@
   [loaded]
   [{:id "apple" :title "Calendar and reminders on this Mac" :label (item-label loaded)}])
 
-(def ^:private permission-lines
-  ["relay can give one role your Mac's calendar and reminders."
-   "It reads your calendar. Invites carry other people's words, so relay treats what it reads there as outside text."
+(defn- main-role-of
+  "The main role, as a roster entry, when it can have Calendar and
+  reminders: it is there and not public. Else nil."
+  [{:keys [roles main-role]}]
+  (first (filter #(= main-role (:id %)) (eligible-roles roles))))
+
+(defn- permission-lines [loaded]
+  [(if-let [r (main-role-of loaded)]
+     (str (role-title r) " gets them. It reads your calendar.")
+     "Your main role gets them, and it is not there to give them to.")
+   "Invites carry other people's words, so what it reads from your calendar is treated as outside text."
    "It reads the reminders in the lists you choose, and can add, edit, complete and reopen reminders there. It can never delete one."])
 
 (defn- access-problem-lines
@@ -229,21 +237,16 @@
         (let [f (:facts loaded)]
           (if (:unsafe f)
             (plain "apple" "Calendar and reminders on this Mac"
-                   (concat permission-lines
+                   (concat (permission-lines loaded)
                            [(str "This was set by hand in relay.edn (" (text/visible-line (:unsafe f)) "), so it cannot be changed here. Edit relay.edn yourself.")])
                    (choice [(opt "back" "Back")] "back"))
             (plain "apple" "Calendar and reminders on this Mac"
-                   (concat permission-lines [(apple-summary roles f)])
+                   (concat (permission-lines loaded) [(apple-summary roles f)])
                    (choice (concat (if (apple-on? f)
                                      [(opt "on" "Change") (opt "off" "Turn off")]
                                      [(opt "on" "Turn on")])
                                    [(opt "back" "Back")])
                            "on"))))
-        :apple-role
-        (plain "apple-role" "Which role gets it?"
-               ["Pick the role that reads your calendar and manages reminders in the lists you choose next. A role that reads the web cannot have it."]
-               (choice (for [r (eligible-roles roles)] (opt (:id r) (role-title r)))
-                       (:default-role draft)))
         :apple-access
         (plain "apple-access" "macOS has not allowed it yet"
                (concat (:access-lines state) access-lines)
@@ -375,18 +378,11 @@
                          (refuse "Calendar and reminders are not on."))
                  "on" (if (:unsafe (:facts loaded))
                         (refuse "Choose one of the options.")
-                        (let [ok (eligible-roles (:roles loaded))
-                              cur (first (filter (set (map :id ok)) (apple-roles (:facts loaded))))
-                              main (:main-role loaded)
-                              dflt (or cur (first (filter #{main} (map :id ok))) (:id (first ok)))]
-                          (if dflt
-                            {:state (-> state (at :apple-role) (assoc :draft {:enable? true :default-role dflt}))}
-                            (refuse "No role can have it: every role reads the web."))))
+                        (if-let [r (main-role-of loaded)]
+                          {:state (assoc state :draft {:enable? true :role (:id r)})
+                           :effect {:effect :access :bin (bin-of state)}}
+                          (refuse "Your main role is not there to give it to, or reads the web, so it cannot have it.")))
                  (refuse "Choose one of the options."))
-        :apple-role (if (some #(= value (:id %)) (eligible-roles (:roles loaded)))
-                      {:state (assoc-in state [:draft :role] value)
-                       :effect {:effect :access :bin (bin-of state)}}
-                      (refuse "Choose one of the roles."))
         :apple-access (case value
                         "retry" {:state state :effect {:effect :access :bin (bin-of state)}}
                         "back" {:state (-> state (at :apple) (dissoc :draft))}

@@ -2558,8 +2558,8 @@ rule SeeConversation {
         -- methods on a client's connection (_relay/settings and
         -- _relay/settings/answer), never reached by a role, a tool, a card
         -- op or a press. Its one item so far puts or takes out the Apple
-        -- Calendar and Reminders ingest sources for a role that is not
-        -- public. relay.settings-edit edits the text in place, keeping the
+        -- Calendar and Reminders ingest sources for the main role, with
+        -- no choice of role asked of the operator. relay.settings-edit edits the text in place, keeping the
         -- operator's comments. Apply writes only the file the review was
         -- made from (compared by hash), atomically, after relay's whole
         -- loading accepted the new text, and relay serve reads it again

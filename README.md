@@ -603,14 +603,15 @@ and let the steward manage your reminders. It does this with its own
 small program, `tools/eventkit/eventkit`, not with a tool you configure.
 
 The easy way is `/setup` in relay-tui (or Settings at the foot of the
-sidebar). Choose "Calendar and reminders on this Mac", pick the role, let
+sidebar). Choose "Calendar and reminders on this Mac", let
 macOS ask for access, tick the calendars and the reminder lists, read the
 exact change to relay.edn, and press Apply. relay uses it at once, with no
 restart and no terminal, and `/setup` turns it off again. Only you do
 this: a role can suggest it, and no role can change a setting.
 `/setup` edits relay.edn in place, keeps your comments, and adds one
 source of each kind (named `mac-calendar` and `mac-reminders`), or
-changes the one you have. It leaves a relay.edn with two sources of a
+changes the one you have. Both go to the main role (the steward); `/setup`
+does not ask which role gets them. It leaves a relay.edn with two sources of a
 kind, or written some other way, alone and says it was set by hand.
 
 The terminal still works. macOS asks once for permission. Run this in a

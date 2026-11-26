@@ -423,10 +423,11 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
   "+ " lines, safe in the same way.
 - The flow so far (`relay.settings`): `list` (every item with its state,
   and Close), then for Calendar and reminders on this Mac `apple` (turn
-  on, change, turn off, back), `apple-role` (the role to give it to),
-  `apple-access` (only when macOS has not allowed Calendar or Reminders:
-  try again, back), `apple-calendars` and `apple-lists` (a `"multi"`
-  each), `review` (the exact change, and Apply) and `apple-done`.
+  on, change, turn off, back; it names the main role, which always gets
+  them, and the person is never asked about roles), `apple-access` (only
+  when macOS has not allowed Calendar or Reminders: try again, back),
+  `apple-calendars` and `apple-lists` (a `"multi"` each), `review` (the
+  exact change, and Apply) and `apple-done`.
   A step the flow cannot continue from, such as a relay.edn it cannot
   read, is `error` with a `"continue"`. Which steps exist is relay's to
   change: a client draws what a Screen says and decides nothing.
