@@ -1061,3 +1061,15 @@
              (is (str/includes? (:body (last (memos sys))) "Done: [done] Buy milk") "hers shows up as an ordinary change")
              (is (empty? (filter #(= "reminder" (:what %)) (core/recipe-changes (st sys))))
                  "so there is nothing for an undo to reopen")))))
+
+(deftest a-calendar-tool-with-access-off-says-so-and-not-to-retry
+  ;; relay#490: after Turn off, the steward read "You have no tool called
+  ;; your_calendar" and told the operator to try again shortly.
+  (house {} {:ingest {}}
+         (fn [{:keys [sys]}]
+           (let [w (wake! sys)]
+             (doseq [t ["your_calendar" "reminders" "reminder_add"]]
+               (let [err (:error (call sys w t {} []))]
+                 (is (str/includes? err "only the operator turns it on or off, in /setup") err)
+                 (is (str/includes? err "do not retry") err)))
+             (is (= "You have no tool called cards_x." (:error (call sys w "cards_x" {} []))))))))

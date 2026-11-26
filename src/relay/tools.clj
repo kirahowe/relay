@@ -1774,6 +1774,13 @@
       {:error (str role-id " is not an active role.") :labels []}
       ;; The name is the session's own text, so the refusal carries the
       ;; session's labels, as any refusal that quotes the call does.
+      ;; A calendar or reminders tool the role had and lost: the operator
+      ;; turned access off in /setup, which is not an outage to retry
+      ;; (relay#490: the steward said "try again shortly").
+      (and (nil? tool) (or (= "your_calendar" tool-name) (contains? (set (keys reminder-tools)) tool-name)
+                           (= "reminders" tool-name)))
+      {:error (str "You have no tool called " tool-name ". You have no access to the operator's calendar or reminders now: only the operator turns it on or off, in /setup. It is not an outage, so do not retry; if you need it, ask the operator to turn it on.")
+       :labels (core/union labels)}
       (nil? tool)
       {:error (str "You have no tool called " tool-name ".") :labels (core/union labels)}
       ;; agentloop calls an MCP tool's server itself; a call that reaches
