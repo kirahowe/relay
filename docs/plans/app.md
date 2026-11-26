@@ -323,6 +323,36 @@ them (decision 9). A press still waits up to a minute for the steward
       hidden text, never follows a redirect, keeps snapshots and is covered
       offline by the red-team suite.
 
+17. **`/setup` in the app (Kira, 2026-11-26).** Kira wants setup to be
+    something a person does for themselves: one place to give roles their
+    reminders, mail, folders and more. Roles still never change it on their
+    own (decision 3).
+    - relay keeps the list of what can be turned on as data: Reminders and
+      calendar, the agent's mailbox, mail to you, web search, a folder
+      (read, tidy or edit), an MCP service, GitHub, pushes to the phone,
+      and running in the background. Each entry says whether it is on,
+      what it needs, and which role holds it. relay-tui only draws the
+      list.
+    - Three operator-only methods: list, check and apply. Check returns
+      the exact change to relay.edn and every problem with it, such as an
+      `:edit` folder on a role that reads mail. Apply writes the change,
+      and serve reloads it without a restart. No tool, card op, press or
+      surface function reaches them.
+    - relay edits relay.edn in place with rewrite-clj, keeping Kira's
+      comments. It writes real keys and leaves the `;;` blocks alone, so
+      an existing relay.edn needs no migration.
+    - relay-tui opens it two ways: `/setup` typed in the composer, which
+      relay-tui handles and never sends to a role, and a Settings line at
+      the foot of the sidebar, reachable by keys alone (E7). The screen is
+      relay's own frame, like the consent pager (E6). A step that needs
+      macOS or a browser (the EventKit prompt, an MCP sign-in) starts
+      from it, so nothing needs a terminal.
+    - The first item is Reminders and calendar, since the morning briefing
+      is next in decision 16's order. Folders (#377) come second.
+    - The steward's proposals (it suggests a change and relay opens the
+      same screen with it filled in) wait for a later phase, after Kira
+      has used `/setup` by hand.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -516,16 +546,24 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
 - Done when a newcomer on artificial data meets E4.
 
 ### P5 Settings in the app
-- Operator-only `_relay/settings` methods to read, check and apply (I1, I5,
-  I6). Config that a program can edit: explicit on/off, not `;;`. Live reload
-  in serve for everything but the listener.
-- relay-drawn settings screens in relay-tui (E6), and a steward proposal that
-  opens relay's screen with the exact change (decision 3).
-- Done when Kira turns mail or the web on from the app without a restart (E5).
-- A folder the steward may edit (decision 14) is the first folder
-  connection: the REPL in the shell, the `:edit` grant and its write tool,
-  then the split-by-task check. It is threat-model work, so it runs in
-  autonomous mode with the full loop and an adversarial review.
+- P5a and P5b (landed): the `:edit` folder, its REPL and write tool, and
+  per-role houses (decision 14).
+- P5c `/setup`, first slice (decision 17): the settings list, the
+  operator-only list, check and apply methods (I1, I5, I6), the rewrite-clj
+  edit of relay.edn, live reload in serve for everything but the listener,
+  and relay-tui's `/setup` and Settings line. One item end to end:
+  Reminders and calendar for a chosen role, with the EventKit prompt
+  started from the screen, the diff shown, and Kira's press applying it.
+  Done when Kira turns them on for the steward from the app without a
+  restart or a terminal (E5).
+- P5d Folders in `/setup`: read, tidy and edit folders for a role, with the
+  split-by-task refusal shown on the screen (#377). It is threat-model
+  work, so it gets the full loop and an adversarial review.
+- P5e The rest of the list: mail, web search with its Brave key, MCP
+  services (`relay connect` started from the screen), GitHub, pushes, and
+  the background service.
+- P5f The steward proposes a change and relay opens `/setup` with it
+  filled in (decision 3). Only Kira's press applies it.
 
 ### P6 Compose anywhere
 - More places, chosen by the agent: the home screen, inline in a conversation
