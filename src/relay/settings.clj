@@ -187,8 +187,9 @@
 
 (defn- diff-lines
   "The lines that differ between two texts as \"- \" and \"+ \" lines,
-  from a longest common subsequence, with \"  ...\" where unchanged lines
-  were left out. Every changed line is in it."
+  from a longest common subsequence, each run of them after one
+  unchanged line of context (\"  \" and the line), with \"  ...\" where
+  unchanged lines were left out. Every changed line is in it."
   [old new]
   (let [a (vec (str/split-lines old))
         b (vec (str/split-lines new))
@@ -205,14 +206,27 @@
                 (and (< i n) (or (>= j m) (>= (aget tbl (inc i) j) (aget tbl i (inc j))))) (recur (inc i) j (conj acc [:del (a i)]))
                 (< j m) (recur i (inc j) (conj acc [:add (b j)]))
                 :else acc))
-        shown (loop [ops ops gap? false acc []]
-                (if-let [[k l] (first ops)]
-                  (case k
-                    :same (recur (rest ops) (boolean (seq acc)) acc)
-                    :del (recur (rest ops) false (cond-> acc gap? (conj "  ...") true (conj (str "- " l))))
-                    :add (recur (rest ops) false (cond-> acc gap? (conj "  ...") true (conj (str "+ " l)))))
-                  acc))]
-    shown))
+        ops (vec ops)
+        ;; Before each run of changes, the nearest unchanged line above it
+        ;; that is not a bare title, so a changed title shows which
+        ;; source and key it belongs to (relay#490).
+        anchor? (fn [l] (not (or (str/blank? l) (re-matches #"\s*\"(?:[^\"\\]|\\.)*\"[\]\}\s,]*" l))))
+        anchor-before (fn [h] (some #(let [[k l] (ops %)] (when (and (= :same k) (anchor? l)) %))
+                                    (range (dec h) -1 -1)))]
+    (loop [i 0 shown -1 acc []]
+      (if (>= i (count ops))
+        acc
+        (let [[k l] (ops i)]
+          (if (= :same k)
+            (recur (inc i) shown acc)
+            (let [starts? (or (zero? i) (= :same (first (ops (dec i)))))
+                  a (when starts? (anchor-before i))
+                  gap (fn [acc from to] (cond-> acc (and (seq acc) (> to (inc from))) (conj "  ...")))
+                  acc (cond
+                        (not starts?) acc
+                        (and a (> a shown)) (-> acc (gap shown a) (conj (str "  " (second (ops a)))) (gap a i))
+                        :else (gap acc shown i))]
+              (recur (inc i) i (conj acc (str (if (= :del k) "- " "+ ") l))))))))))
 
 (defn- yes-no-line [{:keys [draft]}]
   (if (:enable? draft)
@@ -329,7 +343,7 @@
         want (if (get-in state [:draft :enable?]) (want-of (:draft state)) {})
         new (edit/edit text want)
         diff (diff-lines text new)
-        big? (> (count (remove #{"  ..."} diff)) max-diff-lines)]
+        big? (> (count (filter #(re-find #"^[-+] " %) diff)) max-diff-lines)]
     {:text new :diff (if big? [] diff) :too-large big? :same? (= text new) :want want}))
 
 (defn- go-review

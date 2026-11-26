@@ -402,3 +402,22 @@
           (is (= "apple" (get (last screens) "step")))
           (is (= :apple (:at state)))
           (is (= rendered (slurp (str dir "/relay.edn")))))))))
+
+(deftest a-changed-title-shows-the-source-it-is-in
+  ;; relay#490: a Change showed bare titles, with nothing saying which
+  ;; source or key they belong to.
+  (with-dir rendered
+    (fn [dir]
+      (let [lists (mapv #(str "A reminder list with a long name, number " %) (range 12))
+            env (env* dir {:ek (ek {:lists lists})})
+            all (mapv str (range 12))
+            {:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-calendars" ["0"]]
+                                                    ["apple-lists" all] ["review" "apply"]])
+            {:keys [screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-calendars" ["0"]]
+                                                      ["apple-lists" (vec (remove #{"5"} all))]])
+            lines (get (last screens) "lines")
+            del (first (keep-indexed #(when (str/starts-with? %2 "- ") %1) lines))
+            context (last (filter #(and (str/starts-with? % "  ") (not= "  ..." %)) (take del lines)))]
+        (is (= :apple-done (:at state)))
+        (is (some? del) (str/join "\n" lines))
+        (is (re-find #"mac-reminders|:lists" (str context)) (str/join "\n" lines))))))
