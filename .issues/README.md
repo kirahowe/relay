@@ -7,6 +7,7 @@
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
+| [484](484-route-relay-tui-events-through-handlers-on-their-types.md) | Route relay-tui events through handlers on their types, denying by default | chore | P1 |
 | [412](412-decide-whether-a-reopened-conversation-may-resume-its.md) | Decide whether a reopened conversation may resume its session | feature | P2 |
 | [458](458-decide-whether-the-first-screen-types-into-the-prompt.md) | Decide whether the first screen types into the prompt | feature | P2 |
 | [464](464-decide-how-first-run-handles-a-keychain-key-that-already.md) | Decide how first run handles a keychain key that already exists | feature | P2 |
