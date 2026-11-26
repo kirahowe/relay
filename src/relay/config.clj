@@ -817,29 +817,35 @@
                 (str "The :ingest source " n " goes to " to ", which is not a role, so it is not checked."
                      (when guess (str " Did you mean " guess "?")))))))))
 
+(defn config-from-text
+  "The config relay.edn's `text` makes for `data-dir`, with every check
+  load-config makes; throws what it throws."
+  [data-dir text]
+  (let [settings (read-settings text)
+        settings (if (map? settings) (expand-paths settings (System/getProperty "user.home")) settings)
+        expanded (connections/expand data-dir settings {:classes tool-classes :labels label-names})
+        [config problems] (try [(resolve-config expanded) []]
+                               (catch clojure.lang.ExceptionInfo e
+                                 (if-let [ps (:problems (ex-data e))] [nil ps] (throw e))))
+        ;; Where the files to mount, and the folders to organize, may not be
+        ;; depends on this machine: the home directory and the data
+        ;; directory itself. Told with the rest when relay.edn has other
+        ;; problems too.
+        where {:home (str (fs/real-path (System/getProperty "user.home")))
+               :data-dir (str (fs/real-path data-dir))}
+        here (let [c (or config (merge defaults expanded))]
+               (try (remove nil? [(shell/mounts-problem (:house c) where) (files/roots-problem c where) (edit/roots-problem c where)])
+                    (catch Exception _ [])))
+        all (vec (distinct (concat problems here)))]
+    (when (seq all)
+      (throw (ex-info (problems-message all) {:relay/usage true :problems all})))
+    config))
+
 (defn load-config [data-dir]
   (let [file (fs/path data-dir "relay.edn")]
     (when-not (fs/exists? file)
       (problem! (str data-dir " has no relay.edn. Run `relay init` to make one.")))
-    (let [settings (read-settings (slurp (str file)))
-          settings (if (map? settings) (expand-paths settings (System/getProperty "user.home")) settings)
-          expanded (connections/expand data-dir settings {:classes tool-classes :labels label-names})
-          [config problems] (try [(resolve-config expanded) []]
-                                 (catch clojure.lang.ExceptionInfo e
-                                   (if-let [ps (:problems (ex-data e))] [nil ps] (throw e))))
-          ;; Where the files to mount, and the folders to organize, may not be
-          ;; depends on this machine: the home directory and the data
-          ;; directory itself. Told with the rest when relay.edn has other
-          ;; problems too.
-          where {:home (str (fs/real-path (System/getProperty "user.home")))
-                 :data-dir (str (fs/real-path data-dir))}
-          here (let [c (or config (merge defaults expanded))]
-                 (try (remove nil? [(shell/mounts-problem (:house c) where) (files/roots-problem c where) (edit/roots-problem c where)])
-                      (catch Exception _ [])))
-          all (vec (distinct (concat problems here)))]
-      (when (seq all)
-        (throw (ex-info (problems-message all) {:relay/usage true :problems all})))
-      config)))
+    (config-from-text data-dir (slurp (str file)))))
 
 (defn zone ^ZoneId [config]
   (ZoneId/of (:timezone config)))

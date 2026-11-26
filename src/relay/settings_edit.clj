@@ -20,6 +20,7 @@
   (:require [clojure.edn :as edn]
             [clojure.string :as str]
             [rewrite-clj.node :as n]
+            [relay.text :as text]
             [rewrite-clj.parser :as p]))
 
 (def kinds
@@ -27,6 +28,25 @@
   key that names its titles, and the name a new one gets."
   {:calendar {:kind :apple-calendar :titles :calendars :name "mac-calendar"}
    :reminders {:kind :apple-reminders :titles :lists :name "mac-reminders"}})
+
+;; --- text
+
+(defn edn-string
+  "A string as EDN text. A hidden character (relay.text/hidden?) is
+  written as a \\uXXXX escape, so a calendar's title, which someone else
+  may have written, puts no invisible character into relay.edn."
+  [s]
+  (let [sb (StringBuilder.)]
+    (doseq [cp (.toArray (.codePoints ^String (pr-str (str s))))]
+      (if (text/hidden? (long cp))
+        (doseq [u (String. (Character/toChars cp))] (.append sb (format "\\u%04x" (int u))))
+        (.appendCodePoint sb (int cp))))
+    (str sb)))
+
+(defn- edn-text [v]
+  (cond (string? v) (edn-string v)
+        (vector? v) (str "[" (str/join " " (map edn-text v)) "]")
+        :else (pr-str v)))
 
 ;; --- nodes
 
@@ -193,8 +213,8 @@
   (let [{k :kind t :titles} (get kinds kind)
         titles (get want t)]
     (str "{:kind " k
-         (when titles (str " " t " [" (str/join " " (map pr-str titles)) "]"))
-         " :to " (pr-str to) "}")))
+         (when titles (str " " t " " (edn-text (vec titles))))
+         " :to " (edn-text to) "}")))
 
 (defn- set-key
   "A source map's children with `k` set to the EDN text of `v`, or
@@ -205,9 +225,9 @@
     (cond
       (and e (nil? v)) (remove-entry cs e)
       (and e (= v (n/sexpr (cs (:vi e))))) cs
-      e (assoc cs (:vi e) (p/parse-string (pr-str v)))
+      e (assoc cs (:vi e) (p/parse-string (edn-text v)))
       (nil? v) cs
-      :else (add-entry cs (n/keyword-node k) (p/parse-string (pr-str v)) " "))))
+      :else (add-entry cs (n/keyword-node k) (p/parse-string (edn-text v)) " "))))
 
 (defn- free-name [taken base]
   (first (remove taken (cons base (map #(str base "-" %) (iterate inc 2))))))
@@ -231,7 +251,7 @@
         (assoc cs (:vi e) (with-children snode scs)))
       :else
       (let [nm (free-name (set (map :key es)) (get-in kinds [kind :name]))]
-        (add-entry cs (p/parse-string (pr-str nm)) (p/parse-string (source-text kind want)) "  ")))))
+        (add-entry cs (p/parse-string (edn-text nm)) (p/parse-string (source-text kind want)) "  ")))))
 
 (defn edit
   "relay.edn's text with its Apple sources made to be `want`,
@@ -258,7 +278,7 @@
                  ;; A new section is written over lines, like relay init's.
                  (let [ind (str root-indent " ")
                        ics (vec (mapcat (fn [k] (let [nm (get-in kinds [k :name])]
-                                                  [(n/newlines 1) (n/whitespace-node ind) (p/parse-string (pr-str nm))
+                                                  [(n/newlines 1) (n/whitespace-node ind) (p/parse-string (edn-text nm))
                                                    (n/whitespace-node " ") (p/parse-string (source-text k (get want k)))]))
                                         wants))]
                    (add-entry rcs (n/keyword-node :ingest) (n/map-node ics) root-indent))
