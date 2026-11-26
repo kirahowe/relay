@@ -1,0 +1,11 @@
+{:id 492
+ :title "Defang an address split across two lines in a contaminated reply"
+ :status :inbox
+ :type :bug
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{"links" "relay-tui"}
+ :blocked-by #{}
+ :related #{}
+ :details "492-defang-an-address-split-across-two-lines-in-a-contaminated.md"}

@@ -1,0 +1,11 @@
+{:id 491
+ :title "Step through messages and drag to copy in relay-tui's conversation"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{"copy" "relay-tui"}
+ :blocked-by #{}
+ :related #{}
+ :details "491-step-through-messages-and-drag-to-copy-in-relay-tui-s.md"}
