@@ -381,6 +381,63 @@ client draws the same app. A Page is `{"id": string, "kind": "board" or
   whole; Enter opens it, it does not reply), then Enter to send. One reply at a time is in flight, and a refusal gives the
   words back.
 
+### `_relay/settings` and `_relay/settings/answer`
+
+- Scope: connection. The operator's own: a client connection is her hand,
+  as for `_relay/reply`. No tool, card op, page op or press, and no
+  surface function, can reach them, and a `_relay/` line from a
+  conversation's agent is dropped before relay dispatches it.
+- `_relay/settings` params: `{}`; anything else, `sessionId` included, is
+  refused (-32602). It starts or restarts this connection's settings flow
+  and answers a Screen: the list of what can be turned on.
+- `_relay/settings/answer` params: `{"step": string, "value": string |
+  [string]}`, and nothing else (-32602). It answers the screen last sent
+  and gets the next Screen. A `step` that is not the one being asked
+  returns the current screen with `"problem": "That question is no longer
+  being asked."` (not an error), so a late answer cannot answer the next
+  question. Before `_relay/settings` was sent, or while an earlier step is
+  still running (macOS can take a while to answer an access question),
+  it is refused (-32000).
+- State is the connection's and goes with it. A flow is not shared and
+  keeps nothing a second connection can see.
+- A Screen has first run's shape (`relay.firstrun/screen`): `"step"`,
+  `"title"`, `"lines"` (a list of text), `"ask"`, `"done"` and, when the
+  last answer was refused, `"problem"`; `"n"` and `"of"` are left out.
+  `"ask"` has a `"kind"`:
+  - `"choice"`: `"options"` (`[{"value", "label"}]`) and the `"default"`
+    value. The answer is one option's `value`.
+  - `"multi"`: `"options"` as for a choice, and `"defaults"`, the values
+    ticked at first. The answer's `value` is an array of the ticked
+    values, possibly empty. The values are positions ("0", "1", ...), not
+    the titles, so a title never has to survive a round trip.
+  - `"continue"`: a notice relay waits on. Enter sends `"ok"`.
+  - `"text"` and `"secret"` are first run's, and `/setup` does not ask
+    them yet.
+  - `"none"`: the screen ends. `"done": true` with `"none"` means the
+    client closes the overlay.
+- Every string in a Screen is ready to show: a calendar's or reminder
+  list's title comes from EventKit, where the owner of a shared calendar
+  wrote it, and a role's title is role-written, so each has had its links
+  broken and its hidden characters made visible
+  (`relay.text/safe-line`). The change to relay.edn is shown as "- " and
+  "+ " lines, safe in the same way.
+- The flow so far (`relay.settings`): `list` (every item with its state,
+  and Close), then for Calendar and reminders on this Mac `apple` (turn
+  on, change, turn off, back), `apple-role` (the role to give it to),
+  `apple-access` (only when macOS has not allowed Calendar or Reminders:
+  try again, back), `apple-calendars` and `apple-lists` (a `"multi"`
+  each), `review` (the exact change, and Apply) and `apple-done`.
+  A step the flow cannot continue from, such as a relay.edn it cannot
+  read, is `error` with a `"continue"`. Which steps exist is relay's to
+  change: a client draws what a Screen says and decides nothing.
+- Apply writes relay.edn only when it is still the file the review was
+  made from; if it changed, the answer is the review rebuilt from the new
+  file with `"problem": "relay.edn changed since you reviewed this.
+  Review it again."`. The running service reads the new file at once, with
+  no restart (`relay.live-config`).
+- relay-tui: `/setup` in the composer and the Settings line in the
+  sidebar.
+
 ### `_relay/undo`
 
 - Scope: connection.

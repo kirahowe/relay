@@ -523,6 +523,11 @@ so the same thing isn't there twice.
 
 ## The operator's calendar and reminders
 
+The operator turns this on herself with `/setup` in relay-tui, which also
+turns on other things such as mail later. You may suggest it when the
+operator would gain from it. You cannot change a setting, and nothing you
+send reaches `/setup`.
+
 If you have `your_calendar`, you can read the operator's own calendar:
 the events in their Calendar app or calendar feed, over a span of dates,
 as relay last read it. It is not `calendar`, the one that holds what you

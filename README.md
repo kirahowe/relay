@@ -602,7 +602,19 @@ relay can read the Calendar and Reminders apps on the Mac it runs on,
 and let the steward manage your reminders. It does this with its own
 small program, `tools/eventkit/eventkit`, not with a tool you configure.
 
-macOS asks once for permission. Run this in a terminal on the Mac:
+The easy way is `/setup` in relay-tui (or Settings at the foot of the
+sidebar). Choose "Calendar and reminders on this Mac", pick the role, let
+macOS ask for access, tick the calendars and the reminder lists, read the
+exact change to relay.edn, and press Apply. relay uses it at once, with no
+restart and no terminal, and `/setup` turns it off again. Only you do
+this: a role can suggest it, and no role can change a setting.
+`/setup` edits relay.edn in place, keeps your comments, and adds one
+source of each kind (named `mac-calendar` and `mac-reminders`), or
+changes the one you have. It leaves a relay.edn with two sources of a
+kind, or written some other way, alone and says it was set by hand.
+
+The terminal still works. macOS asks once for permission. Run this in a
+terminal on the Mac:
 
 ```sh
 relay eventkit-access
@@ -612,7 +624,9 @@ Allow Calendar and Reminders when macOS asks. The program asks in its
 own name, so the grant holds for the background service too, and it says
 what was granted. If access is lost later (an OS upgrade can do it), the
 source fails like any other, and the alert says to run
-`relay eventkit-access` again.
+`relay eventkit-access` again. When `/setup` asks for access from the
+background service and no question appears, allow the program by hand in
+System Settings, under Privacy & Security, Calendars and Reminders.
 
 The role named in a source's `:to` gets tools for it, with no grant to
 keep in sync:

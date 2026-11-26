@@ -2552,6 +2552,19 @@ rule SeeConversation {
         -- rule here: relay.firstrun asks two things (the API key, kept in
         -- the login keychain, and the data directory) and writes
         -- config.edn only when absent and relay.edn only when new.
+        --
+        -- /setup (relay.settings) is the operator's way to change relay.edn
+        -- afterwards, and it is no rule here either: it is a pair of
+        -- methods on a client's connection (_relay/settings and
+        -- _relay/settings/answer), never reached by a role, a tool, a card
+        -- op or a press. Its one item so far puts or takes out the Apple
+        -- Calendar and Reminders ingest sources for a role that is not
+        -- public. relay.settings-edit edits the text in place, keeping the
+        -- operator's comments. Apply writes only the file the review was
+        -- made from (compared by hash), atomically, after relay's whole
+        -- loading accepted the new text, and relay serve reads it again
+        -- at once (relay.live-config). A conversation already open keeps
+        -- the tools it started with; the next one has the new ones.
 }
 
 rule NameConversation {
