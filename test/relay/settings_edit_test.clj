@@ -39,19 +39,26 @@
 
 (defn- cl [cs] (apply str cs))
 
+(defn- edn-str [t] (pr-str t))
+
 (def ^:private apple-source
   "An Apple source as text, laid out one of three ways, with extra keys."
   (gen/let [kind (gen/elements [:calendar :reminders])
             ts (gen/vector title 1 3)
             r role
             extra (gen/elements ["" " :every-minutes 7" " :timeout-seconds 30"])
-            layout (gen/elements [:one :two])]
+            layout (gen/elements [:one :two :three])
+            cs (gen/vector comment-line 3 3)]
     [kind (let [t (if (= kind :calendar) :calendars :lists)
                 k (if (= kind :calendar) :apple-calendar :apple-reminders)
                 titles (str "[" (str/join " " (map pr-str ts)) "]")]
-            (if (= layout :one)
-              (str "{:kind " k " " t " " titles " :to " (pr-str r) extra "}")
-              (str "{:kind " k "\n" "              " t " " titles "\n              :to " (pr-str r) extra "}")))]))
+            (case layout
+              :one (str "{:kind " k " " t " " titles " :to " (pr-str r) extra "}")
+              :two (str "{:kind " k "\n" "              " t " " titles "\n              :to " (pr-str r) extra "}")
+              ;; titles one to a line, with comments between them
+              :three (str "{:kind " k "\n              " t " [\n               " (first cs) "\n               "
+                          (str/join (str "\n               " (second cs) "\n               ") (map edn-str ts))
+                          "\n               " (nth cs 2) "\n              ]\n              :to " (pr-str r) extra "}")))]))
 
 (def ^:private ingest-entries
   "Entries of an :ingest map as lines: other sources, at most one Apple
@@ -99,10 +106,13 @@
 
 (defn- comment-lines [text] (set (filter #(str/starts-with? % ";;") (map str/trim (str/split-lines text)))))
 
-(defn- shape [w]
+(defn- shape
+  "Titles as sets: an edit keeps the survivors where they were and adds
+  new ones at the end."
+  [w]
   (-> w
-      (update :calendar #(when % (select-keys % [:calendars :to])))
-      (update :reminders #(when % (select-keys % [:lists :to])))))
+      (update :calendar #(when % (-> (select-keys % [:calendars :to]) (update :calendars (fn [x] (some-> x set))))))
+      (update :reminders #(when % (-> (select-keys % [:lists :to]) (update :lists set))))))
 
 (defn- seen [text]
   (let [{:keys [ok]} (e/inspect text)]
@@ -118,13 +128,27 @@
                   ;; I5: everything else is the same data
                   (= (without-apple (data text)) (without-apple (data new))))))))
 
-(deftest the-edit-keeps-every-comment-line
+(deftest the-edit-keeps-every-comment-line-including-those-inside-title-vectors
+  ;; Removing a whole source may drop the comments inside it, and the
+  ;; review shows them as removed lines. So here every source present is
+  ;; kept, with other titles and another role, and each comment stays.
   (check 300
          (prop/for-all [text config-text w want]
-           (let [old (comment-lines text)]
-             ;; Comments are only ever on lines of their own in the
-             ;; generated files, and never inside an Apple source.
-             (every? (comment-lines (e/edit text w)) old)))))
+           (let [keep-all (merge (seen text) w)
+                 old (comment-lines text)
+                 ;; Asking for every calendar takes the :calendars key out,
+                 ;; and the review shows what it held as removed lines.
+                 drops-key? (and (:calendar w) (nil? (:calendars (:calendar w)))
+                                 (:calendars (:calendar (seen text))))]
+             (or drops-key?
+                 (every? (comment-lines (e/edit text keep-all)) old))))))
+
+(deftest comments-inside-a-title-vector-survive-a-change-of-titles
+  (let [t "{:ingest {\"m\" {:kind :apple-reminders\n  :lists [;; first\n    \"A\" ;; a\n    ;; between\n    \"B\"\n    ;; last\n   ]\n  :to \"s\"}}}"
+        new (e/edit t {:reminders {:lists ["B" "C"] :to "s"}})]
+    (is (= ["B" "C"] (get-in (data new) [:ingest "m" :lists])))
+    (doseq [c [";; first" ";; a" ";; between" ";; last"]]
+      (is (str/includes? new c) c))))
 
 (deftest repeating-the-edit-changes-nothing
   (check 300

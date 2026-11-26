@@ -167,11 +167,16 @@
    "macOS asks the program that started relay. When relay runs in the background, that question may not appear, so allowing it there by hand is the sure way."
    "Then choose Try again."])
 
+(def max-diff-lines
+  "The most changed lines a review shows. A change past it is not offered
+  for Apply, since it could not be read whole."
+  400)
+
 (defn- diff-lines
   "The lines that differ between two texts as \"- \" and \"+ \" lines,
   from a longest common subsequence, with \"  ...\" where unchanged lines
-  were left out, at most `limit` lines."
-  [old new limit]
+  were left out. Every changed line is in it."
+  [old new]
   (let [a (vec (str/split-lines old))
         b (vec (str/split-lines new))
         n (count a) m (count b)
@@ -194,9 +199,7 @@
                     :del (recur (rest ops) false (cond-> acc gap? (conj "  ...") true (conj (str "- " l))))
                     :add (recur (rest ops) false (cond-> acc gap? (conj "  ...") true (conj (str "+ " l)))))
                   acc))]
-    (if (> (count shown) limit)
-      (conj (vec (take limit shown)) (str "  ... and " (- (count shown) limit) " more lines"))
-      shown)))
+    shown))
 
 (defn- yes-no-line [{:keys [draft]}]
   (if (:enable? draft)
@@ -264,15 +267,19 @@
                 "options" (vec (map-indexed (fn [i t] (opt (str i) (outside t))) (:lists choices)))
                 "defaults" (vec (:list-defaults draft))})
         :review
-        (let [{:keys [diff refusal same?]} review]
+        (let [{:keys [diff refusal same? too-large]} review
+              blocked? (boolean (or refusal same? too-large))]
           (plain "review" "Review the change"
                  (concat ["relay.edn will change:"]
-                         (if same? ["  (nothing: it already says this)"] (map outside diff))
-                         (cond refusal [(str "relay would refuse this: " (outside refusal))]
+                         (cond too-large [(str "  (more than " max-diff-lines " lines)")]
+                               same? ["  (nothing: it already says this)"]
+                               :else (map outside diff))
+                         (cond too-large ["This change is too large to review here. Edit relay.edn by hand."]
+                               refusal [(str "relay would refuse this: " (outside refusal))]
                                same? []
                                :else [(yes-no-line state)]))
-                 (choice (concat (when-not (or refusal same?) [(opt "apply" "Apply")]) [(opt "back" "Back")])
-                         (if (or refusal same?) "back" "apply"))))
+                 (choice (concat (when-not blocked? [(opt "apply" "Apply")]) [(opt "back" "Back")])
+                         (if blocked? "back" "apply"))))
         :apple-done
         (plain "apple-done" "Saved"
                (:done-lines state)
@@ -314,7 +321,9 @@
         new (edit/edit text want)
         refusal (try (config/resolve-config (edn/read-string new)) nil
                      (catch Exception e (or (ex-message e) "relay would not accept it")))]
-    {:text new :diff (diff-lines text new 40) :refusal refusal :same? (= text new) :want want}))
+    (let [diff (diff-lines text new)
+          big? (> (count (remove #{"  ..."} diff)) max-diff-lines)]
+      {:text new :diff (if big? [] diff) :too-large big? :refusal refusal :same? (= text new) :want want})))
 
 (defn- go-review [state]
   (let [state (at state :review)
@@ -384,8 +393,8 @@
                        (refuse "Tick only lists from the list."))
         :review (case value
                   "back" {:state (at state :apple)}
-                  "apply" (let [{:keys [refusal same? text]} (:review state)]
-                            (if (or refusal same?)
+                  "apply" (let [{:keys [refusal same? too-large text]} (:review state)]
+                            (if (or refusal same? too-large)
                               (refuse "There is nothing to apply.")
                               {:state state :effect {:effect :apply :text text :expect-hash (:hash loaded)}}))
                   (refuse "Choose one of the options."))

@@ -290,3 +290,45 @@
           (is (not (re-find #"[\u0000-\u0008\u000b-\u001f‮]" (slurp (str dir "/relay.edn")))))
           (is (= ["Home‮ https://evil.example/x"]
                  (:calendars (get-in (edn/read-string (slurp (str dir "/relay.edn"))) [:ingest "mac-calendar"])))))))))
+
+(defn- big-vector-text
+  "relay.edn with one reminders source whose list titles are one to a line."
+  [n]
+  (str/replace rendered #"(\n  \}\n)"
+               (str "\n  \"mine\" {:kind :apple-reminders :to \"steward\" :lists [\n"
+                    (str/join "\n" (map #(str "    \"List " % "\"") (range n))) "]}\n  }\n")))
+
+(defn- changed-lines [old new]
+  (let [freq (fn [t] (frequencies (str/split-lines t)))
+        o (freq old) n (freq new)]
+    {:removed (reduce + (for [[l c] o] (max 0 (- c (get n l 0)))))
+     :added (reduce + (for [[l c] n] (max 0 (- c (get o l 0)))))}))
+
+(defn- edit-off [text] ((requiring-resolve 'relay.settings-edit/edit) text {}))
+
+(deftest apply-is-offered-only-when-every-changed-line-is-on-the-screen
+  (doseq [n [3 45 120 450]]
+    (let [text (big-vector-text n)]
+      (with-dir text
+        (fn [dir]
+          (let [env (env* dir)
+                {:keys [screens]} (walk env (opened env) [["list" "apple"] ["apple" "off"]])
+                review (last screens)
+                lines (get review "lines")
+                shown (count (filter #(re-find #"^[-+] " %) lines))
+                {:keys [removed added]} (changed-lines text (edit-off text))]
+            (if (<= (+ removed added) settings/max-diff-lines)
+              (do (is (= (+ removed added) shown) (str n " lines"))
+                  (is (= ["apply" "back"] (options review))))
+              (do (is (zero? shown))
+                  (is (= ["back"] (options review)))
+                  (is (re-find #"too large to review here" (all-lines review))))))))))
+  (testing "a refused Apply writes nothing"
+    (let [text (big-vector-text 450)]
+      (with-dir text
+        (fn [dir]
+          (let [env (env* dir)
+                {:keys [state]} (walk env (opened env) [["list" "apple"] ["apple" "off"]])
+                r (run/answer env state "review" "apply")]
+            (is (some? (:problem r)))
+            (is (= text (slurp (str dir "/relay.edn"))))))))))

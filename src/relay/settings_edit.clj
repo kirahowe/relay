@@ -216,6 +216,32 @@
          (when titles (str " " t " " (edn-text (vec titles))))
          " :to " (edn-text to) "}")))
 
+(defn- set-vector
+  "A vector node's children made to hold exactly the strings `wanted`, in
+  place: elements not wanted are removed, new ones are added at the end,
+  and every comment and the layout around the survivors stay."
+  [cs wanted indent]
+  (let [want (distinct wanted)
+        drop-idx (fn [cs]
+                   (first (for [i (range (count cs))
+                                :let [c (cs i)]
+                                :when (and (not (blank? c)) (not (some #{(n/sexpr c)} want)))]
+                            i)))
+        pruned (loop [cs cs] (if-let [i (drop-idx cs)] (recur (remove-entry cs {:ki i :vi i})) cs))
+        have (set (map #(n/sexpr (pruned %)) (sig-idxs pruned)))]
+    (reduce (fn [cs t]
+              (let [last-i (last (keep-indexed (fn [i c] (when-not (or (ws? c) (nl? c)) i)) cs))
+                    p (if last-i (inc last-i) 0)
+                    before (when (pos? p) (cs (dec p)))
+                    ind (indent-of cs indent)
+                    el (p/parse-string (edn-text t))
+                    ins (cond (nil? before) [el]
+                              (comment-node? before) [(n/whitespace-node ind) el]
+                              (multi-line? cs) [(n/newlines 1) (n/whitespace-node ind) el]
+                              :else [(n/whitespace-node " ") el])]
+                (vec (concat (take p cs) ins (drop p cs)))))
+            pruned (remove have want))))
+
 (defn- set-key
   "A source map's children with `k` set to the EDN text of `v`, or
   removed when `v` is nil. A value already equal stays as written."
@@ -225,6 +251,9 @@
     (cond
       (and e (nil? v)) (remove-entry cs e)
       (and e (= v (n/sexpr (cs (:vi e))))) cs
+      (and e (vector? v) (= :vector (n/tag (cs (:vi e)))))
+      (let [vn (cs (:vi e))]
+        (assoc cs (:vi e) (with-children vn (set-vector (vec (n/children vn)) v " "))))
       e (assoc cs (:vi e) (p/parse-string (edn-text v)))
       (nil? v) cs
       :else (add-entry cs (n/keyword-node k) (p/parse-string (edn-text v)) " "))))
