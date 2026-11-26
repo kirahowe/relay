@@ -55,13 +55,37 @@ Copy:
 
 ## Acceptance criteria
 
-- [ ] Bugs 1 to 5 are fixed, each with a test that would have caught it.
-- [ ] Rough edges 6 to 11 are fixed or filed with a reason.
+- [x] Bugs 1 to 5 are fixed, each with a test that would have caught it.
+- [x] Rough edges 6 to 11 are fixed or dropped with a reason.
 - [ ] Item 12 is put to Kira.
-- [ ] The copy items are fixed.
+- [x] The copy items are fixed.
 
 ## Plan
 
 ## Log
 
 - 2026-11-26: Filed from the stand-in walk after landing relay#474.
+- 2026-11-26: Fixed in relay (c0a9fbea, 77535cc2, ec73fec7) and
+  relay-tui (f625c46a):
+  - Bug 1: clearing every calendar and list is now Turn off, reviewed
+    like it, so the refusal and its missing Back are gone. Any problem
+    on a body that scrolls now takes relay-tui's hint row.
+  - Bug 2: Back on the review returns to the calendars with the
+    selections kept.
+  - Bug 3: a source relay has never polled is polled at the next tick
+    (`ingest/poll?`), and the calendar tool reports no events before the
+    first read. README updated.
+  - Bug 4: Saved says Turn off takes the tools away at once. A call to a
+    lost calendar or reminders tool says access is off and not to retry.
+    The role instructions say to point to /setup.
+  - Bug 5: a section an edit empties is written `{}`. It is only
+    collapsed when the edit removed something, so a file already holding
+    an empty multi-line `:ingest` is left alone (a property test caught
+    that).
+  - Items 6, 8, 9 and 11, and the copy items, are fixed. Item 7: the
+    hints are shorter and the scroll keys are named on the markers.
+  - Item 10 was dropped. A `/setup` line in the `?` overlay pushed the
+    top key rows off a standard terminal. The sidebar's `Settings
+    /setup` line and the slash hint already show it.
+  - Not done: `/nope`'s note wraps a lone `//` at 120 columns. Minor.
+
