@@ -42,12 +42,14 @@ everything else on the Mac.
 - 2026-11-24, Kira: `runs/` stays local, does not sync, and is kept for
   60 days. That window covers `relay week` and flagging a bad wake after
   the fact.
+- 2026-11-26, Kira: setup refuses an iCloud Drive folder for the record for
+  now, with a note that says why. iCloud can evict files to free space, and
+  an evicted log segment cannot be read, so the record would break. Moving
+  the hot files out does not fix that. Allowing iCloud later is easy;
+  taking it back from people already on it is not.
 
 ## Open questions
 
-- iCloud Drive. The README warns against it, but it is many people's
-  default cloud. It can evict files to free space, which would break reading
-  the log. Moving the hot files out does not fix that.
 - relay cannot see a cloud provider's quota without provider-specific
   knowledge (see the no-reverse-engineering rule). What it can do is report
   the record's size and growth and the local disk's free space, and warn
@@ -68,6 +70,7 @@ everything else on the Mac.
 - [ ] `relay status` shows the record's size and local disk headroom, and
       warns past a threshold
 - [ ] Setup asks for the cloud folder that holds the record
+- [ ] Setup refuses an iCloud Drive folder and tells the user why
 - [ ] README, `docs/architecture.md` and `spec/relay.allium` describe the
       layout
 
