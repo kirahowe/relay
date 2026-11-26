@@ -5210,7 +5210,10 @@ surface ConversationService {
         -- each call, what came back and what it sent back, inert when it
         -- may hold outside text; a result carries the id of the call it
         -- answers, so calls made together are paired by id and never by
-        -- order) and _relay/threads/reopen is ReopenThread. A read is made
+        -- order) and _relay/threads/reopen is ReopenThread;
+        -- _relay/threads/dump copies a thread's whole record, raw, into a
+        -- new folder relay picks under runs/_dumps and answers with its
+        -- path, for debugging, and writes nothing to the log. A read is made
         -- on a thread of its own, so a long run never holds the hub: its
         -- answer comes back as an event, and the hub goes on serving every
         -- conversation meanwhile.

@@ -28,6 +28,7 @@
             [relay.config :as config]
             [relay.core :as core]
             [relay.dispatch :as dispatch]
+            [relay.dump :as dump]
             [relay.firstrun :as firstrun]
             [relay.hub :as hub]
             [relay.ics :as ics]
@@ -256,6 +257,20 @@
             (enqueue! eng (merge {:event :thread-read-result :rid rid :thread id}
                                  (read-thread-result (live-sys eng) id))))))
 
+(defn- dump-thread!
+  "Gathers a thread's record on a thread of its own (relay.dump): it
+  replays the log and copies files, which the hub's loop never waits for."
+  [eng id rid]
+  (daemon (str "relay-thread-dump-" rid)
+          (fn []
+            (enqueue! eng (merge {:event :thread-dump-result :rid rid}
+                                 (try (let [{:keys [dir problem]} (dump/dump! (live-sys eng) id)]
+                                        (if problem
+                                          {:rejection :not-found :message problem}
+                                          {:ok true :dir dir}))
+                                      (catch Exception e
+                                        {:rejection :error :message (or (ex-message e) (str (class e)))})))))))
+
 (defn- name-thread!
   "Names a conversation on a thread of its own: it is a model call, which
   the hub's loop never waits for. The name lands in the log, and the hub
@@ -322,6 +337,7 @@
     :name-thread (do (name-thread! eng (:wake f)) nil)
     :read-thread (do (read-thread! eng (:thread f) (:rid f)) nil)
     :settings (do (settings! eng (:rid f) (:settings-effect f)) nil)
+    :dump-thread (do (dump-thread! eng (:thread f) (:rid f)) nil)
     :wake (do (wake-now! eng (:role f)) nil)
     :stop (do (when-let [c (get @(:convs eng) (:role f))] ((:stop! c))) nil)))
 

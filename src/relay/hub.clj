@@ -71,6 +71,10 @@
                                             a thread's transcript has been
                                             read (the :read-thread effect),
                                             off the hub's loop
+    :thread-dump-result {:rid :ok :dir | :rejection :message}
+                                            a thread's record has been
+                                            gathered into a folder (the
+                                            :dump-thread effect)
     :log-changed        {:roster :threads :state :now :timezone :main-role}
                                             relay.roster/roster, relay.threads/
                                             threads and the core state, now
@@ -100,6 +104,9 @@
                                    ask macOS, write relay.edn. Its result
                                    is a :settings-result for the request
                                    :rid, whenever it is ready
+    :dump-thread {:thread :rid}    gather a thread's whole record into a
+                                   folder relay picks (relay.dump); its
+                                   result is a :thread-dump-result
     :wake    {:role}               start a dispatched wake of the role now,
                                    if it has work waiting (a press)
     :stop    {:role}               end it
@@ -399,6 +406,24 @@
                       "entries" (vec entries)})
     :else (refuse h rid (if (= :not-found rejection) -32602 -32000)
                   (or message "relay could not read the thread."))))
+
+(defn- thread-dump
+  "_relay/threads/dump: gathers a thread's whole record, raw, into a
+  folder under relay's runs, for debugging. The client names the thread,
+  never the folder, and is told only where it went."
+  [h rid msg]
+  (let [id (get (params-of msg) "thread")]
+    (if-not (thread-known? h id)
+      (refuse h rid -32602 (str "There is no thread " (pr-str id) "."))
+      (fx h {:effect :dump-thread :thread id :rid rid}))))
+
+(defn- thread-dump-result
+  [h {:keys [rid ok dir rejection message]}]
+  (cond
+    (not (record h rid)) h
+    ok (answer h rid {"dir" dir})
+    :else (refuse h rid (if (= :not-found rejection) -32602 -32000)
+                  (or message "relay could not gather the thread."))))
 
 (defn- thread-reopen
   "_relay/threads/reopen: the operator reopens a thread that retired, so
@@ -1215,6 +1240,7 @@
       "_relay/threads" (threads-request h rid msg)
       "_relay/threads/read" (thread-read h rid msg)
       "_relay/threads/reopen" (thread-reopen h rid msg)
+      "_relay/threads/dump" (thread-dump h rid msg)
       "_relay/seen" (seen h rid msg)
       "_relay/conversations/end" (end-request h rid msg)
       "_relay/cards" (cards-request h rid msg)
@@ -1717,6 +1743,7 @@
             :submit-result (submit-result h e)
             :thread-read-result (thread-read-result h e)
             :settings-result (settings-result h e)
+            :thread-dump-result (thread-dump-result h e)
             :log-changed
             (as-> h h
               (assoc h :roster (vec (:roster e)) :threads (vec (:threads e)) :now (or (:now e) (:now h))

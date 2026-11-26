@@ -4,7 +4,8 @@
   list a client is sent and kept up to date, a task from a memo listed
   read-only, reading one, and reopening one. A fake agent whose session id
   is its own (relay.serve-support)."
-  (:require [clojure.string :as str]
+  (:require [babashka.fs :as fs]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [relay.acp-client :as client]
             [relay.core :as core]
@@ -83,6 +84,11 @@
             (testing "reading it gives entries, and an id that is no thread is refused"
               (is (= [] (get-in (client/request! a "_relay/threads/read" {:thread (str wake)}) ["result" "entries"])))
               (is (get (client/request! a "_relay/threads/read" {:thread "9999"}) "error")))
+            (testing "dumping it writes a folder under runs/_dumps and says where"
+              (let [d (get-in (client/request! a "_relay/threads/dump" {:thread (str wake)}) ["result" "dir"])]
+                (is (str/starts-with? (str d) (str (fs/path (:data-dir *sys*) "runs" "_dumps"))) (pr-str d))
+                (is (fs/regular-file? (fs/path d "log.jsonl"))))
+              (is (get (client/request! a "_relay/threads/dump" {:thread "9999"}) "error")))
             (testing "reopening is recorded, and nothing else changes"
               (is (= {} (get (client/request! a "_relay/threads/reopen" {:thread (str wake)}) "result")))
               (is (some #(= "thread/reopened" (:type %)) (events)))

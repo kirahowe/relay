@@ -1038,6 +1038,16 @@ result, and only a flag's value, never its note. So it can be loaded
 into any OTel viewer without your data going with it. It does name your
 roles and tools and the labels each session held.
 
+`relay dump <thread>` is the opposite: one wake or conversation with all
+its content, for debugging relay. It writes a new folder under
+`<data>/runs/_dumps/` with a copy of the thread's run folder and session
+files as agentloop wrote them (thinking, and each tool call with its
+input and result), the log events about it (`log.jsonl`), the thread as
+`relay week` sees it (`row.json`), its trace when it has ended
+(`traces.otlp.jsonl`), and an `index.md` that says what each file is.
+Nothing in it is made inert, so outside text is there as it came.
+relay-tui's `ctrl+x` does the same for the thread it shows.
+
 ## How it works
 
 [docs/architecture.md](docs/architecture.md) draws the whole system: its
@@ -2272,7 +2282,8 @@ internet). relay-tui shows the main role at the top of the sidebar and
 each helper's reach beside it.
 `_relay/threads` gives each role's conversations and tasks (see
 Threads), `_relay/threads/changed` follows, and `_relay/threads/read` and
-`_relay/threads/reopen` read and reopen one.
+`_relay/threads/reopen` read and reopen one. `_relay/threads/dump` runs
+`relay dump` on one and answers with the folder.
 `_relay/seen` says the operator has read a conversation through a turn,
 `_relay/conversations/end` ends one, and `_relay/replayed` marks where a
 replay ends and live updates begin. The pane's methods (`_relay/items`

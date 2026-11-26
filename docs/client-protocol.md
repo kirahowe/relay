@@ -143,6 +143,17 @@ command line instead.
 - Errors: -32602 for an id relay does not list.
 - relay-tui: opening a retired thread asks for this, then reads it.
 
+### `_relay/threads/dump`
+
+- Scope: connection.
+- Params: `{"thread"}`.
+- Answer: `{"dir"}`, the folder relay wrote the thread's whole record to,
+  raw, under `<data>/runs/_dumps/` (as `relay dump` does). relay picks the
+  folder; a client cannot name one. Nothing in the folder is made inert.
+- Errors: -32602 for an id relay does not list.
+- relay-tui: `ctrl+x` on a thread it shows, for debugging; the footer
+  says where the folder is.
+
 ### `_relay/cards`
 
 - Scope: connection.

@@ -169,6 +169,25 @@
         (let [[_ fx] (say h0 1 (req 3 "_relay/threads/read" {:thread bad}))]
           (is (= -32602 (get-in (first (writes fx 1)) ["error" "code"])) (pr-str bad)))))))
 
+(deftest a-thread-is-dumped-where-relay-picks-and-the-client-is-told-where
+  (let [h0 (-> (fresh) (opened 1))
+        [h0] (changed h0 [(task-thread 9 "hub")])
+        [h fx] (say h0 1 (req 1 "_relay/threads/dump" {:thread "9"}))]
+    (is (= [{:effect :dump-thread :thread "9" :rid (:rid (first fx))}] fx)
+        "the effect names the thread only, never a folder")
+    (let [rid (:rid (first fx))
+          [h fx] (run h {:event :thread-dump-result :rid rid :ok true :dir "/d/runs/_dumps/hub-9-x"})]
+      (is (= {"dir" "/d/runs/_dumps/hub-9-x"} (get (first (writes fx 1)) "result")))
+      (is (empty? (writes (second (run h {:event :thread-dump-result :rid rid :ok true :dir "x"})) 1))
+          "answered once"))
+    (let [[_ fx] (run h {:event :thread-dump-result :rid (:rid (first fx)) :rejection :error :message "boom"})]
+      (is (= -32000 (get-in (first (writes fx 1)) ["error" "code"]))))
+    (testing "a thread relay does not list, or no id, is refused and nothing is gathered"
+      (doseq [bad ["404" nil 9 "../../etc"]]
+        (let [[_ fx] (say h0 1 (req 2 "_relay/threads/dump" {:thread bad}))]
+          (is (empty? (remove #(= :write (:effect %)) fx)) (pr-str bad))
+          (is (= -32602 (get-in (first (writes fx 1)) ["error" "code"])) (pr-str bad)))))))
+
 (deftest there-is-no-way-to-write-into-a-thread-through-the-hub
   (testing "a prompt for a task's session, or an id that is not a live session, goes nowhere"
     (let [h (-> (fresh) (opened 1))

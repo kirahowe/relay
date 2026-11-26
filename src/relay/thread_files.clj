@@ -26,7 +26,7 @@
   for a client. A larger one is not shown."
   (* 8 1024 1024))
 
-(defn- run-rows
+(defn run-rows
   "The run files of a thread's wake that exist, in order: each {:file}."
   [data-dir wake]
   (if (:chat wake)

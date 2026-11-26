@@ -14,6 +14,7 @@
             [relay.digest :as digest]
             [relay.dispatch :as dispatch]
             [relay.export :as export]
+            [relay.dump :as dump]
             [relay.harness.agentloop :as agentloop]
             [relay.inbound :as inbound]
             [relay.json :as strict]
@@ -207,6 +208,10 @@ Every command needs the data directory, from --data <dir> or from the file
                                       write the wakes and conversations as OpenTelemetry
                                       traces to <dir>/traces.otlp.jsonl, offline; they
                                       hold no content
+  relay dump <thread> [--agentloop <bin>]
+                                      gather a wake's or conversation's whole record,
+                                      raw (transcript, thinking, tool calls, log
+                                      events, trace), into a folder under runs/_dumps
   relay connect <name> <url> [--client-id <id>] [--agentloop <bin>]
                                       sign relay in to a remote MCP server and write
                                       connections/<name>.edn with its tools as relay
@@ -1081,6 +1086,10 @@ id public too.")
                  (apply result 0 (str "Wrote " lines " lines for " wakes " wakes and " conversations
                                       " conversations to " file ".")
                         problems))
+      "dump" (let [[id] more
+                   _ (when-not id (fail! "usage: relay dump <thread>, a wake or conversation id from relay status or relay week"))
+                   {:keys [dir problem]} (dump/dump! sys id {:agentloop (:agentloop opts)})]
+               (if problem (fail! problem) (result 0 (str "Wrote " dir))))
       "tool" (run-tool sys (:role opts) (first more) (:wake opts))
       "house" (house! sys more)
       "calendar" (calendar! sys more opts)
