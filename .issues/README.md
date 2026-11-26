@@ -223,6 +223,12 @@
 | [453](453-cover-the-blocked-first-run-screens-in-relay-tui-s-e2e-test.md) | Cover the blocked first-run screens in relay-tui's e2e test | feature | P3 |
 | [456](456-document-the-leftover-keychain-item-in-readme-spec-and.md) | Document the leftover keychain item in README, spec and resources | feature | P3 |
 
+### In progress
+
+| ID | Title | Type | Priority |
+| --- | --- | --- | --- |
+| [474](474-turn-on-calendar-and-reminders-from-setup-in-relay-tui.md) | Turn on calendar and reminders from /setup in relay-tui | feature | P1 |
+
 ### Blocked
 
 | ID | Title | Type | Priority |
