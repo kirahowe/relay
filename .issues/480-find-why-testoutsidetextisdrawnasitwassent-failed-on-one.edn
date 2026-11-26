@@ -1,0 +1,11 @@
+{:id 480
+ :title "Find why TestOutsideTextIsDrawnAsItWasSent failed on one relay-tui seed"
+ :status :inbox
+ :type :bug
+ :priority :p2
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "480-find-why-testoutsidetextisdrawnasitwassent-failed-on-one.md"}

@@ -1,0 +1,11 @@
+{:id 475
+ :title "Keep comments in :calendars when /setup ticks every calendar"
+ :status :inbox
+ :type :bug
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "475-keep-comments-in-calendars-when-setup-ticks-every-calendar.md"}

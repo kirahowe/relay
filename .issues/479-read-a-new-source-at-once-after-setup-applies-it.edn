@@ -1,0 +1,11 @@
+{:id 479
+ :title "Read a new source at once after /setup applies it"
+ :status :inbox
+ :type :feature
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "479-read-a-new-source-at-once-after-setup-applies-it.md"}

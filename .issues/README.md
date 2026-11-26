@@ -11,9 +11,15 @@
 | [458](458-decide-whether-the-first-screen-types-into-the-prompt.md) | Decide whether the first screen types into the prompt | feature | P2 |
 | [464](464-decide-how-first-run-handles-a-keychain-key-that-already.md) | Decide how first run handles a keychain key that already exists | feature | P2 |
 | [465](465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md) | Decide whether a bare relay with a keychain key but no relay.edn is blocked | feature | P2 |
+| [478](478-give-an-open-conversation-the-tools-setup-just-turned-on.md) | Give an open conversation the tools /setup just turned on | feature | P2 |
+| [480](480-find-why-testoutsidetextisdrawnasitwassent-failed-on-one.md) | Find why TestOutsideTextIsDrawnAsItWasSent failed on one relay-tui seed | bug | P2 |
 | [482](482-show-in-relay-week-what-follows-each-change-to-a-role-s.md) | Show in relay week what follows each change to a role's skills and notes | feature | P2 |
 | [483](483-show-how-a-prompt-change-altered-behaviour-in-bb-eval.md) | Show how a prompt change altered behaviour in bb eval --compare | feature | P2 |
 | [473](473-say-on-first-run-when-the-keychain-already-holds-relay-s-key.edn) | Say on first run when the keychain already holds relay's key | bug | P3 |
+| [475](475-keep-comments-in-calendars-when-setup-ticks-every-calendar.md) | Keep comments in :calendars when /setup ticks every calendar | bug | P3 |
+| [476](476-keep-a-symlinked-relay-edn-a-symlink-when-setup-writes-it.md) | Keep a symlinked relay.edn a symlink when /setup writes it | bug | P3 |
+| [477](477-warn-in-setup-when-two-reminder-lists-share-a-title.md) | Warn in /setup when two reminder lists share a title | feature | P3 |
+| [479](479-read-a-new-source-at-once-after-setup-applies-it.md) | Read a new source at once after /setup applies it | feature | P3 |
 
 ### Ready
 

@@ -1,0 +1,11 @@
+{:id 476
+ :title "Keep a symlinked relay.edn a symlink when /setup writes it"
+ :status :inbox
+ :type :bug
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "476-keep-a-symlinked-relay-edn-a-symlink-when-setup-writes-it.md"}
