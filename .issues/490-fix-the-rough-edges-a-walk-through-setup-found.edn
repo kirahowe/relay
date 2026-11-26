@@ -1,0 +1,11 @@
+{:id 490
+ :title "Fix the rough edges a walk through /setup found"
+ :status :in-progress
+ :type :bug
+ :priority :p1
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{"setup"}
+ :blocked-by #{}
+ :related #{}
+ :details "490-fix-the-rough-edges-a-walk-through-setup-found.md"}

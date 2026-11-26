@@ -244,6 +244,7 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [474](474-turn-on-calendar-and-reminders-from-setup-in-relay-tui.md) | Turn on calendar and reminders from /setup in relay-tui | feature | P1 |
+| [490](490-fix-the-rough-edges-a-walk-through-setup-found.md) | Fix the rough edges a walk through /setup found | bug | P1 |
 
 ### Blocked
 
