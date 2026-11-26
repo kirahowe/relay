@@ -1,0 +1,10 @@
+{:id 473
+ :title "Say on first run when the keychain already holds relay's key"
+ :status :inbox
+ :type :bug
+ :priority :p3
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}}

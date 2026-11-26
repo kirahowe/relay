@@ -264,6 +264,12 @@ them (decision 9). A press still waits up to a minute for the steward
       xlsx. relay keeps a file's bytes, permissions and extended attributes
       exact on a write and an undo, and says when an ACL couldn't be put
       back.
+    - The steward may read the finance folder too, read-only, through the
+      shared house (Kira, 2026-11-26). It can't change the files and has
+      no egress. The one path out is a memo to a public role, which goes
+      as written, the same path that already carries mail and notes. If
+      that ever matters, the fix is to hold such a memo for Kira's OK
+      while the session has read the folder, not to hide the folder.
 
 15. **Many conversations, and what roles do on their own (Kira,
     2026-11-19).** Kira asked her steward for grants; it sent the scout a

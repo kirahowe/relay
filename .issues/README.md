@@ -11,6 +11,7 @@
 | [458](458-decide-whether-the-first-screen-types-into-the-prompt.md) | Decide whether the first screen types into the prompt | feature | P2 |
 | [464](464-decide-how-first-run-handles-a-keychain-key-that-already.md) | Decide how first run handles a keychain key that already exists | feature | P2 |
 | [465](465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md) | Decide whether a bare relay with a keychain key but no relay.edn is blocked | feature | P2 |
+| [473](473-say-on-first-run-when-the-keychain-already-holds-relay-s-key.edn) | Say on first run when the keychain already holds relay's key | bug | P3 |
 
 ### Ready
 
