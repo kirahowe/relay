@@ -13,6 +13,7 @@
 | [465](465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md) | Decide whether a bare relay with a keychain key but no relay.edn is blocked | feature | P2 |
 | [478](478-give-an-open-conversation-the-tools-setup-just-turned-on.md) | Give an open conversation the tools /setup just turned on | feature | P2 |
 | [480](480-find-why-testoutsidetextisdrawnasitwassent-failed-on-one.md) | Find why TestOutsideTextIsDrawnAsItWasSent failed on one relay-tui seed | bug | P2 |
+| [481](481-let-relay-decide-which-roles-may-have-each-kind-of-access.md) | Let relay decide which roles may have each kind of access | feature | P2 |
 | [482](482-show-in-relay-week-what-follows-each-change-to-a-role-s.md) | Show in relay week what follows each change to a role's skills and notes | feature | P2 |
 | [483](483-show-how-a-prompt-change-altered-behaviour-in-bb-eval.md) | Show how a prompt change altered behaviour in bb eval --compare | feature | P2 |
 | [473](473-say-on-first-run-when-the-keychain-already-holds-relay-s-key.edn) | Say on first run when the keychain already holds relay's key | bug | P3 |

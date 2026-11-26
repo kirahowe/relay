@@ -57,3 +57,9 @@ settings overlay sharing first run's screen reducer.
 - Unverified: whether the macOS access prompt appears when the request
   comes from `relay serve` under launchd. If it does not, the screen
   says where to allow eventkit in System Settings.
+- 2026-11-26, Kira tried it: asked for tick-all (relay-tui 19bb8f22, `a`),
+  a wider review with pretty-printed sources (relay 1ae3fecd, relay-tui
+  ae58b234), and no role question (decision 18; relay f59da433). The
+  wider rule, relay choosing safe roles itself, is relay#481.
+  relay-tui's TestASurfaceCardListsTheLinksItDraws failed on a random
+  seed with an OSC 8 hyperlink in a text; the saved seed is with #480.

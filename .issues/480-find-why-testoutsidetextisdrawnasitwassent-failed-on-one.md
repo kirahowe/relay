@@ -11,3 +11,8 @@ Seen by the relay-tui agent on relay#474: TestOutsideTextIsDrawnAsItWasSent fail
 ## Plan
 
 ## Log
+- 2026-11-26: a second case, same area: TestASurfaceCardListsTheLinksItDraws
+  failed on a random seed. Input text props
+  ["hxxps://evil[.]test/apply?who=kira", "\x1b]8;;http://evil.test\alink\x1b]8;;\a"]:
+  the first is "listed and not drawn". rapid's .fail file is kept outside
+  the repo by the coordinator; the draws above reproduce it.

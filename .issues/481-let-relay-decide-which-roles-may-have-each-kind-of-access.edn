@@ -1,0 +1,11 @@
+{:id 481
+ :title "Let relay decide which roles may have each kind of access"
+ :status :inbox
+ :type :feature
+ :priority :p2
+ :created "2026-11-26"
+ :updated "2026-11-26"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"relay#474"}
+ :details "481-let-relay-decide-which-roles-may-have-each-kind-of-access.md"}

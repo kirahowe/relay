@@ -353,6 +353,24 @@ them (decision 9). A press still waits up to a minute for the steward
       same screen with it filled in) wait for a later phase, after Kira
       has used `/setup` by hand.
 
+18. **relay decides which role gets access (Kira, 2026-11-26).** Trying
+    `/setup`, Kira found she could not tell which role to give her
+    calendar and reminders. A person should not need relay's model of
+    roles, or its threat model, to turn something on. That is the point
+    of building the safety into relay.
+    - The person turns on a source or a use: "relay may use my calendar
+      and reminders". relay decides which roles get it, from the labels
+      and the split by task, and never asks.
+    - For now calendar and reminders always go to the main role, the
+      steward, which hands work on to the others. `/setup` has no role
+      screen. A source that goes to another role moves to the main role
+      the next time it is changed, and the review shows that.
+    - Next (relay#481): relay works out every role that may safely have
+      a kind of access, and gives each what it needs, such as read-only
+      calendar access for a helper. Where the safe answer is a role of
+      its own, as with an `:edit` folder, relay sets that role up rather
+      than asking the person to choose one and then refusing the choice.
+
 ## Constraints every agent follows
 
 - `AGENTS.md` (relay's, and `~/code/projects/AGENTS.md`): functional core and
@@ -552,7 +570,7 @@ Each phase runs through the phase-loop workflow. User-facing phases pass
   operator-only list, check and apply methods (I1, I5, I6), the rewrite-clj
   edit of relay.edn, live reload in serve for everything but the listener,
   and relay-tui's `/setup` and Settings line. One item end to end:
-  Reminders and calendar for a chosen role, with the EventKit prompt
+  Reminders and calendar for the main role (decision 18), with the EventKit prompt
   started from the screen, the diff shown, and Kira's press applying it.
   Done when Kira turns them on for the steward from the app without a
   restart or a terminal (E5).
