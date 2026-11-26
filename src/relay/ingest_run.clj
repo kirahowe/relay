@@ -203,12 +203,13 @@
                                 :args (merge {:source source-name :items [] :keys [] :cursor cursor} found)}))))))
 
 (defn poll-due!
-  "Polls every source due at `now` (relay.ingest/due?), one after
+  "Polls every source due at `now`, or never polled (relay.ingest/poll?), one after
   another. A source that throws stops no other: its reason goes to
   stderr."
   [{:keys [config] :as sys} ^Instant now]
-  (doseq [[source-name src] (sort-by key (:ingest config))
-          :when (ingest/due? src now)]
+  (doseq [:let [state (inbound/current-state sys)]
+          [source-name src] (sort-by key (:ingest config))
+          :when (ingest/poll? src now (get-in state [:ingest source-name]))]
     (try (poll! sys source-name)
          (catch Exception e
            (binding [*out* *err*]

@@ -133,14 +133,52 @@
                                                 ["apple-calendars" ["0"]] ["apple-lists" ["0"]] ["review" "apply"]])]
     state))
 
-(deftest ticking-nothing-is-refused
+(deftest clearing-every-option-is-turning-off
+  ;; relay#490: it was refused with "go back and choose Turn off", out of
+  ;; view below the list, on a screen with no Back.
   (with-dir rendered
     (fn [dir]
       (let [env (env* dir)
-            {:keys [state problems]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
-                                                             ["apple-calendars" []] ["apple-lists" []]])]
-        (is (re-find #"Select at least one" (last problems)))
-        (is (= :apple-lists (:at state)))))))
+            {:keys [state problems screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
+                                                                     ["apple-calendars" []] ["apple-lists" []]])]
+        (is (= :review (:at state)) "already off: a review with nothing to apply")
+        (is (nil? (last problems)))
+        (is (= ["back"] (options (last screens)))))
+      (e-on dir)
+      (let [env (env* dir)
+            {:keys [state screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
+                                                            ["apple-calendars" []] ["apple-lists" []]])
+            review (last screens)]
+        (is (some #(str/starts-with? % "-   \"mac-calendar\"") (get review "lines")))
+        (is (= ["apply" "back"] (options review)))
+        (let [{:keys [screens]} (walk env state [["review" "apply"]])]
+          (is (re-find #"Calendar and Reminders are off" (all-lines (last screens))))
+          (is (empty? (:ingest (config/config-from-text dir (slurp (str dir "/relay.edn")))))))))))
+
+(deftest back-on-the-review-returns-to-the-selections-as-made
+  ;; relay#490: Back went to the first screen and dropped the selections.
+  (with-dir rendered
+    (fn [dir]
+      (let [env (env* dir)
+            {:keys [state screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
+                                                            ["apple-calendars" ["1"]] ["apple-lists" ["0"]]
+                                                            ["review" "back"]])
+            cals (last screens)]
+        (is (= "apple-calendars" (get cals "step")))
+        (is (= ["1"] (get-in cals ["ask" "defaults"])))
+        (let [{:keys [screens]} (walk env state [["apple-calendars" ["1"]]])]
+          (is (= ["0"] (get-in (last screens) ["ask" "defaults"]))))))))
+
+(deftest saved-says-what-is-on-and-how-to-use-it-now
+  (with-dir rendered
+    (fn [dir]
+      (let [env (env* dir)
+            {:keys [screens]} (walk env (opened env) [["list" "apple"] ["apple" "on"]
+                                                      ["apple-calendars" ["0"]] ["apple-lists" ["0"]] ["review" "apply"]])
+            done (all-lines (last screens))]
+        (is (re-find #"Steward can use 1 calendar and 1 reminder list\." done) done)
+        (is (re-find #"within a minute" done) done)
+        (is (re-find #"end the current conversation and start a new one" done) done)))))
 
 (deftest turning-off
   (with-dir rendered

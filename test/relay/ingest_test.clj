@@ -141,6 +141,16 @@
       (is (= (quot 240 every) (count due)) every)))
   (is (= 5 (ingest/every-minutes {:kind :pop3}))))
 
+(deftest a-source-never-polled-is-polled-at-the-next-tick
+  ;; relay#490: a source /setup turned on waited up to its interval, and
+  ;; the steward meanwhile read an empty calendar.
+  (let [src {:kind :apple-calendar}
+        off-window (.plusSeconds t0 60)]
+    (is (not (ingest/due? src off-window)) "the minute is not one of its windows")
+    (is (ingest/poll? src off-window nil))
+    (is (not (ingest/poll? src off-window {:failing {:error "x"}})) "a failed first poll waits for its window")
+    (is (not (ingest/poll? src off-window {:seen {} :snapshot-at "t"})))))
+
 ;; --- mail
 
 (deftest an-outsiders-mail-becomes-a-memo-from-outside

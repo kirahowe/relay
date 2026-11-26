@@ -1305,6 +1305,12 @@
       (core/reject! :invalid "Read at most a year of your calendar at a time."))
     {:from from* :to to*}))
 
+(defn- unread-text
+  "What a calendar or reminders tool says of a source relay has not read
+  yet: relay reads a new source at its next tick, within a minute."
+  [n]
+  (str "relay has not read " n " yet, so nothing from it is known. relay reads a new source within a minute; try again then."))
+
 (defn calendar-text
   "What your_calendar shows: the events of the snapshots of `sources`
   ([[name source] ...]) that overlap the span, soonest first, with where
@@ -1314,8 +1320,7 @@
         shown (fn [[n src]]
                 (let [{:keys [snapshot snapshot-at]} (core/ingest-record state n)]
                   (if (nil? snapshot-at)
-                    {:name n :none (str "relay has not read " n " yet. It reads it every "
-                                        (ingest/every-minutes src) " minutes.")}
+                    {:name n :none (unread-text n)}
                     {:name n :at snapshot-at
                      :events (for [d snapshot
                                    :let [e (ics-feed/data->event d)
@@ -1326,6 +1331,7 @@
                                                 (.isAfter ^Instant en ^Instant from)))]
                                [s e])})))
         parts (map shown sources)
+        read? (some :at parts)
         all (sort-by first (mapcat :events parts))
         local (fn [t] (.format (.atZone ^Instant t zone) (DateTimeFormatter/ofPattern "yyyy-MM-dd HH:mm")))]
     (str/join "\n"
@@ -1333,10 +1339,13 @@
                (for [{:keys [name at none]} parts]
                  (or none (str "Source " name " was read at " (local (core/inst at)) " (your time); relay reads about "
                                (.toDays eventkit/look-ahead) " days ahead.")))
-               [(str "Your calendar from " (local from) " to " (local to) ":")]
-               (if (empty? all)
-                 ["No events."]
-                 (for [[_ e] all] (str "- " (str/replace (ics-feed/event-text e zone) "\n" "\n  "))))))))
+               ;; With nothing read yet there are no events to report, and
+               ;; "No events" would read as an empty calendar.
+               (when read?
+                 (cons (str "Your calendar from " (local from) " to " (local to) ":")
+                       (if (empty? all)
+                         ["No events."]
+                         (for [[_ e] all] (str "- " (str/replace (ics-feed/event-text e zone) "\n" "\n  "))))))))))
 
 (def your-calendar-tool
   "`your_calendar`, for the role an :ics or :apple-calendar source reports
@@ -1389,8 +1398,7 @@
                                                (not include_done) (remove :completed)))]]
                            {:shown shown
                             :text (cond
-                                    (nil? snapshot-at) (str "relay has not read " n " yet. It reads it every "
-                                                            (ingest/every-minutes src) " minutes.")
+                                    (nil? snapshot-at) (unread-text n)
                                     (empty? lists) (str "relay does not use a list called " (pr-str list) ". It uses "
                                                         (str/join ", " (map pr-str (:lists src))) ".")
                                     :else (eventkit/reminders-text lists shown))})

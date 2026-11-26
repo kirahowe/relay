@@ -352,7 +352,10 @@
                  ing
                  (let [inode (rcs (:vi ing))
                        ics (reduce (fn [cs k] (apply-kind cs k (get want k))) (vec (n/children inode)) [:calendar :reminders])]
-                   (assoc rcs (:vi ing) (with-children inode ics)))
+                   ;; A section this edit left with nothing in it, not
+                   ;; even a comment, is written {} rather than as its old
+                   ;; lines.
+                   (assoc rcs (:vi ing) (if (and (not= ics (vec (n/children inode))) (every? #(or (ws? %) (nl? %)) ics)) (n/map-node []) (with-children inode ics))))
                  (seq wants)
                  (add-entry-before-last rcs (n/keyword-node :ingest) (section (str root-indent "  ")) root-indent)
                  :else rcs)]

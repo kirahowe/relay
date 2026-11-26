@@ -248,3 +248,18 @@
         new (e/edit text {:calendar {:to "steward"} :reminders {:lists ["A"] :to "steward"}})]
     (is (re-find #"(?m)^\s+\"mac-calendar\" \{" new) new)
     (is (re-find #"(?m)^\s+\"mac-reminders\" \{" new) new)))
+
+(deftest turning-off-the-only-sources-leaves-an-empty-ingest-on-one-line
+  ;; relay#490: Turn off left ":ingest {" and a lone "}", and the review
+  ;; showed the "}" as an added line.
+  (let [text "{:format 1\n :ingest {}\n :timezone \"UTC\"}\n"
+        on (e/edit text {:calendar {:to "steward"} :reminders {:lists ["A"] :to "steward"}})
+        off (e/edit on {})]
+    (is (= text off) off)
+    (is (= [" :ingest {}"] (:added (changed on off))) off)))
+
+(deftest a-comment-keeps-an-emptied-ingest-open
+  (let [text "{:format 1\n :ingest {;; sources go here\n          \"mac-calendar\" {:kind :apple-calendar :to \"steward\"}}\n :timezone \"UTC\"}\n"
+        off (e/edit text {})]
+    (is (str/includes? off ";; sources go here") off)
+    (is (= {} (:ingest (edn/read-string off))))))

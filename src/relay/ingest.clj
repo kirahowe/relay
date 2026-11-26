@@ -252,6 +252,16 @@
   [src ^Instant now]
   (zero? (mod (quot (.getEpochSecond now) 60) (every-minutes src))))
 
+(defn poll?
+  "Whether the tick at `now` polls a source whose ingest record is
+  `record` (nil when relay has never recorded a poll of it): when it is
+  due, and at the first tick after it is added, so a source turned on
+  in /setup is read within a minute rather than at its next multiple. A
+  first poll that fails leaves a record, so a source that keeps failing
+  waits for its interval."
+  [src ^Instant now record]
+  (or (nil? record) (due? src now)))
+
 (defn timeout-seconds [src] (or (:timeout-seconds src) 60))
 
 ;; --- who the operator and the agent are, from the email channels

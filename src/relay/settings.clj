@@ -153,12 +153,19 @@
   [{:keys [roles main-role]}]
   (first (filter #(= main-role (:id %)) (eligible-roles roles))))
 
+(defn- who
+  "The main role's title, for the screens' text."
+  [loaded]
+  (if-let [r (main-role-of loaded)] (role-title r) "Your main role"))
+
+(def ^:private no-main-role
+  "relay can't turn this on, because your main role is missing or can read the web. To turn it on, edit relay.edn as the README describes under Calendar and Reminders on your Mac.")
+
 (defn- permission-lines [loaded]
-  [(if-let [r (main-role-of loaded)]
-     (str (role-title r) ", your main role, gets access to the calendars and reminder lists that you choose.")
-     "Your main role is missing or can read the web, so relay can't give it this access.")
-   "Event invitations can contain text from other people, so relay treats everything it reads from your calendars as untrusted."
-   "In the reminder lists that you choose, the role can read, add, edit, complete, and reopen reminders. It can't delete them."])
+  (if (main-role-of loaded)
+    [(str (who loaded) ", your main role, gets access to the calendars and reminder lists that you choose.")
+     (str (who loaded) " can read, add, edit, complete, and reopen reminders in those lists. It can't delete them.")]
+    [no-main-role]))
 
 (defn- access-problem-lines
   "What is missing, as the eventkit tool said it."
@@ -210,7 +217,7 @@
 (defn- yes-no-line [{:keys [draft]}]
   (if (:enable? draft)
     "When you choose Apply, relay saves relay.edn and starts using the new setting. You don't need to restart relay."
-    "When you choose Apply, relay removes the Calendar and Reminders sources from relay.edn. Nothing changes in the Calendar or Reminders apps."))
+    "When you choose Apply, relay stops reading your calendars and reminders. Nothing changes in the Calendar or Reminders apps."))
 
 (defn screen
   "What a client draws for a state, as JSON-ready data with string keys,
@@ -229,7 +236,7 @@
         :error (plain "error" "Can't open settings" [(outside (:why state))] {"kind" "continue"})
         :list
         (plain "list" "Settings"
-               ["Choose what relay can access. Only you can change these settings. Roles can't."]
+               ["Choose what relay can access. Only you can change these settings."]
                (choice (concat (for [{:keys [id label]} (items loaded)] (opt id label))
                                [(opt "close" "Close")])
                        "apple"))
@@ -253,7 +260,7 @@
                (choice [(opt "retry" "Try again") (opt "back" "Back")] "retry"))
         :apple-calendars
         (plain "apple-calendars" "Choose calendars"
-               (cond-> ["Select the calendars that the role can read. If you select all of them, relay also reads calendars that you add later."
+               (cond-> [(str "Select the calendars that " (who loaded) " can read. If you select all of them, relay also reads calendars that you add later.")
                         "To leave out your calendars, clear every option."]
                  (empty? (:calendars choices)) (conj "relay didn't find any calendars on this Mac."))
                {"kind" "multi"
@@ -261,8 +268,8 @@
                 "defaults" (vec (:calendar-defaults draft))})
         :apple-lists
         (plain "apple-lists" "Choose reminder lists"
-               (cond-> ["Select only lists that you don't share. The role can add and change reminders in every list that you select, and anyone who shares a list sees those changes. relay can't tell whether an iCloud list is shared."
-                        "To leave out your reminders, clear every option."]
+               (cond-> [(str "Select the reminder lists that " (who loaded) " can use. Select only lists that you don't share: " (who loaded) " can add and change reminders in them, and anyone who shares a list sees those changes. relay can't tell whether an iCloud list is shared.")
+                        "To leave out your reminders, clear every option. To turn off access, clear every calendar and every list."]
                  (empty? (:lists choices)) (conj "relay didn't find any reminder lists on this Mac."))
                {"kind" "multi"
                 "options" (vec (map-indexed (fn [i t] (opt (str i) (outside t))) (:lists choices)))
@@ -271,7 +278,7 @@
         (let [{:keys [diff refusal same? too-large]} review
               blocked? (boolean (or refusal same? too-large))]
           (plain "review" "Review changes"
-                 (concat ["relay will make these changes to relay.edn:"]
+                 (concat ["Apply makes these changes to relay.edn:"]
                          (cond too-large [(str "  (more than " max-diff-lines " lines)")]
                                same? ["  (none: relay.edn already has this setting)"]
                                :else (map outside diff))
@@ -343,14 +350,22 @@
                                                :refusal (or (ex-message e) "relay can't make this change")})}
            problem (assoc :problem problem)))))))
 
+(defn- counted [n one many]
+  (str n " " (if (= 1 n) one many)))
+
 (defn- done-lines [roles draft]
   (if (:enable? draft)
-    (let [who (role-label roles (:role draft))]
-      [(str "Calendar and Reminders are on for " who ".")
-       (str who " gets the calendar and reminder tools in its next conversation. Conversations that are already open keep their current tools.")
-       "relay reads your calendars and reminders again every few minutes."])
+    (let [who (role-label roles (:role draft))
+          {:keys [calendars lists all-calendars]} draft
+          cals (cond (empty? calendars) "no calendars"
+                     (= (set calendars) (set all-calendars)) "all your calendars"
+                     :else (counted (count calendars) "calendar" "calendars"))]
+      [(str "Calendar and Reminders are on for " who ". " who " can use " cals " and "
+            (if (empty? lists) "no reminder lists" (counted (count lists) "reminder list" "reminder lists")) ".")
+       "relay reads them within a minute, and then every few minutes."
+       (str who " gets the calendar and reminder tools in its next conversation. To use them now, end the current conversation and start a new one.")])
     ["Calendar and Reminders are off."
-     "relay stops reading your calendars and reminders. Roles lose the calendar and reminder tools in their next conversation. Nothing changed in the Calendar or Reminders apps."]))
+     "Roles can no longer use your calendars or reminders, including in conversations that are already open. Nothing changed in the Calendar or Reminders apps."]))
 
 ;; --- answering
 
@@ -381,22 +396,27 @@
                         (if-let [r (main-role-of loaded)]
                           {:state (assoc state :draft {:enable? true :role (:id r)})
                            :effect {:effect :access :bin (bin-of state)}}
-                          (refuse "Your main role is missing or can read the web, so relay can't give it this access.")))
+                          (refuse no-main-role)))
                  (refuse "Choose one of the options."))
         :apple-access (case value
                         "retry" {:state state :effect {:effect :access :bin (bin-of state)}}
                         "back" {:state (-> state (at :apple) (dissoc :draft))}
                         (refuse "Choose one of the options."))
         :apple-calendars (if-let [titles (positions (:calendars (:choices state)) value)]
-                           {:state (-> state (at :apple-lists) (assoc-in [:draft :calendars] titles))}
+                           {:state (-> state (at :apple-lists)
+                                       (update :draft assoc :calendars titles :calendar-defaults (vec value)))}
                            (refuse "Select only calendars from the list."))
         :apple-lists (if-let [titles (positions (:lists (:choices state)) value)]
-                       (if (and (empty? titles) (empty? (get-in state [:draft :calendars])))
-                         (refuse "Select at least one calendar or reminder list. To turn off access, go back and choose Turn off.")
-                         (go-review (assoc-in state [:draft :lists] titles)))
+                       ;; Nothing selected at all is turning access off,
+                       ;; reviewed like Turn off.
+                       (go-review (update state :draft assoc :lists titles :list-defaults (vec value)
+                                          :enable? (boolean (or (seq titles) (seq (get-in state [:draft :calendars]))))))
                        (refuse "Select only reminder lists from the list."))
         :review (case value
-                  "back" {:state (at state :apple)}
+                  ;; Back to the selections, as they were made, when
+                  ;; there were any; Turn off's review goes back to where
+                  ;; it was chosen.
+                  "back" {:state (if (:choices state) (at state :apple-calendars) (at state :apple))}
                   "apply" (let [{:keys [refusal same? too-large text]} (:review state)]
                             (if (or refusal same? too-large)
                               (refuse "There are no changes to apply.")

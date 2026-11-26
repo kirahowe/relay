@@ -250,7 +250,10 @@
          (fn [{:keys [sys]}]
            (let [w (wake! sys)]
              (testing "nothing is known until the first read"
-               (is (str/includes? (:ok (call sys w "your_calendar" {} [])) "has not read mac yet")))
+               (let [r (:ok (call sys w "your_calendar" {} []))]
+                 (is (str/includes? r "has not read mac yet") r)
+                 ;; relay#490: "No events." here read as an empty calendar.
+                 (is (not (str/includes? r "No events")) r)))
              (ingest-run/poll! sys "mac")
              (ingest-run/poll! sys "rem")
              (testing "the calendar over a span, labelled as outside text and where from"

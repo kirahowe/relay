@@ -556,7 +556,8 @@ the others, with no approval.
 
 Each source is polled every `:every-minutes` (5 for mail, 15 for
 GitHub, 60 for an ICS feed, 15 for Apple Calendar, 5 for Apple Reminders),
-at the minutes that are a multiple of it.
+at the minutes that are a multiple of it. A source that relay has never
+polled is polled at the next tick, so a new source is read within a minute.
 `relay poll [<source>]` checks now and says what came in. No redirect is
 followed, and plain `pop3://` or `http://` is taken only to this
 machine. A source that keeps failing for `:outage-patience-minutes`
@@ -611,10 +612,13 @@ To turn on access, use `/setup` in relay-tui:
    every option, press `a`.
 1. Review the changes to relay.edn, and then choose **Apply**.
 
-relay starts using the new setting right away. You don't need to restart
-relay or use a terminal. To turn off access, open `/setup` again and
-choose **Turn off**. Only you can change these settings. A role can
-suggest a change, but it can't make one.
+relay starts using the new setting right away and reads your calendars
+and reminders within a minute. You don't need to restart relay or use a
+terminal. The steward gets its calendar and reminder tools in its next
+conversation. To turn off access, open `/setup` again and choose **Turn
+off**, or clear every calendar and every list. Turning off takes the
+tools away at once, even in an open conversation. Only you can change
+these settings. A role can suggest a change, but it can't make one.
 
 `/setup` edits relay.edn in place and keeps your comments. It adds one
 source of each kind, named `mac-calendar` and `mac-reminders`, or
