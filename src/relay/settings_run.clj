@@ -94,12 +94,14 @@
   (try
     (case effect
       :load (do-load env)
+      :check (if-let [why ((:validate env) (:text e))] {:problem why} {})
       :access (do-access env (:bin e))
       :choices (do-choices env (:bin e))
       :apply (do-apply env e))
     (catch Throwable _
       (case effect
         :load {:problem "relay could not read its settings."}
+        :check {:problem "relay could not check that change."}
         :access {:error "relay could not ask macOS."}
         :choices {:problem "relay could not read your calendars and reminder lists."}
         :apply {:problem "relay could not apply that change. Nothing was changed."}))))

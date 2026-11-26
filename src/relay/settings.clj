@@ -27,9 +27,7 @@
   from EventKit, where a shared calendar's owner wrote them, and from
   roles, so each goes through relay.text/safe-line, and the answers to
   the screens that list them are positions, never the titles."
-  (:require [clojure.edn :as edn]
-            [clojure.string :as str]
-            [relay.config :as config]
+  (:require [clojure.string :as str]
             [relay.settings-edit :as edit]
             [relay.text :as text])
   (:import (java.security MessageDigest)))
@@ -311,26 +309,36 @@
     (seq lists) (assoc :reminders {:lists (vec lists) :to role})))
 
 (defn- build-review
-  "The review of the draft against the loaded text: {:text :diff :refusal
-  :same?}. relay's own reading of the settings (config/resolve-config)
-  refuses what it would refuse at load, such as a role that edits files
-  also reading outside text."
+  "The review of the draft against the loaded text: {:text :diff
+  :too-large :same? :want}. Whether relay would accept the new text is
+  not decided here: relay's whole loading (config/config-from-text)
+  expands paths and reads connection files, so the shell checks it, as
+  the :check effect, and settle records its :refusal."
   [state]
   (let [{:keys [text]} (:loaded state)
         want (if (get-in state [:draft :enable?]) (want-of (:draft state)) {})
         new (edit/edit text want)
-        refusal (try (config/resolve-config (edn/read-string new)) nil
-                     (catch Exception e (or (ex-message e) "relay would not accept it")))]
-    (let [diff (diff-lines text new)
-          big? (> (count (remove #{"  ..."} diff)) max-diff-lines)]
-      {:text new :diff (if big? [] diff) :too-large big? :refusal refusal :same? (= text new) :want want})))
+        diff (diff-lines text new)
+        big? (> (count (remove #{"  ..."} diff)) max-diff-lines)]
+    {:text new :diff (if big? [] diff) :too-large big? :same? (= text new) :want want}))
 
-(defn- go-review [state]
-  (let [state (at state :review)
-        review (try (build-review state)
-                    (catch Exception e {:text (get-in state [:loaded :text]) :diff [] :same? false
-                                        :refusal (or (ex-message e) "relay cannot make that change")}))]
-    {:state (assoc state :review review)}))
+(defn- go-review
+  "On to the review. `problem`, when given, is said on the review screen
+  once the check is back (an effect's answer carries no problem of its
+  own through the hub)."
+  ([state] (go-review state nil))
+  ([state problem]
+   (let [state (at state :review)]
+     (try
+       (let [review (build-review state)
+             state (assoc state :review (cond-> review problem (assoc :say problem)))]
+         (if (or (:same? review) (:too-large review))
+           (cond-> {:state state} problem (assoc :problem problem))
+           {:state state :effect {:effect :check :text (:text review)}}))
+       (catch Exception e
+         (cond-> {:state (assoc state :review {:text (get-in state [:loaded :text]) :diff [] :same? false
+                                               :refusal (or (ex-message e) "relay cannot make that change")})}
+           problem (assoc :problem problem)))))))
 
 (defn- done-lines [roles draft]
   (if (:enable? draft)
@@ -406,12 +414,16 @@
 
 (defn settle
   "Carries on from an effect's result, which the shell got by doing it.
-  Results: :load {:text :hash :roles :main-role} or {:problem s};
+  Results: :check {} or {:problem s} (relay would refuse the text);
+  :load {:text :hash :roles :main-role} or {:problem s};
   :access {:calendar :reminders} or {:error s}; :choices {:calendars
   :lists} (titles) or {:problem s}; :apply {:ok true :hash h
   :reload-problem s}, {:stale true :load {...}} or {:problem s}."
   [state {:keys [effect]} result]
   (case effect
+    :check (let [say (get-in state [:review :say])]
+             (cond-> {:state (update state :review #(-> % (assoc :refusal (:problem result)) (dissoc :say)))}
+               say (assoc :problem say)))
     :load (if (:problem result)
             {:state (assoc (at state :error) :why (:problem result))}
             {:state (-> state (at :list) (assoc :loaded (load-facts (select-keys result [:text :hash :roles :main-role]))))})
@@ -440,7 +452,7 @@
                    state (assoc state :loaded loaded)]
                (if (:unsafe (:facts loaded))
                  {:state (-> state (at :apple) (dissoc :draft)) :problem "relay.edn changed since you reviewed this, and now needs a hand edit."}
-                 (assoc (go-review state) :problem "relay.edn changed since you reviewed this. Review it again.")))
+                 (go-review state "relay.edn changed since you reviewed this. Review it again.")))
              (:problem result) {:state state :problem (:problem result)}
              :else
              (let [loaded (load-facts (assoc (:loaded state) :text (get-in state [:review :text]) :hash (:hash result)))

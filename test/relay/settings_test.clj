@@ -332,3 +332,20 @@
                 r (run/answer env state "review" "apply")]
             (is (some? (:problem r)))
             (is (= text (slurp (str dir "/relay.edn"))))))))))
+
+(deftest the-review-checks-with-relays-whole-loading-so-a-home-path-is-not-refused
+  ;; Codex round 2: the review once ran resolve-config on the raw text,
+  ;; without the ~ expansion load-config does, so a mount written as
+  ;; ~/Documents (which relay loads) refused every change.
+  (let [text (pr-str (-> (edn/read-string rendered)
+                         (assoc :house {:mounts ["~/Documents"]})
+                         (assoc-in [:grants "steward" :shell] true)))]
+    (with-dir text
+      (fn [dir]
+        (is (map? (config/config-from-text dir text)) "relay itself loads this file")
+        (let [env (env* dir)
+              {:keys [screens state]} (walk env (opened env) [["list" "apple"] ["apple" "on"] ["apple-role" "steward"]
+                                                              ["apple-calendars" ["0"]] ["apple-lists" []]])
+              review (last screens)]
+          (is (= ["apply" "back"] (options review)) (pr-str (get review "problem")))
+          (is (= "apple-done" (get (last (:screens (walk env state [["review" "apply"]]))) "step"))))))))
