@@ -4,3 +4,4 @@ Keep track of something on a page, like job applications or books to read.
 Get a morning briefing from your calendar.
 Research something on the web.
 Work on a spreadsheet.
+Type /setup to choose what relay may use, such as your calendar and reminders.

@@ -256,7 +256,8 @@
     (is (some #(str/includes? % "page") lines))
     (is (some #(str/includes? % "calendar") lines))
     (is (some #(str/includes? % "web") lines))
-    (is (some #(str/includes? % "spreadsheet") lines))))
+    (is (some #(str/includes? % "spreadsheet") lines))
+    (is (some #(str/includes? % "/setup") lines) "the bare first screen has no Settings line, so it names /setup")))
 
 ;; --- the files (a real temp directory, stand-in service)
 
