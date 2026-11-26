@@ -32,9 +32,11 @@
             [relay.hub :as hub]
             [relay.ics :as ics]
             [relay.inbound :as inbound]
+            [relay.live-config :as live-config]
             [relay.edits :as edits]
             [relay.ready :as ready]
             [relay.roster :as roster]
+            [relay.settings-run :as settings-run]
             [relay.thread-files :as thread-files]
             [relay.threads :as threads]
             [relay.websocket :as ws]
@@ -160,14 +162,22 @@
   []
   (firstrun/welcome-lines (some-> (io/resource "welcome.txt") slurp)))
 
-(defn- engine [sys mode & [{:keys [capacity max-conns spawn!] :or {capacity event-capacity max-conns max-connections}}]]
-  {:sys sys :mode mode :spawn! spawn! :q (LinkedBlockingQueue. (int capacity)) :max-conns max-conns
+(defn- engine [sys mode & [{:keys [capacity max-conns spawn! settings-env] :or {capacity event-capacity max-conns max-connections}}]]
+  {:sys sys :live (live-config/open sys) :mode mode :spawn! spawn! :settings-env settings-env :q (LinkedBlockingQueue. (int capacity)) :max-conns max-conns
    ;; What the loop thread itself raises (a connection it gave up on)
    ;; goes here, so the loop never waits on its own full queue.
    :own (LinkedBlockingQueue.) :loop-thread (atom nil)
    :hub (atom (hub/hub {:mode mode :welcome (welcome-lines) :timezone (some-> (:timezone (:config sys)) ready/zone-name)
                       :main-role (when (map? (:config sys)) (config/main-role (:config sys)))})) :conns (atom {}) :convs (atom {}) :next-conn (atom 0)
    :closed-any (atom false)})
+
+(defn- live-sys
+  "The engine's system with relay.edn as it is now (relay.live-config): a
+  change to the file, by hand or from /setup, reaches everything that
+  asks here, with no restart. The WebSocket listener's settings are read
+  once, when it starts."
+  [{:keys [sys live]}]
+  (assoc sys :config (live-config/current live (:data-dir sys))))
 
 (defn- enqueue!
   "Puts an event on the hub's queue, waiting while it is full."
@@ -190,10 +200,14 @@
                   (.put q line))))
      :taken! (fn [n] (swap! backlog - n))}))
 
-(defn- roster-event [{:keys [sys]}]
-  (let [state (inbound/current-state sys)
+(defn- roster-event [eng]
+  (let [sys (live-sys eng)
+        state (inbound/current-state sys)
         now ((:clock sys))]
     {:event :log-changed :state state :now now
+     ;; Both follow relay.edn when it changes under the running service.
+     :timezone (some-> (get-in sys [:config :timezone]) ready/zone-name)
+     :main-role (when (map? (:config sys)) (config/main-role (:config sys)))
      :roster (roster/roster state (:config sys) now)
      :threads (threads/threads state now)}))
 
@@ -240,16 +254,16 @@
   (daemon (str "relay-thread-read-" rid)
           (fn []
             (enqueue! eng (merge {:event :thread-read-result :rid rid :thread id}
-                                 (read-thread-result (:sys eng) id))))))
+                                 (read-thread-result (live-sys eng) id))))))
 
 (defn- name-thread!
   "Names a conversation on a thread of its own: it is a model call, which
   the hub's loop never waits for. The name lands in the log, and the hub
   sees it as any change to the log."
-  [{:keys [sys]} wake]
+  [eng wake]
   (daemon (str "relay-naming-" wake)
           (fn []
-            (try (thread-files/name-conversation! sys wake)
+            (try (thread-files/name-conversation! (live-sys eng) wake)
                  (catch Exception e
                    (binding [*out* *err*]
                      (println "relay could not name conversation" wake ":" (or (ex-message e) (str (class e))))))))))
@@ -261,10 +275,39 @@
   tick runs. The wake is another process, detached, that relay wake runs:
   nothing new in how a wake starts. A tick that comes first finds the role
   busy, and the other way round."
-  [{:keys [sys spawn!]} role]
-  (let [state (inbound/current-state sys)]
+  [{:keys [spawn!] :as eng} role]
+  (let [sys (live-sys eng)
+        state (inbound/current-state sys)]
     (when (some #{role} (core/roles-to-wake state (:config sys) ((:clock sys))))
       ((or spawn! dispatch/spawn-wake!) sys role))))
+
+(defn- settings-env
+  "What /setup acts on: this engine's data directory and roles, the real
+  EventKit tool, and a reload of relay.edn that the service itself makes
+  after a write. A test gives its own as :settings-env."
+  [eng]
+  (or (:settings-env eng)
+      (let [data-dir (:data-dir (:sys eng))]
+        (settings-run/real-env
+         {:data-dir data-dir
+          :roles (fn []
+                   (let [sys (live-sys eng)
+                         state (inbound/current-state sys)]
+                     (vec (for [e (roster/roster state (:config sys) ((:clock sys)))]
+                            {:id (:id e) :title (:title e) :labels (:labels e) :public? (not= :house (:reach e))}))))
+          :main-role #(config/main-role (:config (live-sys eng)))
+          :reload! #(live-config/reload! (:live eng) data-dir)}))))
+
+(defn- settings!
+  "Does one effect of /setup on a thread of its own: it may wait on a
+  person (macOS asking for access), and the hub's loop never waits for
+  that. The result comes back to the hub as :settings-result."
+  [eng rid effect]
+  (let [env (settings-env eng)]
+    (daemon (str "relay-settings-" rid)
+            (fn []
+              (enqueue! eng {:event :settings-result :rid rid :effect effect
+                             :result (settings-run/perform env effect)})))))
 
 (defn- carry-out!
   "Carries out one effect. Returns the event it leads to at once, if any."
@@ -272,12 +315,13 @@
   (case effect
     :write (do (when-let [c (get @(:conns eng) (:conn f))] ((:send! c) (:line f))) nil)
     :send (do (when-let [c (get @(:convs eng) (:role f))] ((:send! c) (:line f))) nil)
-    :submit (merge {:event :submit-result} (submit-result (:sys eng) (:command f) (:with-state f)))
-    :undo (merge {:event :submit-result} (undo-result (:sys eng) (:move f)))
+    :submit (merge {:event :submit-result} (submit-result (live-sys eng) (:command f) (:with-state f)))
+    :undo (merge {:event :submit-result} (undo-result (live-sys eng) (:move f)))
     :warn (do (binding [*out* *err*] (println (:text f))) nil)
     :start (do (start-conversation! eng (:conv f) (:role f) nil) nil)
     :name-thread (do (name-thread! eng (:wake f)) nil)
     :read-thread (do (read-thread! eng (:thread f) (:rid f)) nil)
+    :settings (do (settings! eng (:rid f) (:settings-effect f)) nil)
     :wake (do (wake-now! eng (:role f)) nil)
     :stop (do (when-let [c (get @(:convs eng) (:role f))] ((:stop! c))) nil)))
 
@@ -347,8 +391,9 @@
   :conversation-failed when it never started. `started` is delivered
   {:wake} once it runs, or {:error} when it could not start; the
   conversation's result once it has ended is in the returned promise."
-  [{:keys [sys] :as eng} key role started]
-  (let [q (LinkedBlockingQueue.)
+  [eng key role started]
+  (let [sys (live-sys eng)
+        q (LinkedBlockingQueue.)
         result (promise)
         ran (atom false)
         ;; The proxy's own stop: it closes the agent's stdin and kills the
@@ -463,9 +508,10 @@
 
 (defn- calendar-feed
   "The agent's calendar as iCalendar text, from the log as it is now."
-  [{:keys [sys]}]
-  (ics/render {:now ((:clock sys)) :events (core/calendar-feed (inbound/current-state sys))
-               :calendar-name (config/calendar-name (:config sys))}))
+  [eng]
+  (let [sys (live-sys eng)]
+    (ics/render {:now ((:clock sys)) :events (core/calendar-feed (inbound/current-state sys))
+                 :calendar-name (config/calendar-name (:config sys))})))
 
 (defn- websocket-connection!
   "Serves one TCP connection to the WebSocket listener: the request, the

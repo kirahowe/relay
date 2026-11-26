@@ -63,11 +63,15 @@
     :submit-result      {:ok :changed :state | :rejection :message}
                                             the result of the oldest submit
                                             not yet answered
+    :settings-result    {:rid :effect :result}
+                                            what /setup's effect found (the
+                                            :settings effect), off the hub's
+                                            loop
     :thread-read-result {:rid :thread :ok :entries | :rejection :message}
                                             a thread's transcript has been
                                             read (the :read-thread effect),
                                             off the hub's loop
-    :log-changed        {:roster :threads :state :now}
+    :log-changed        {:roster :threads :state :now :timezone :main-role}
                                             relay.roster/roster, relay.threads/
                                             threads and the core state, now
     :tick               {:now}              time passes: retry what failed,
@@ -89,6 +93,12 @@
     :read-thread {:thread :rid}    read a thread's transcript
                                    (relay.threads/entries); its result is
                                    a :thread-read-result for the request
+                                   :rid, whenever it is ready
+    :settings {:conn :rid :settings-effect}
+                                   something /setup needs done (relay.
+                                   settings-run/perform): read relay.edn,
+                                   ask macOS, write relay.edn. Its result
+                                   is a :settings-result for the request
                                    :rid, whenever it is ready
     :wake    {:role}               start a dispatched wake of the role now,
                                    if it has work waiting (a press)
@@ -115,6 +125,7 @@
             [relay.ready :as ready]
             [relay.refs :as refs]
             [relay.roster :as roster]
+            [relay.settings :as settings]
             [relay.text :as text]
             [relay.threads :as threads]
             [relay.workspace :as workspace]))
@@ -564,6 +575,62 @@
       ;; and the answer says what changed.
       (let [{:keys [value notes]} (text/sanitize-input (:args command))]
         (submit h (assoc command :args value) {:kind :reply :rid rid :notes notes})))))
+
+
+;; --- /setup: the operator's settings
+;;
+;; Two methods on a client's connection, never a role's: _relay/settings
+;; starts the flow and _relay/settings/answer answers its screen
+;; (relay.settings). Nothing that comes from a conversation reaches them:
+;; an agent's own `_relay/` lines are dropped (agent-line), and no tool,
+;; card op or page op names them. The flow's state is the connection's
+;; and goes with it.
+
+(defn- settings-advance
+  "Stores what the settings flow returned for the connection and answers
+  the request with the screen, or waits for the effect it asks for."
+  [h cid rid {:keys [state problem effect]}]
+  (let [h (assoc-in h [:conns cid :settings] state)]
+    (if effect
+      (-> (update-record h rid :state :settings)
+          (fx {:effect :settings :conn cid :rid rid :settings-effect effect}))
+      (answer h rid (settings/screen state problem)))))
+
+(defn- settings-busy? [h cid]
+  (boolean (seq (records h #(and (= cid (:conn %)) (= :settings (:state %)))))))
+
+(defn- settings-request [h rid msg]
+  (let [cid (:conn (record h rid))
+        params (get msg "params")
+        start? (= "_relay/settings" (get msg "method"))]
+    (cond
+      (and (some? params) (not (map? params)))
+      (refuse h rid -32602 "relay's settings methods take their parameters as an object.")
+      (and start? (seq params))
+      (refuse h rid -32602 "_relay/settings takes no parameters.")
+      (and (not start?)
+           (not (and (= #{"step" "value"} (set (keys params)))
+                     (string? (get params "step"))
+                     (let [v (get params "value")]
+                       (or (string? v) (and (vector? v) (every? string? v)))))))
+      (refuse h rid -32602 "_relay/settings/answer takes a step and a value: a text, or a list of texts.")
+      (settings-busy? h cid)
+      (refuse h rid -32000 "relay is still working on the last settings step. Try again in a moment.")
+      start? (settings-advance h cid rid (settings/start))
+      (nil? (get-in h [:conns cid :settings]))
+      (refuse h rid -32000 "Settings are not open. Ask _relay/settings first.")
+      :else (settings-advance h cid rid (settings/submit (get-in h [:conns cid :settings])
+                                                         (get params "step") (get params "value"))))))
+
+(defn- settings-result
+  "An effect of /setup finished: carry the flow on. A connection that went
+  away meanwhile has nothing to hear it."
+  [h {:keys [rid effect result]}]
+  (let [{:keys [conn state]} (record h rid)
+        st (get-in h [:conns conn :settings])]
+    (if (and conn st (= :settings state))
+      (settings-advance h conn rid (settings/settle st effect result))
+      h)))
 
 (defn- undo-request
   "_relay/undo: the operator undoes a file move. relay's shell runs the
@@ -1156,6 +1223,7 @@
       "_relay/messages" (messages-request h rid msg)
       "_relay/ready" (ready-request h rid msg)
       "_relay/reply" (reply-request h rid msg)
+      ("_relay/settings" "_relay/settings/answer") (settings-request h rid msg)
       "_relay/undo" (undo-request h rid msg)
       "_relay/messages/act" (messages-act h rid msg)
       "_relay/links" (links-request h rid msg)
@@ -1648,9 +1716,11 @@
             :conversation-gone (end-conversation h (:role e))
             :submit-result (submit-result h e)
             :thread-read-result (thread-read-result h e)
+            :settings-result (settings-result h e)
             :log-changed
             (as-> h h
-              (assoc h :roster (vec (:roster e)) :threads (vec (:threads e)) :now (or (:now e) (:now h)))
+              (assoc h :roster (vec (:roster e)) :threads (vec (:threads e)) :now (or (:now e) (:now h))
+                :timezone (or (:timezone e) (:timezone h)) :main-role (or (:main-role e) (:main-role h)))
               (take-state h (:state e))
               (board-changes h)
               (messages-changes h)
