@@ -8,6 +8,7 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [484](484-route-relay-tui-events-through-handlers-on-their-types.md) | Route relay-tui events through handlers on their types, denying by default | chore | P1 |
+| [494](494-walks-what-kira-checks-by-hand-checked-by-the-gate.md) | Walks: what Kira checks by hand, checked by the gate | feature | P1 |
 | [458](458-decide-whether-the-first-screen-types-into-the-prompt.md) | Decide whether the first screen types into the prompt | feature | P2 |
 | [464](464-decide-how-first-run-handles-a-keychain-key-that-already.md) | Decide how first run handles a keychain key that already exists | feature | P2 |
 | [465](465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md) | Decide whether a bare relay with a keychain key but no relay.edn is blocked | feature | P2 |
