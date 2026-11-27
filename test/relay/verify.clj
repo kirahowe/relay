@@ -14,12 +14,14 @@
 
 Runs, in order: agentloop, relay-tui and webtool's own tests and builds,
 a check that relay-tui draws from relay's own A2UI catalog and fixtures, relay's tests
-(the mock scenarios among them), the fuzz of link breaking and the pentests. With
+(the mock scenarios among them), relay's walks through the whole stack, the fuzz of
+link breaking and the pentests. With
 --live it also runs the behaviour evals against the real model, which costs a little.
 
   --agentloop-dir <dir>  agentloop checkout (default ../agentloop)
   --relay-tui-dir <dir>  relay-tui checkout (default ../relay-tui)
   --webtool-dir <dir>    webtool checkout (default ../webtool)
+  --factory-dir <dir>    factory checkout, for the walk driver (default ../factory)
   --only <a,b>           run only these steps, by id
   --skip <a,b>           leave these steps out, by id
   --live                 also run bb eval --live
@@ -27,7 +29,7 @@ a check that relay-tui draws from relay's own A2UI catalog and fixtures, relay's
   --list                 list the steps and exit")
 
 (def ^:private flags-with-values
-  #{"--agentloop-dir" "--relay-tui-dir" "--webtool-dir" "--only" "--skip" "--max-cost"})
+  #{"--agentloop-dir" "--relay-tui-dir" "--webtool-dir" "--factory-dir" "--only" "--skip" "--max-cost"})
 
 (defn parse-args
   "Options from the command line, or {:error msg}."
@@ -53,11 +55,12 @@ a check that relay-tui draws from relay's own A2UI catalog and fixtures, relay's
         al (sib :agentloop-dir "agentloop")
         tui (sib :relay-tui-dir "relay-tui")
         wt (sib :webtool-dir "webtool")
+        factory (sib :factory-dir "factory")
         al-bin (str (fs/path al "bin" "agentloop"))
         steps [{:id "agentloop" :what "agentloop's tests, then its build" :dir al
                 :cmd ["sh" "-c" "make test && make build"]}
                {:id "relay-tui" :what "relay-tui's checks, then its build" :dir tui
-                :cmd ["sh" "-c" "make check && make build"]}
+                :cmd ["sh" "-c" "make check FACTORY=\"$1\" && make build" "relay-tui" factory]}
                {:id "catalog" :what "relay-tui's copies of relay's A2UI catalog and surface fixtures against relay's" :dir tui
                 :cmd ["sh" "-c" "cmp \"$1\" \"$2\" && diff -r \"$3\" \"$4\"" "catalog"
                       (str (fs/path root "resources" "a2ui" "relay_catalog.json"))
@@ -71,6 +74,9 @@ a check that relay-tui draws from relay's own A2UI catalog and fixtures, relay's
                                      " && bb -cp src:resources:test -m relay.eventkit-contract tools/eventkit/eventkit")]}
                {:id "relay" :what "relay's tests and the mock scenarios against that agentloop" :dir root
                 :cmd ["bb" "test" "--agentloop" al-bin]}
+               {:id "walks" :what "relay's walks: relay-tui on relay acp and agentloop, against the mock model" :dir root
+                :cmd ["bb" "walk" "--relay-tui-dir" tui "--agentloop-dir" al "--factory-dir" factory
+                      "--budget-s" "120"]}
                {:id "fuzz" :what "hostile text as relay shows it, read by Apple's link finder" :dir root
                 :cmd ["scripts/inert-text-fuzz.sh"]}
                {:id "pentest" :what "the whole system attacked on artificial data" :dir root

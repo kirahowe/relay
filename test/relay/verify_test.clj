@@ -8,12 +8,29 @@
 (defn- step-ids [opts] (mapv :id (verify/plan opts root)))
 
 (deftest the-plan-runs-every-suite-in-order-and-evals-only-when-live
-  (is (= ["agentloop" "relay-tui" "catalog" "webtool" "eventkit" "relay" "fuzz" "pentest"] (step-ids {})))
+  (is (= ["agentloop" "relay-tui" "catalog" "webtool" "eventkit" "relay" "walks" "fuzz" "pentest"] (step-ids {})))
   (is (= "eval" (peek (step-ids {:live true}))))
   (testing "--only can name the live step without --live"
     (is (= ["eval"] (step-ids {:only "eval"}))))
   (is (= ["relay" "pentest"] (step-ids {:only "relay,pentest"})))
-  (is (= ["agentloop" "relay-tui" "catalog" "webtool" "eventkit" "fuzz"] (step-ids {:skip "relay,pentest"}))))
+  (is (= ["agentloop" "relay-tui" "catalog" "webtool" "eventkit" "walks" "fuzz"] (step-ids {:skip "relay,pentest"}))))
+
+(deftest the-walks-run-on-the-checkouts-verify-was-given-within-two-minutes
+  (let [{:keys [dir cmd]} (first (filter #(= "walks" (:id %))
+                                         (verify/plan {:relay-tui-dir "/x/tui" :agentloop-dir "/x/al"
+                                                       :factory-dir "/x/factory"} root)))]
+    (is (= root dir))
+    (is (= ["bb" "walk" "--relay-tui-dir" "/x/tui" "--agentloop-dir" "/x/al" "--factory-dir" "/x/factory"
+            "--budget-s" "120"]
+           cmd)))
+  (testing "factory defaults to the sibling checkout"
+    (let [{:keys [cmd]} (first (filter #(= "walks" (:id %)) (verify/plan {} root)))]
+      (is (str/ends-with? (nth cmd 7) "/factory"))))
+  (is (= {:factory-dir "/f"} (verify/parse-args ["--factory-dir" "/f"]))))
+
+(deftest relay-tuis-own-walks-run-on-the-same-driver
+  (let [{:keys [cmd]} (first (filter #(= "relay-tui" (:id %)) (verify/plan {:factory-dir "/x/factory"} root)))]
+    (is (= ["sh" "-c" "make check FACTORY=\"$1\" && make build" "relay-tui" "/x/factory"] cmd))))
 
 (deftest relay-tuis-catalog-is-compared-with-relays
   (let [{:keys [dir cmd]} (first (filter #(= "catalog" (:id %)) (verify/plan {:relay-tui-dir "/x/tui"} root)))]

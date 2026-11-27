@@ -1,0 +1,43 @@
+;; walks/stack-paste.edn - the paste feature through the whole stack, as Kira uses it.
+;; relay-tui on `relay acp` (the command relay's dashboard gives it) on throwaway
+;; staging data, agentloop answering through relay's mock Anthropic. `bb walk` sets
+;; it up and fills in {relay-tui}, {relay}, {data}, {run-dir}, {no-config} and
+;; {model-log} (see relay.walk-runner).
+;;
+;; Kira opens the Steward, the role a newcomer talks to first, types a short line,
+;; pastes ten lines, sees them held as a placeholder, sends, and sees the reply.
+;; The model must have received the typed line and all ten lines, with no
+;; placeholder: each line of {model-log} is `<who> <JSON>`, who being the role the
+;; request is for, so relay's own request that names the conversation afterwards
+;; (`naming ...`) is passed over.
+{:walk "stack-paste"
+ :doc "a long paste reaches the role's model in full, through relay-tui, relay and agentloop"
+ :size [120 40]
+ :dirs ["state"]
+ :vars {"input" "║  › "
+        "ph" "\\[pasted [0-9]+ lines? #[0-9]+\\]"
+        "p10" "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10"}
+ :start ["{relay-tui}" "--state-dir" "{tmp}/state"
+         "--" "{relay}" "acp" "--data" "{data}" "--run-dir" "{run-dir}" "--config-file" "{no-config}"]
+ :timeout-s 20
+ :ready [{:see "◆ Steward"} {:see "MOVING Roles"}]
+ :checks
+ [{:check "open" :doc "Enter on the Steward opens its conversation, and i starts typing to it"
+   :steps [{:keys ["Enter"]}
+           {:see "No role in focus" :count 0}
+           {:keys ["i"]}
+           {:see "TYPING to Steward"}]}
+
+  {:check "paste" :doc "a short line, then a 10-line paste held as one placeholder"
+   :steps [{:type "Here are my notes: "}
+           {:see "› Here are my notes:"}
+           {:paste "{p10}"}
+           {:see "{ph}" :re true :count 1 :below "{input}"}
+           {:gone "line 5" :below "{input}" :now true}]}
+
+  {:check "send" :doc "Enter sends it; the mock's reply shows in the conversation"
+   :steps [{:keys ["Enter"]}
+           {:see "reply from the mock model"}]}
+
+  {:check "model" :doc "the role's model got the typed line and all ten lines, not the placeholder"
+   :steps [{:line {:file "{model-log}" :prefix "steward " :json "Here are my notes: {p10}"}}]}]}

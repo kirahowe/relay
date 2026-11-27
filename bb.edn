@@ -27,6 +27,10 @@
         :extra-paths ["test"]
         :requires ([relay.eval-runner :as eval-runner])
         :task (apply eval-runner/eval-main *command-line-args*)}
+  walk {:doc "Run relay's walks through the whole stack (relay-tui, relay acp, agentloop, the mock model): bb walk [--relay-tui-dir DIR] [--agentloop-dir DIR] [--factory-dir DIR] [--budget-s N] [WALK.edn ...]"
+        :extra-paths ["test"]
+        :requires ([relay.walk-runner :as walk-runner])
+        :task (walk-runner/run! *command-line-args*)}
   verify {:doc "Run every check in one go, with one summary: bb verify --help. See VERIFY.md."
          :extra-paths ["test"]
          :requires ([relay.verify :as verify])

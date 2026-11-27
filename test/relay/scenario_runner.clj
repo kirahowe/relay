@@ -258,15 +258,17 @@
   (let [file (str (fs/path dir "relay.edn"))]
     (spit file (pr-str (f (edn/read-string (slurp file)))))))
 
-(defn- use-mock!
+(defn use-mock!
   "Points the staging harness at a mock server and a made-up key, and at
-  the agentloop the tests run (test-support, --agentloop) when there is one."
-  [dir mock-url]
-  (update-settings! dir #(update-in % [:harnesses :agentloop]
-                                    (fn [h] (cond-> (assoc h :base-url mock-url
-                                                           :api-key-command ["echo" "sk-mock-key"]
-                                                           :retry {:retries 0})
-                                              support/agentloop-bin (assoc :bin support/agentloop-bin))))))
+  `agentloop-bin`, by default the agentloop the tests run (test-support,
+  --agentloop) when there is one. bb walk uses it too."
+  ([dir mock-url] (use-mock! dir mock-url support/agentloop-bin))
+  ([dir mock-url agentloop-bin]
+   (update-settings! dir #(update-in % [:harnesses :agentloop]
+                                     (fn [h] (cond-> (assoc h :base-url mock-url
+                                                            :api-key-command ["echo" "sk-mock-key"]
+                                                            :retry {:retries 0})
+                                               agentloop-bin (assoc :bin agentloop-bin)))))))
 
 (defn- scripted-model
   "A mock-anthropic responder playing the scenario's script. Returns it with
