@@ -112,6 +112,13 @@ and the tail of each file named in the walk. The walk exits 0 only if every
 check passed. A walk whose setup cannot run (no tmux, no driver, a build
 that fails) fails.
 
+P1 (2026-11-27) added what the paste walk needed: `:re`, `:count` and
+`:now` on `:see` and `:gone`, `:below` at walk, check or step level, walk
+`:vars` (which may use only `{tmp}` and `{root}`), `:dirs`, and `:json`
+reading from the line's first `"`. There is one `:line` cursor per file, so
+two `:line` steps on one file also check their order. factory's
+`skill/bb/WALKS.md` is the reference for the format from here on.
+
 relay's full-stack walk needs a mock model running in the same process, so
 the driver is also a library: relay's `bb walk` task starts the mock and the
 staging data, then hands the driver a walk with the paths filled in.
