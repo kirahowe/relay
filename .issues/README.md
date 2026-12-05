@@ -30,6 +30,7 @@
 | [489](489-ship-vetted-connection-profiles-for-well-known-services.md) | Ship vetted connection profiles for well-known services | feature | P3 |
 | [492](492-defang-an-address-split-across-two-lines-in-a-contaminated.md) | Defang an address split across two lines in a contaminated reply | bug | P3 |
 | [493](493-copy-from-an-open-page-in-relay-tui.md) | Copy from an open page in relay-tui | feature | P3 |
+| [495](495-keep-the-in-an-unknown-command-note-from-wrapping-alone.md) | Keep the // in an unknown-command note from wrapping alone | bug | P3 |
 
 ### Ready
 
@@ -239,7 +240,7 @@
 | [453](453-cover-the-blocked-first-run-screens-in-relay-tui-s-e2e-test.md) | Cover the blocked first-run screens in relay-tui's e2e test | feature | P3 |
 | [456](456-document-the-leftover-keychain-item-in-readme-spec-and.md) | Document the leftover keychain item in README, spec and resources | feature | P3 |
 
-### In progress
+### Review
 
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |

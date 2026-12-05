@@ -56,17 +56,21 @@ Copy:
 ## Acceptance criteria
 
 - [x] Bugs 1 to 5 are fixed, each with a test that would have caught it.
+  - Receipt: relay usotrwxv and lwyqzrtk, relay-tui zmnpquxu; the tests are in the log; bb test and make check pass.
 - [x] Rough edges 6 to 11 are fixed or dropped with a reason.
-- [ ] Item 12 is put to Kira.
+  - Receipt: relay usotrwxv and unqtnuok, relay-tui zmnpquxu; item 10 was dropped, with the reason in the log.
+- [x] Item 12 is put to Kira.
+  - Receipt: Kira agreed on 2026-12-05 to keep it; see the log.
 - [x] The copy items are fixed.
+  - Receipt: relay usotrwxv and lwyqzrtk; settings_test checks the new wording.
 
 ## Plan
 
 ## Log
 
 - 2026-11-26: Filed from the stand-in walk after landing relay#474.
-- 2026-11-26: Fixed in relay (c0a9fbea, 77535cc2, ec73fec7) and
-  relay-tui (f625c46a):
+- 2026-11-26: Fixed in relay (usotrwxv, unqtnuok, lwyqzrtk) and
+  relay-tui (zmnpquxu):
   - Bug 1: clearing every calendar and list is now Turn off, reviewed
     like it, so the refusal and its missing Back are gone. Any problem
     on a body that scrolls now takes relay-tui's hint row.
@@ -87,5 +91,7 @@ Copy:
   - Item 10 was dropped. A `/setup` line in the `?` overlay pushed the
     top key rows off a standard terminal. The sidebar's `Settings
     /setup` line and the slash hint already show it.
-  - Not done: `/nope`'s note wraps a lone `//` at 120 columns. Minor.
-
+  - Not done: `/nope`'s note wraps a lone `//` at 120 columns. Minor; filed as relay#495.
+- 2026-12-05: Kira agreed to keep item 12 as it is for now: the
+  reminder-lists screen still asks for lists that aren't shared and
+  selects none by default. Shared lists are for relay#481 to handle.

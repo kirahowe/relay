@@ -4,17 +4,23 @@ P5c, the first slice of decision 17 in docs/plans/app.md.
 
 ## Acceptance criteria
 
-- [ ] `/setup` in relay-tui's composer, and a Settings line at the foot of
+- [x] `/setup` in relay-tui's composer, and a Settings line at the foot of
       the sidebar, open relay's own settings screen.
-- [ ] Kira turns calendar and reminders on for a role, choosing the
+  - Receipt: core commands.go and the sidebar's Settings box; ui settings_e2e_test opens the screen.
+- [x] Kira turns calendar and reminders on for a role, choosing the
       calendars and lists, sees the exact change to relay.edn, and applies
       it with a press. It takes effect without a restart or a terminal.
-- [ ] She can turn it off the same way.
-- [ ] No tool, card op, page press or surface function can reach the
+  - Receipt: Kira and the stand-in walk did it on staging on 2026-11-26; ui settings_e2e_test walks to Apply.
+- [x] She can turn it off the same way.
+  - Receipt: the stand-in walk turned it off; settings_test clearing-every-option-is-turning-off.
+- [x] No tool, card op, page press or surface function can reach the
       settings methods.
-- [ ] relay.edn keeps its comments and every other setting.
-- [ ] relay-tui has a slash-command registry that the next command joins
+  - Receipt: Codex rounds 1 and 2 checked it; see the log.
+- [x] relay.edn keeps its comments and every other setting.
+  - Receipt: settings_edit_test, including its property test over comments and other settings.
+- [x] relay-tui has a slash-command registry that the next command joins
       with one entry.
+  - Receipt: core commands.go: /setup is one entry in the registry.
 
 ## Plan
 
@@ -63,3 +69,7 @@ settings overlay sharing first run's screen reducer.
   wider rule, relay choosing safe roles itself, is relay#481.
   relay-tui's TestASurfaceCardListsTheLinksItDraws failed on a random
   seed with an OSC 8 hyperlink in a text; the saved seed is with #480.
+- 2026-11-26: Landed on main in both repos. The stand-in walk turned
+  access on, changed it and turned it off on staging at three terminal
+  sizes, through macOS access; its findings are relay#490. The routing
+  redesign the `a` bug led to is relay#484.

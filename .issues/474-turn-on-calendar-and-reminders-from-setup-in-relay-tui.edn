@@ -1,10 +1,10 @@
 {:id 474
  :title "Turn on calendar and reminders from /setup in relay-tui"
- :status :in-progress
+ :status :review
  :type :feature
  :priority :p1
  :created "2026-11-26"
- :updated "2026-11-26"
+ :updated "2026-12-05"
  :tags #{}
  :blocked-by #{}
  :related #{"relay#377"}
