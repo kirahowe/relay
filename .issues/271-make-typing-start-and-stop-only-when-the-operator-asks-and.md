@@ -73,3 +73,5 @@ Now (P1), option 1. It holds relay#263, a missed experience goal (E7), and relay
   the "e" in "Second" opened the editor and "cond" went into it, giving
   "Grant applicationscond". P2c's typing rule covers fields and the chat
   but not these board editors, so a single letter still starts typing.
+
+- 2026-11-20 (P4 First run in the app, decision 16): The conversation opens in MOVING mode, not typing. A newcomer who types 'hi there' right after setup loses the first keys: 'h' moves, 'i' starts typing, and only ' there' lands in the prompt. Only the bottom hint 'i type' says otherwise. Kind: stumble.

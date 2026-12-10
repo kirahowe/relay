@@ -1,10 +1,10 @@
 {:id 412
  :title "Decide whether a reopened conversation may resume its session"
- :status :inbox
+ :status :dropped
  :type :feature
  :priority :p2
  :created "2026-11-19"
- :updated "2026-11-19"
+ :updated "2026-12-10"
  :tags #{}
  :blocked-by #{}
  :related #{"relay#421"}

@@ -13,3 +13,7 @@ Still left for Kira after P5b (2026-11-20): unchanged. It changes what a label m
 ## Kira, 2026-11-20
 
 Read-only for now: a reopened conversation can be read whole, and n starts a new one.
+
+## Triage after P4 (2026-11-20, product)
+
+Dropped: Kira answered on 2026-11-20. Reopened conversations stay read-only and n starts a new one. That is how it works today, so there is nothing to build.

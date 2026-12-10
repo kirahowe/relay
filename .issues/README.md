@@ -8,7 +8,6 @@
 | ID | Title | Type | Priority |
 | --- | --- | --- | --- |
 | [484](484-route-relay-tui-events-through-handlers-on-their-types.md) | Route relay-tui events through handlers on their types, denying by default | chore | P1 |
-| [412](412-decide-whether-a-reopened-conversation-may-resume-its.md) | Decide whether a reopened conversation may resume its session | feature | P2 |
 | [458](458-decide-whether-the-first-screen-types-into-the-prompt.md) | Decide whether the first screen types into the prompt | feature | P2 |
 | [464](464-decide-how-first-run-handles-a-keychain-key-that-already.md) | Decide how first run handles a keychain key that already exists | feature | P2 |
 | [465](465-decide-whether-a-bare-relay-with-a-keychain-key-but-no.md) | Decide whether a bare relay with a keychain key but no relay.edn is blocked | feature | P2 |
@@ -513,6 +512,7 @@
 | [392](392-test-probe-to-read-the-add-output.md) | Test probe to read the add output | chore | P2 |
 | [409](409-expect-relay-tui-hub-go-conflicts-when-landing-the-live.md) | Expect relay-tui hub.go conflicts when landing the live branch | chore | P2 |
 | [411](411-land-the-relay-tui-p2i-commits-left-for-the-orchestrator.md) | Land the relay-tui.p2i commits left for the orchestrator | chore | P2 |
+| [412](412-decide-whether-a-reopened-conversation-may-resume-its.md) | Decide whether a reopened conversation may resume its session | feature | P2 |
 | [413](413-decide-whether-tasks-retire-by-the-14-day-rule.md) | Decide whether tasks retire by the 14-day rule | feature | P2 |
 | [416](416-decide-the-thread-sidebar-width-at-80-columns.md) | Decide the thread sidebar width at 80 columns | feature | P2 |
 | [432](432-confirm-the-tick-skips-a-house-with-no-role-holding-shell.md) | Confirm the tick skips a house with no role holding shell | feature | P2 |
