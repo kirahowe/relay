@@ -1,0 +1,11 @@
+{:id 496
+ :title "Add a gate probe and a dogfood recipe before taking the new phase loop"
+ :status :inbox
+ :type :chore
+ :priority :p2
+ :created "2026-12-13"
+ :updated "2026-12-13"
+ :tags #{}
+ :blocked-by #{}
+ :related #{"factory#7" "factory#9"}
+ :details "496-add-a-gate-probe-and-a-dogfood-recipe-before-taking-the-new.md"}

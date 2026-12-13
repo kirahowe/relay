@@ -20,6 +20,7 @@
 | [485](485-connect-a-local-cli-from-setup-run-with-no-network-on-copy.md) | Connect a local CLI from /setup, run with no network on copy-on-write folders | feature | P2 |
 | [486](486-connect-a-local-mcp-server-over-stdio-from-setup.md) | Connect a local MCP server over stdio from /setup | feature | P2 |
 | [491](491-step-through-messages-and-drag-to-copy-in-relay-tui-s.md) | Step through messages and drag to copy in relay-tui's conversation | feature | P2 |
+| [496](496-add-a-gate-probe-and-a-dogfood-recipe-before-taking-the-new.md) | Add a gate probe and a dogfood recipe before taking the new phase loop | chore | P2 |
 | [473](473-say-on-first-run-when-the-keychain-already-holds-relay-s-key.edn) | Say on first run when the keychain already holds relay's key | bug | P3 |
 | [475](475-keep-comments-in-calendars-when-setup-ticks-every-calendar.md) | Keep comments in :calendars when /setup ticks every calendar | bug | P3 |
 | [476](476-keep-a-symlinked-relay-edn-a-symlink-when-setup-writes-it.md) | Keep a symlinked relay.edn a symlink when /setup writes it | bug | P3 |
