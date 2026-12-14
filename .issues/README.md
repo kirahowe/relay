@@ -21,6 +21,7 @@
 | [486](486-connect-a-local-mcp-server-over-stdio-from-setup.md) | Connect a local MCP server over stdio from /setup | feature | P2 |
 | [491](491-step-through-messages-and-drag-to-copy-in-relay-tui-s.md) | Step through messages and drag to copy in relay-tui's conversation | feature | P2 |
 | [496](496-add-a-gate-probe-and-a-dogfood-recipe-before-taking-the-new.md) | Add a gate probe and a dogfood recipe before taking the new phase loop | chore | P2 |
+| [498](498-fix-the-ready-view-leaving-a-reply-open-after-it-closes.md) | Fix the ready view leaving a reply open after it closes | bug | P2 |
 | [473](473-say-on-first-run-when-the-keychain-already-holds-relay-s-key.edn) | Say on first run when the keychain already holds relay's key | bug | P3 |
 | [475](475-keep-comments-in-calendars-when-setup-ticks-every-calendar.md) | Keep comments in :calendars when /setup ticks every calendar | bug | P3 |
 | [476](476-keep-a-symlinked-relay-edn-a-symlink-when-setup-writes-it.md) | Keep a symlinked relay.edn a symlink when /setup writes it | bug | P3 |
@@ -362,6 +363,7 @@
 | [450](450-walk-bare-relay-into-the-new-relay-tui-in-a-real-pty.md) | Walk bare relay into the new relay-tui in a real pty | feature | P2 |
 | [452](452-record-p4-landed-in-the-issue-files-and-the-plan-log.md) | Record P4 landed in the issue files and the plan log | feature | P2 |
 | [455](455-run-relay-tui-s-gate-and-the-final-bb-verify-for-first-run.md) | Run relay-tui's gate and the final bb verify for first run | feature | P2 |
+| [497](497-land-ctrl-x-thread-dump-from-relay-tui-s-thread-dump-branch.md) | Land ctrl+x thread dump from relay-tui's thread-dump branch | feature | P2 |
 | [39](39-block-a-memo-a-role-could-not-do-instead-of-closing-it.md) | Block a memo a role could not do instead of closing it | bug | P3 |
 | [59](59-keep-large-integers-exact-in-mcp-structured-results.md) | Keep large integers exact in MCP structured results | bug | P3 |
 | [114](114-let-a-surface-show-relay-s-own-data-without-the-role.md) | Let a surface show relay's own data without the role rewriting it | feature | P3 |

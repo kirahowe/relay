@@ -1,0 +1,11 @@
+{:id 498
+ :title "Fix the ready view leaving a reply open after it closes"
+ :status :inbox
+ :type :bug
+ :priority :p2
+ :created "2026-12-14"
+ :updated "2026-12-14"
+ :tags #{}
+ :blocked-by #{}
+ :related #{}
+ :details "498-fix-the-ready-view-leaving-a-reply-open-after-it-closes.md"}
